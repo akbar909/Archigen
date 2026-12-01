@@ -290,8 +290,8 @@ export default function ViewerStage({ state }) {
             </>
           )}
 
-          {!glbUrl && !dismissedSynthesisPrompt && (
-            <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto', transform: 'translate3d(-50%, -70px, 0)' }}>
+          {(isGenerating3D || (!glbUrl && !dismissedSynthesisPrompt)) && (
+            <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto' }}>
               <div
                 className="viewer-loading-card"
                 style={{

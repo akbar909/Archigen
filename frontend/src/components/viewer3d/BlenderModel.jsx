@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Html, useGLTF, useProgress } from '@react-three/drei'
 import { Sparkles, RotateCw } from 'lucide-react'
 import { saveModelToCache } from '../../utils/modelCache'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { canApplyAccentColor, prepareAssetModel } from '../../utils/assetModel'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { applySurfaceTexture, findEditableSurface as findSurfaceRoot, isVisibleInHierarchy, setSubtreePickable } from '../../utils/sceneEditing'
@@ -112,9 +113,15 @@ class AssetLoadBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function BlenderReplacementAsset({ item, visible, isSelected, onSelect, onObjectReady, onReady }) {
+function BlenderReplacementAsset(props) {
+  const cachedUrl = useCachedModelUrl(props.item?.model_path)
+  if (!cachedUrl) return null
+  return <LoadedBlenderReplacementAsset {...props} modelUrl={cachedUrl} />
+}
+
+function LoadedBlenderReplacementAsset({ item, modelUrl, visible, isSelected, onSelect, onObjectReady, onReady }) {
   const rootRef = useRef(null)
-  const { scene } = useGLTF(item.model_path, DRACO_DECODER_PATH)
+  const { scene } = useGLTF(modelUrl, DRACO_DECODER_PATH)
   const normalized = useMemo(() => {
     return prepareAssetModel(scene, item)
   }, [scene, item])
@@ -271,7 +278,7 @@ export function BlenderLoadingFallback({ onRetry }) {
   const percent = Math.min(Math.round(progress || 0), 100)
 
   return (
-    <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto', transform: 'translate3d(-50%, -100px, 0)' }}>
+    <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto' }}>
       <div
         className="viewer-loading-card"
         style={{
@@ -773,7 +780,8 @@ export function BlenderHouseModel({
       }
       const url = resolveFinishUrl(finish)
       applied.add(root.uuid)
-      const base = url ? applyUploadedTexture(root, url, repeat) : Promise.resolve()
+      const floorFaceNormal = surface.type === 'floor' ? { x: 0, y: 1, z: 0 } : null
+      const base = url ? applyUploadedTexture(root, url, repeat, floorFaceNormal) : Promise.resolve()
       // Legacy whole-wall edits load first. Each new face has an independent
       // request key so editing the bathroom cannot cancel the bedroom finish.
       if (wallId && wallFaces.has(String(wallId))) base.then(() => {
@@ -862,6 +870,14 @@ export function BlenderHouseModel({
           if (!surface) return
           event.stopPropagation()
           let normal = event.face?.normal?.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(event.object.matrixWorld))
+          if (surface.type === 'floor') {
+            if (normal?.dot(event.ray.direction) > 0) normal.negate()
+            if (normal?.y < -0.5) {
+              // Clicking the underside of an upper-floor slab targets the ceiling of the room below.
+              surface.type = 'ceiling'
+              surface.roomId = null
+            }
+          }
           if (surface.type === 'roof' || surface.type === 'ceiling') {
             // Double-sided slabs may be hit from behind their stored normal.
             // Keep the actual clicked side, including imported/rotated meshes.

@@ -5,6 +5,8 @@ import math
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
+from utils.architectural_vertical import _door_sectors, _polygons_overlap
+from utils.stair_geometry import stair_approach_box
 from utils.architectural_schema_v3 import (
     MIN_ROOM_DIMENSIONS,
     VALID_ORIENTATIONS,
@@ -213,19 +215,14 @@ class OpeningsMixin:
             choices.extend(lower + i * .1 for i in range(max(0, int((upper - lower) / .1) + 1)))
             for candidate in sorted(choices, key=lambda value: abs(value - center)):
                 px, py = (candidate, position["y"]) if horizontal else (position["x"], candidate)
-                box = (px-width/2, py-1.15, px+width/2, py+1.15) if horizontal else (px-1.15, py-width/2, px+1.15, py+width/2)
-                blocked = False
-                for core in stair_zones or []:
-                    cp, cd = core["position"], core["dimensions"]
-                    if not (box[2] <= cp["x"] or box[0] >= cp["x"]+cd["width"] or box[3] <= cp["y"] or box[1] >= cp["y"]+cd["depth"]):
-                        blocked = True
-                        break
-                if not blocked:
-                    position["x"], position["y"] = round(px, 2), round(py, 2)
+                candidate_position = {**position, "x": round(px, 2), "y": round(py, 2)}
+                if clears_stairs(wall, candidate_position, width, room):
+                    position = candidate_position
                     break
             return side, position
 
-        def clears_stairs(wall: Dict[str, Any], position: Dict[str, float], width: float) -> bool:
+        def clears_stairs(wall: Dict[str, Any], position: Dict[str, float], width: float,
+                          room: Dict[str, Any]) -> bool:
             horizontal = abs(float(wall["end"]["x"])-float(wall["start"]["x"])) >= abs(float(wall["end"]["y"])-float(wall["start"]["y"]))
             x, y = position["x"], position["y"]
             box = (x-width/2, y-1.15, x+width/2, y+1.15) if horizontal else (x-1.15,y-width/2,x+1.15,y+width/2)
@@ -233,16 +230,34 @@ class OpeningsMixin:
                 cp, cd = core["position"], core["dimensions"]
                 if not (box[2] <= cp["x"] or box[0] >= cp["x"]+cd["width"] or box[3] <= cp["y"] or box[1] >= cp["y"]+cd["depth"]):
                     return False
+                # A clear aperture is insufficient if its leaf swings into the
+                # landing. Use the same sector geometry as vertical preflight.
+                x0, y0, x1, y1 = stair_approach_box(core)
+                approach = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                door = {"position": position, "width": width,
+                        "wall_side": side_for(room, wall)}
+                if any(_polygons_overlap(approach, sector) for sector in _door_sectors(door)):
+                    return False
             return True
+
+        def door_room(pair: Tuple[str, str]) -> Dict[str, Any]:
+            first, second = pair
+            room = room_map[first]
+            if room.get("layout_profile") == "compact_residential":
+                room = next((candidate for candidate in (room_map[first], room_map[second])
+                             if type_group(candidate) in {"bedroom", "bathroom"}), room)
+            if type_group(room) == "stair_lobby":
+                room = room_map[second]
+            return room
 
         # Build the circulation tree from usable doorways. A long shared wall
         # at the back of a compact stair lobby is not a usable connection when
         # the stair landing occupies the whole approach to it.
         if stair_zones:
             for pair, pair_walls in list(shared.items()):
-                room = room_map[pair[0]]
+                room = door_room(pair)
                 width = .85 if any(type_group(room_map[rid]) == "bathroom" for rid in pair) else .90
-                usable = [wall for wall in pair_walls if clears_stairs(wall, opening_on_wall(wall, room, width)[1], width)]
+                usable = [wall for wall in pair_walls if clears_stairs(wall, opening_on_wall(wall, room, width)[1], width, room)]
                 if usable:
                     shared[pair] = usable
                 else:
@@ -269,6 +284,10 @@ class OpeningsMixin:
                     or (not has_public_entry_room and type_group(room) in {"bedroom", "home_office"}))
                 for wall in exterior.get(str(room["id"]), [])
                 if side_for(room, wall) == entrance_side and wall_length(wall) >= 1.20
+                and clears_stairs(
+                    wall, opening_on_wall(wall, room, min(1.10, wall_length(wall) - 0.40), near_corner=False)[1],
+                    min(1.10, wall_length(wall) - 0.40), room,
+                )
             ]
             if not candidates:
                 raise ValueError(
@@ -373,12 +392,15 @@ class OpeningsMixin:
             union(first, second)
 
         circulation_groups = {"stair_lobby", "hallway", "corridor", "foyer"}
+        public_groups = circulation_groups | {"living_room", "drawing_room", "dining_room", "kitchen", "home_office", "prayer_room"}
 
         def edge_score(pair: Tuple[str, str]) -> Tuple[float, str, str]:
             first, second = pair
             left, right = type_group(room_map[first]), type_group(room_map[second])
             groups = {left, right}
-            if groups & circulation_groups:
+            if groups <= public_groups:
+                functional_penalty = -1.0
+            elif groups & circulation_groups:
                 functional_penalty = 0.0
             elif groups == {"bedroom", "bathroom"}:
                 functional_penalty = 1.0
@@ -420,6 +442,11 @@ class OpeningsMixin:
         # Powder rooms and stores are destinations, never corridors. Their one
         # public door is enough; private ensuite links are handled separately.
         terminal_types = {"bathroom", "storage_room"}
+        if any(room.get("ensuite_id") or type_group(room) in {"corridor", "hallway"}
+               or room.get("layout_profile") == "compact_residential" for room in rooms):
+            # One public door per bedroom, in addition to its private ensuite.
+            # Connecting the graph through a bedroom is not public circulation.
+            terminal_types.add("bedroom")
         if any(room.get("layout_profile") == "compact_residential" for room in rooms):
             terminal_types.add("balcony")
         public_degree = {rid: 0 for rid in room_map}
@@ -454,14 +481,7 @@ class OpeningsMixin:
 
         for index, (first, second) in enumerate(selected, 1):
             host = max(shared[(first, second)], key=wall_length)
-            room = room_map[first]
-            if room.get("layout_profile") == "compact_residential":
-                room = next((candidate for candidate in (room_map[first], room_map[second])
-                             if type_group(candidate) in {"bedroom", "bathroom"}), room)
-            if type_group(room) == "stair_lobby":
-                # Open away from the stair landing regardless of how the LLM
-                # named its rooms. Alphabetic IDs must not decide door swing.
-                room = room_map[second]
+            room = door_room((first, second))
             primary = str(room["id"])
             width = min(0.85 if type_group(room) == "bathroom" or type_group(room_map[second]) == "bathroom" else 0.90,
                         max(0.65, wall_length(host) - 0.40))

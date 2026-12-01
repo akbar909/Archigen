@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "blender_generation",
+    "test_id": "test_2_two_storey",
+    "run": 1,
+    "seconds": 109.99320500000022,
+    "status": "completed",
+    "notes": "Local Blender, full asset import and GLB export, same saved input"
+  },
+  {
+    "stage": "blender_generation",
+    "test_id": "test_2_two_storey",
+    "run": 2,
+    "seconds": 109.67650860000003,
+    "status": "completed",
+    "notes": "Local Blender, full asset import and GLB export, same saved input"
+  },
+  {
+    "stage": "blender_generation",
+    "test_id": "test_2_two_storey",
+    "run": 3,
+    "seconds": 210.88563339999973,
+    "status": "completed",
+    "notes": "Local Blender, full asset import and GLB export, same saved input"
+  }
+]

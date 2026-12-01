@@ -7,6 +7,7 @@ import { buildFurniture } from '../../utils/furnitureBuilder'
 import { furnitureDimensions } from '../../utils/designEditing'
 import { prepareAssetModel } from '../../utils/assetModel'
 import { isSelectionClick } from '../../utils/selectionGesture'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 
 const DRACO_DECODER_PATH = '/draco/gltf/'
 
@@ -72,8 +73,8 @@ function WallDecorPreview({ item }) {
   )
 }
 
-function CatalogModel({ item }) {
-  const { scene } = useGLTF(item.model_path, DRACO_DECODER_PATH)
+function CatalogModel({ item, modelUrl }) {
+  const { scene } = useGLTF(modelUrl, DRACO_DECODER_PATH)
   const normalized = useMemo(() => {
     return prepareAssetModel(scene, item)
   }, [scene, item])
@@ -94,6 +95,7 @@ export default function EditableFurniture({
   onObjectReady,
 }) {
   const rootRef = useRef(null)
+  const cachedModelUrl = useCachedModelUrl(item.model_path)
   const position = item.position || { x: 0, y: 0, z: 0 }
   const rotation = THREE.MathUtils.degToRad(Number(item.rotation_y) || 0)
 
@@ -129,9 +131,13 @@ export default function EditableFurniture({
       {item.wall_mounted && !item.model_path ? (
         <WallDecorPreview item={item} />
       ) : item.model_path ? (
-        <Suspense fallback={<ProceduralFurniture item={item} />}>
-          <CatalogModel item={item} />
-        </Suspense>
+        cachedModelUrl ? (
+          <Suspense fallback={<ProceduralFurniture item={item} />}>
+            <CatalogModel item={item} modelUrl={cachedModelUrl} />
+          </Suspense>
+        ) : (
+          <ProceduralFurniture item={item} />
+        )
       ) : (
         <ProceduralFurniture item={item} />
       )}

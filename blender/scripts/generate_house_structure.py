@@ -239,6 +239,14 @@ def build_walls_from_network(
         return []
     house_wall_cfg = _select_house_wall_config(rooms, default_wall_config)
     default_mat = _wall_material_from_config(house_wall_cfg, "mat_house_wall_shared")
+    level_base_z: Dict[int, float] = {}
+    for w in walls:
+        st = w.get("start", {})
+        bz = float(st.get("z", w.get("position", {}).get("z", 0.0)))
+        lvl = int(w.get("floor_level", round(bz / max(wall_height, 0.1))))
+        if lvl not in level_base_z or bz < level_base_z[lvl]:
+            level_base_z[lvl] = bz
+    sorted_levels = sorted(level_base_z.keys())
     result = []
     for index, wall_data in enumerate(walls):
         start, end = wall_data.get("start", {}), wall_data.get("end", {})
@@ -251,6 +259,11 @@ def build_walls_from_network(
             continue
         thickness = float(wall_data.get("thickness", default_thickness))
         height = min(float(wall_data.get("height", wall_height)), wall_height)
+        level = int(wall_data.get("floor_level", round(base_z / max(wall_height, 0.1))))
+        if wall_height > 1.8:
+            higher_levels = [lvl for lvl in sorted_levels if lvl > level and level_base_z[lvl] > base_z + 0.1]
+            if higher_levels:
+                height = max(height, level_base_z[higher_levels[0]] - base_z)
         horizontal = abs(x2 - x1) >= abs(y2 - y1)
         bpy.ops.mesh.primitive_cube_add(
             size=1.0,
@@ -258,7 +271,6 @@ def build_walls_from_network(
         )
         wall = bpy.context.active_object
         wall_id = str(wall_data.get("id") or f"wall_{index + 1:03d}")
-        level = int(wall_data.get("floor_level", round(base_z / max(wall_height, 0.1))))
         wall.name = f"Wall_L{level}_{wall_id}"
         wall.scale = (length, thickness, height) if horizontal else (thickness, length, height)
         wall["archgen_wall_id"] = wall_id

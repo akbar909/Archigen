@@ -22,6 +22,7 @@ import {
   alignWallFurniture,
   clampMountHeight,
   ceilingMountedPosition,
+  roomHasUpperFloor,
   addFurnitureToRoom,
   addExteriorAsset,
   findFurnitureById,
@@ -438,7 +439,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
     const worldEuler = new THREE.Euler().setFromQuaternion(worldQuaternion, 'YXZ')
     const dimensions = objectDimensions(object)
     const elevation = furniture.ceiling_mounted
-      ? ceilingMountedPosition({ ...furniture, dimensions }, room).z
+      ? ceilingMountedPosition({ ...furniture, dimensions }, room, roomHasUpperFloor(design, room)).z
       : furniture.support_id ? Number(furniture.position?.z) || 0 : Number(room.position?.z) || 0
     const wallMounted = furniture.wall_mounted === true
     const mountHeight = clampMountHeight({ ...furniture, dimensions }, room, worldPosition.y - elevation)
@@ -847,7 +848,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       setSelectedEntity({ type: 'furniture', id, roomId: selectedEditRoom.id, object: null, source: 'blender' })
       return
     }
-    finish = await applyTextureToObject(selectedEntity?.object, finish, 2.5, replaceUploadedAsset)
+    finish = await applyTextureToObject(selectedEntity?.object, finish, 2.5, replaceUploadedAsset, { x: 0, y: 1, z: 0 })
     if (!finish) return
     setDraftDesign((draft) => updateRoomById(draft, selectedEditRoom.id, (room) => {
       room.materials = {
@@ -981,7 +982,6 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       const p = selectedEditRoom.position || {}
       const d = selectedEditRoom.dimensions || {}
       const id = `${decor.id}_${selectedEditRoom.id}_${Date.now()}`
-      const height = Number(decor.dimensions?.height) || 0.6
       const item = {
         id, name: decor.name, category: decor.category, asset: decor.category,
         asset_id: decor.id, model_id: decor.id, model_path: decor.model_path,
@@ -993,7 +993,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         position: {
           x: selectedEntity.hitPoint?.x ?? (Number(p.x) || 0) + (Number(d.width) || 4) / 2,
           y: selectedEntity.hitPoint?.z !== undefined ? -selectedEntity.hitPoint.z : (Number(p.y) || 0) + (Number(d.depth) || 4) / 2,
-          z: (Number(p.z) || 0) + (Number(d.height) || 3) - height - 0.06,
+          z: ceilingMountedPosition({ dimensions: decor.dimensions }, selectedEditRoom, roomHasUpperFloor(design, selectedEditRoom)).z,
         },
       }
       setDraftDesign((draft) => addFurnitureToRoom(draft, selectedEditRoom.id, item))
@@ -1160,7 +1160,9 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       item = mountWallFixture(item,room,uploadedAssets.find(asset=>asset.s3_key===item.s3_key || asset.id===item.asset_id || asset.id===item.model_id))
       if (item.wall_mounted) return alignWallFurniture(item, room,
         uploadedAssets.find((asset) => asset.s3_key === item.s3_key || asset.id === item.asset_id || asset.id === item.model_id))
-      return item.ceiling_mounted && room ? { ...item, position: ceilingMountedPosition(item, room) } : item
+      return item.ceiling_mounted && room
+        ? { ...item, position: ceilingMountedPosition(item, room, roomHasUpperFloor(design, room)) }
+        : item
     })
   }, [design, uploadedAssets, hiddenBlenderFurnitureIds])
 

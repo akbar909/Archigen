@@ -32,6 +32,8 @@ ROOM_ALIASES = {
     "bath room": "bathroom",
     "washroom": "bathroom",
     "wash room": "bathroom",
+    "washrom": "bathroom",
+    "wahroom": "bathroom",
     "toilet": "bathroom",
     "living room": "living_room",
     "family lounge": "living_room",
@@ -90,41 +92,102 @@ def _room_type(value: str) -> Optional[str]:
     return ROOM_ALIASES.get(clean)
 
 
-def _section_room_counts(text: str) -> Dict[int, Dict[str, int]]:
+def _section_room_program(text: str) -> Dict[int, dict]:
     """Read enumerated room lists under explicit floor headings.
 
-    Headings establish the floor for every comma-separated room, including
-    singular rooms without a numeral and adjectives such as ``shared``. Stop
-    at the end of the list's sentence so subsequent design instructions do not
-    accidentally become additional room requirements.
+    Inline lists end at the first sentence. Multiline lists consume only their
+    bullet items, so later circulation/privacy instructions cannot create rooms.
+    Attached bathrooms in bedroom descriptions are counted once per bedroom.
     """
     headings = list(re.finditer(
-        rf"\b(?P<floor>{FLOOR_TOKEN})\s*[:\u2014\u2013]\s*",
+        rf"\b(?P<floor>{FLOOR_TOKEN})\s*"
+        rf"(?:[:\u2014\u2013]\s*|(?:contains?|includes?|has|have)\s+)",
         text,
         re.IGNORECASE,
     ))
-    result: Dict[int, Dict[str, int]] = {}
+    result: Dict[int, dict] = {}
+    modifiers = r"small|compact|shared|family|front|rear|large|main|common|guest|attached|private|en[ -]?suite"
     room_pattern = re.compile(
-        rf"^\s*(?:(?P<count>{COUNT_TOKEN})\s+)?"
-        rf"(?:(?:small|compact|shared|family|front|rear|large|main|common|guest)\s+)*"
-        rf"(?P<room>{ROOM_TOKEN})\b",
+        rf"^\s*(?:the\s+)?(?:(?P<count>{COUNT_TOKEN})\s+)?"
+        rf"(?P<modifiers>(?:(?:{modifiers})\s+)*)"
+        rf"(?P<room>{ROOM_TOKEN})\b(?P<details>.*)",
         re.IGNORECASE,
     )
+    item_separator = re.compile(
+        rf"\s*(?:,|;|\band\b|&)\s*(?=(?:{COUNT_TOKEN}\s+)?"
+        rf"(?:(?:{modifiers})\s+)*(?:{ROOM_TOKEN})\b)",
+        re.IGNORECASE,
+    )
+    bullet = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)])\s+")
     for index, heading in enumerate(headings):
         level = floor_level(heading.group("floor"))
         if level is None:
             continue
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
-        body = re.split(r"(?<!\d)\.(?:\s|$)|[\r\n]", text[heading.end():end], maxsplit=1)[0]
+        body = text[heading.end():end]
+        lines = body.splitlines()
+        first_line = next((line for line in lines if line.strip()), "")
+        items = []
+        if bullet.match(first_line):
+            for line in lines:
+                if not line.strip():
+                    continue
+                if not bullet.match(line):
+                    break
+                item = bullet.sub("", line, count=1)
+                if room_pattern.match(item):
+                    items.extend(item_separator.split(item))
+        else:
+            body = re.split(r"(?<!\d)\.(?:\s|$)|[\r\n]", body, maxsplit=1)[0]
+            items = item_separator.split(body)
         counts: Dict[str, int] = {}
-        for clause in re.split(r"\s*(?:,|;|\band\b|&)\s*", body):
+        implied_attached = explicit_attached = shared_baths = 0
+        for clause in items:
             match = room_pattern.match(clause.strip())
             room_type = _room_type(match.group("room")) if match else None
-            if room_type:
-                counts[room_type] = counts.get(room_type, 0) + _count(match.group("count") or "one")
+            if not room_type:
+                continue
+            count = _count(match.group("count") or "one")
+            counts[room_type] = counts.get(room_type, 0) + count
+            if room_type == "bathroom":
+                if re.search(r"\b(?:attached|private|en[ -]?suite)\b", match.group("modifiers"), re.I):
+                    explicit_attached += count
+                else:
+                    shared_baths += count
+            elif room_type in {"bedroom", "master_bedroom"}:
+                details = match.group("details")
+                attached = re.search(
+                    rf"(?:(?P<count>{COUNT_TOKEN})\s+(?:with\s+)?)?"
+                    r"\b(?:attached\s+(?:bath\s?rooms?|wash\s?rooms?|washroms?|wahrooms?|baths?|toilets?)"
+                    r"|en[ -]?suites?(?:\s+(?:bath\s?rooms?|baths?))?)\b",
+                    details,
+                    re.IGNORECASE,
+                )
+                if attached:
+                    per_bedroom = re.search(r"\b(?:each|every|own)\b", details, re.I)
+                    implied_attached += (
+                        count if per_bedroom or not attached.group("count")
+                        else _count(attached.group("count"))
+                    )
+        attached_count = max(implied_attached, explicit_attached)
+        if attached_count:
+            counts["bathroom"] = shared_baths + attached_count
         if counts:
-            result.setdefault(level, {}).update(counts)
+            result[level] = {"counts": counts, "attached_baths": attached_count}
     return result
+
+
+def _section_room_counts(text: str) -> Dict[int, Dict[str, int]]:
+    return {level: program["counts"] for level, program in _section_room_program(text).items()}
+
+
+def parse_floor_attached_bath_counts(prompt: str) -> Dict[int, int]:
+    """Return explicit private-bath counts belonging to each floor's bedrooms."""
+    return {
+        level: program["attached_baths"]
+        for level, program in _section_room_program(str(prompt or "").lower()).items()
+        if program["attached_baths"]
+    }
 
 
 def parse_floor_room_counts(prompt: str) -> Dict[int, Dict[str, int]]:

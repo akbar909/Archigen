@@ -12,12 +12,13 @@ export default defineConfig({
     host: true, // Exposes Vite on 0.0.0.0 so mobile devices on LAN can access the frontend
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:5000',
-        changeOrigin: true,
+        target: 'http://127.0.0.1:7860',
+        // Preserve the browser-facing host for Flask's absolute asset URLs.
+        changeOrigin: false,
       },
       '/health': {
-        target: 'http://127.0.0.1:5000',
-        changeOrigin: true,
+        target: 'http://127.0.0.1:7860',
+        changeOrigin: false,
       },
     },
   },

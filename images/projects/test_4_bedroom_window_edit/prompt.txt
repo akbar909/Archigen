@@ -1,0 +1,1 @@
+Move the selected window 0.5 ft right.

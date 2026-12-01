@@ -11,9 +11,11 @@
 const DB_NAME = 'archigen_3d_cache'
 const DB_VERSION = 1
 const STORE_NAME = 'glb_models'
-const MAX_CACHE_ENTRIES = 25
+const MAX_CACHE_ENTRIES = 150
 
 let dbPromise = null
+const memoryBlobUrls = new Map()
+const inFlightCacheWrites = new Map()
 
 function getDB() {
   if (dbPromise) return dbPromise
@@ -60,14 +62,29 @@ function normalizeCacheKey(url) {
 }
 
 /**
+ * Synchronously returns an in-memory blob URL if this model was already
+ * loaded or warmed during the current session.
+ */
+export function getCachedModelUrlSync(url) {
+  if (!url) return null
+  if (url.startsWith('blob:')) return url
+  return memoryBlobUrls.get(normalizeCacheKey(url)) || null
+}
+
+/**
  * Retrieves a cached GLB Blob URL from IndexedDB.
  * Returns null if not cached.
  */
 export async function getCachedModelUrl(url) {
-  const db = await getDB()
-  if (!db || !url) return null
+  if (!url) return null
+  if (url.startsWith('blob:')) return url
 
   const key = normalizeCacheKey(url)
+  const inMemory = memoryBlobUrls.get(key)
+  if (inMemory) return inMemory
+
+  const db = await getDB()
+  if (!db) return null
 
   return new Promise((resolve) => {
     try {
@@ -79,6 +96,7 @@ export async function getCachedModelUrl(url) {
         const record = request.result
         if (record && record.blob) {
           const blobUrl = URL.createObjectURL(record.blob)
+          memoryBlobUrls.set(key, blobUrl)
           resolve(blobUrl)
         } else {
           resolve(null)
@@ -94,16 +112,48 @@ export async function getCachedModelUrl(url) {
 }
 
 /**
+ * Checks whether a model URL is already stored in IndexedDB without creating a blob URL.
+ */
+export async function hasCachedModel(url) {
+  if (!url) return false
+  if (url.startsWith('blob:')) return true
+
+  const key = normalizeCacheKey(url)
+  if (memoryBlobUrls.has(key)) return true
+
+  const db = await getDB()
+  if (!db) return false
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly')
+      const store = tx.objectStore(STORE_NAME)
+      const request = store.getKey(key)
+      request.onsuccess = () => resolve(Boolean(request.result))
+      request.onerror = () => resolve(false)
+    } catch {
+      resolve(false)
+    }
+  })
+}
+
+/**
  * Saves a downloaded GLB ArrayBuffer/Blob to IndexedDB for instant future loads.
  */
 export async function saveModelToCache(url, blobOrBuffer) {
-  const db = await getDB()
-  if (!db || !url || !blobOrBuffer) return
+  if (!url || !blobOrBuffer || url.startsWith('blob:')) return
 
   const key = normalizeCacheKey(url)
-  const blob = blobOrBuffer instanceof Blob 
-    ? blobOrBuffer 
+  const blob = blobOrBuffer instanceof Blob
+    ? blobOrBuffer
     : new Blob([blobOrBuffer], { type: 'model/gltf-binary' })
+
+  if (!memoryBlobUrls.has(key) && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    memoryBlobUrls.set(key, URL.createObjectURL(blob))
+  }
+
+  const db = await getDB()
+  if (!db) return
 
   try {
     const tx = db.transaction(STORE_NAME, 'readwrite')
@@ -133,4 +183,64 @@ export async function saveModelToCache(url, blobOrBuffer) {
   } catch (e) {
     console.warn('[ModelCache] Save exception:', e)
   }
+}
+
+/**
+ * Fetches a model URL (if not already cached) and saves it to IndexedDB.
+ * Deduplicates concurrent requests for the same normalized key.
+ */
+export function cacheModelFromUrl(url) {
+  if (!url || url.startsWith('blob:') || typeof fetch !== 'function') {
+    return Promise.resolve(false)
+  }
+  const key = normalizeCacheKey(url)
+  if (!key) return Promise.resolve(false)
+  if (memoryBlobUrls.has(key)) return Promise.resolve(true)
+
+  const existing = inFlightCacheWrites.get(key)
+  if (existing) return existing
+
+  const task = (async () => {
+    try {
+      if (await hasCachedModel(url)) return true
+      const res = await fetch(url)
+      if (!res.ok) return false
+      const blob = await res.blob()
+      await saveModelToCache(url, blob)
+      return true
+    } catch {
+      return false
+    } finally {
+      inFlightCacheWrites.delete(key)
+    }
+  })()
+
+  inFlightCacheWrites.set(key, task)
+  return task
+}
+
+/**
+ * Pre-warms IndexedDB in the background for a list of GLB URLs using bounded concurrency.
+ */
+export async function warmModelCache(urls = [], { concurrency = 2 } = {}) {
+  if (typeof window === 'undefined' || !window.indexedDB) return
+  const seen = new Set()
+  const queue = []
+  for (const url of urls) {
+    if (!url || typeof url !== 'string' || url.startsWith('blob:')) continue
+    const key = normalizeCacheKey(url)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    queue.push(url)
+  }
+  if (!queue.length) return
+
+  const workers = Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
+    while (queue.length > 0) {
+      const nextUrl = queue.shift()
+      if (!nextUrl) break
+      await cacheModelFromUrl(nextUrl)
+    }
+  })
+  await Promise.all(workers)
 }

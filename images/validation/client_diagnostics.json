@@ -1,0 +1,15 @@
+{
+  "before": [
+    {
+      "code": "aperture-overlap",
+      "severity": "error",
+      "floorIndex": 0,
+      "entity": {
+        "type": "window",
+        "id": "window_l0_win_stair_lobby_l0_south"
+      },
+      "message": "Openings window_l0_win_stair_lobby_l0_south and thesis_deliberate_overlapping_window overlap or lack spacing."
+    }
+  ],
+  "after": []
+}

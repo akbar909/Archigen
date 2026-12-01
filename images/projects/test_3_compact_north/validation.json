@@ -1,0 +1,13 @@
+{
+  "critical_errors": [],
+  "warnings": [],
+  "repairs": [],
+  "inventory": {
+    "rooms": 12,
+    "doors": 11,
+    "windows": 17,
+    "furniture_expected": 16
+  },
+  "errors": [],
+  "status": "valid"
+}

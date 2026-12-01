@@ -1,0 +1,82 @@
+[
+  {
+    "stage": "layout_processing",
+    "test_id": "test_1_single_storey",
+    "run": 1,
+    "seconds": 0.0791426999999203,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_1_single_storey",
+    "run": 2,
+    "seconds": 0.041225699999813514,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_1_single_storey",
+    "run": 3,
+    "seconds": 0.04132110000000466,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_2_two_storey",
+    "run": 1,
+    "seconds": 0.07664670000031037,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_2_two_storey",
+    "run": 2,
+    "seconds": 0.07496939999964525,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_2_two_storey",
+    "run": 3,
+    "seconds": 0.07491449999997712,
+    "status": "completed",
+    "notes": "Structured prompt parse + deterministic layout + normalization + validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_3_compact_north",
+    "run": 1,
+    "seconds": 0.024560299999848212,
+    "status": "completed",
+    "notes": "Post-AI normalization with empty seed; deterministic layout and validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_3_compact_north",
+    "run": 2,
+    "seconds": 0.023854700000356388,
+    "status": "completed",
+    "notes": "Post-AI normalization with empty seed; deterministic layout and validation; no AI request"
+  },
+  {
+    "stage": "layout_processing",
+    "test_id": "test_3_compact_north",
+    "run": 3,
+    "seconds": 0.023348000000169122,
+    "status": "completed",
+    "notes": "Post-AI normalization with empty seed; deterministic layout and validation; no AI request"
+  },
+  {
+    "stage": "ai_response",
+    "test_id": "all",
+    "run": "",
+    "seconds": null,
+    "status": "not_applicable",
+    "notes": "The current application intentionally bypasses Gemini for complete structured wizard prompts. No AI response timing was measured."
+  }
+]

@@ -1,0 +1,151 @@
+{
+  "pngs": [
+    {
+      "file": "5_1_Prompt_vs_Plan.png",
+      "width": 1900,
+      "height": 1180,
+      "bytes": 190405
+    },
+    {
+      "file": "5_2_Compact_Plot.png",
+      "width": 2500,
+      "height": 1060,
+      "bytes": 235310
+    },
+    {
+      "file": "5_3_Validation_Before_After.png",
+      "width": 2500,
+      "height": 1060,
+      "bytes": 220964
+    },
+    {
+      "file": "5_4_Exterior_3D.png",
+      "width": 1700,
+      "height": 1100,
+      "bytes": 1829229
+    },
+    {
+      "file": "5_7_Same_House_2D_3D.png",
+      "width": 2500,
+      "height": 1060,
+      "bytes": 1767782
+    },
+    {
+      "file": "A10_Generated_JSON.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 54207
+    },
+    {
+      "file": "A11_Test_Suite_Output.png",
+      "width": 1600,
+      "height": 1040,
+      "bytes": 43206
+    },
+    {
+      "file": "A2_Single_Storey_Plan.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 146568
+    },
+    {
+      "file": "A3_Two_Storey_Ground.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 146511
+    },
+    {
+      "file": "A4_Two_Storey_First.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 140144
+    },
+    {
+      "file": "captures/test_2_dollhouse.png",
+      "width": 1700,
+      "height": 1100,
+      "bytes": 2885381
+    },
+    {
+      "file": "captures/test_2_exterior.png",
+      "width": 1700,
+      "height": 1100,
+      "bytes": 1829229
+    },
+    {
+      "file": "captures/test_3_compact_first.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 133070
+    },
+    {
+      "file": "captures/test_3_compact_ground.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 141969
+    },
+    {
+      "file": "captures/validation_after.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 149806
+    },
+    {
+      "file": "captures/validation_before.png",
+      "width": 1600,
+      "height": 1100,
+      "bytes": 153328
+    }
+  ],
+  "json_files": 41,
+  "projects": [
+    {
+      "id": "test_1_single_storey",
+      "rooms": 6,
+      "floors": 1,
+      "validation": "valid"
+    },
+    {
+      "id": "test_2_two_storey",
+      "rooms": 14,
+      "floors": 2,
+      "validation": "valid"
+    },
+    {
+      "id": "test_3_compact_north",
+      "rooms": 12,
+      "floors": 2,
+      "validation": "valid"
+    },
+    {
+      "id": "test_4_bedroom_window_edit",
+      "rooms": 6,
+      "floors": 1,
+      "validation": "valid"
+    }
+  ],
+  "window_move_changed_openings": [
+    "window_l0_win_wizard_bedroom_f0_01_north"
+  ],
+  "test_suites": {
+    "backend": {
+      "returncode": 0,
+      "tests": 212,
+      "passed": 212,
+      "skipped": 0,
+      "failures_and_errors": 0,
+      "seconds": 27.64985999999999
+    },
+    "frontend": {
+      "returncode": 0,
+      "passed": 30,
+      "failed": 0,
+      "seconds": 0.33341340000015407
+    }
+  },
+  "model_expected_furniture": 31,
+  "model_missing_furniture": [],
+  "top_level_figures": 10,
+  "gallery_links": "all local targets exist",
+  "folder_mebibytes": 67.5
+}

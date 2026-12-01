@@ -139,7 +139,7 @@ python blender/scripts/upload_s3_scripts.py
 python blender/scripts/upload_s3_scripts.py --files generate_house.py import_asset.py worker_server.py
 ```
 
-AWS configuration is read from the current environment and then from `backend/gem_api.env` for missing values. Use `--force` to upload selected files without comparing them with S3.
+AWS configuration is read from the current environment and then from `backend/api.env` for missing values. Use `--force` to upload selected files without comparing them with S3.
 
 After downloading an updated `worker_server.py`, the `/sync-assets` response sets `restart_required` to `true`. Restart the worker container to activate that file. When enabling worker-server sync on an existing worker for the first time, call `/sync-assets` twice: the first call installs the updated sync script, and the second places `worker_server.py` in `/app/blender/worker_server.py`.
 

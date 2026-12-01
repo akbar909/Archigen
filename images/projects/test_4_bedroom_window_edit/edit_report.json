@@ -1,0 +1,14 @@
+{
+  "prompt": "Move the selected window 0.5 ft right.",
+  "selection": {
+    "type": "window",
+    "id": "window_l0_win_wizard_bedroom_f0_01_north",
+    "floor_id": "ground_floor"
+  },
+  "bedroom_id": "wizard_bedroom_f0_01",
+  "handled": true,
+  "changes": [
+    "Edited window 'window_l0_win_wizard_bedroom_f0_01_north'."
+  ],
+  "errors": []
+}

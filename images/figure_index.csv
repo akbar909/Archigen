@@ -1,0 +1,11 @@
+filename,case,suggested_caption,final_thesis_number
+5_1_Prompt_vs_Plan.png,Test 1,Input requirements beside the generated single-storey plan and requested/generated room counts.,Pending existing Chapter 5 figure order
+5_2_Compact_Plot.png,Test 3,Generated ground- and first-floor plans for the compact 25 x 40 ft north-facing plot.,Pending existing Chapter 5 figure order
+5_3_Validation_Before_After.png,"Test 3, controlled fault",One deliberately duplicated window produces a diagnostic; repair separates the openings and removes the diagnostic.,Pending existing Chapter 5 figure order
+5_4_Exterior_3D.png,Test 2,"Full-height two-storey Blender GLB with flat roof, walls, doors and windows in the application's exterior view.",Pending existing Chapter 5 figure order
+5_7_Same_House_2D_3D.png,Test 2,Ground-floor 2D plan and the furnished 3D dollhouse exported from the same archived version.,Pending existing Chapter 5 figure order
+A2_Single_Storey_Plan.png,Test 1,Generated 30 x 50 ft single-storey plan.,Appendix A
+A3_Two_Storey_Ground.png,Test 2,Generated 40 x 60 ft ground floor with staircase.,Appendix A
+A4_Two_Storey_First.png,Test 2,"First floor of the same saved house, including its staircase opening.",Appendix A
+A10_Generated_JSON.png,Test 1,JSON panel showing the beginning of the complete architectural JSON; the entire JSON is saved separately.,Appendix A
+A11_Test_Suite_Output.png,Existing suites,Browser-rendered transcript of the actual Python and Node terminal output; original logs are included.,Appendix A

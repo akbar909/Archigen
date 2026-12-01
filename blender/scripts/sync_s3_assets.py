@@ -69,11 +69,11 @@ def _missing_local_runtime_files(blender_dir: str) -> list[str]:
 
 
 def _load_env():
-    """Attempts to load AWS credentials from backend/gem_api.env if present."""
+    """Attempts to load AWS credentials from backend/api.env if present."""
     script_dir = os.path.dirname(os.path.abspath(__file__))
     possible_paths = [
-        os.path.join(script_dir, "..", "..", "backend", "gem_api.env"),
-        os.path.join(script_dir, "..", "gem_api.env"),
+        os.path.join(script_dir, "..", "..", "backend", "api.env"),
+        os.path.join(script_dir, "..", "api.env"),
     ]
     for p in possible_paths:
         if os.path.isfile(p):

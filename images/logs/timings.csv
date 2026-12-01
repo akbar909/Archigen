@@ -1,0 +1,17 @@
+stage,test_id,run,seconds,status,notes
+layout_processing,test_1_single_storey,1,0.0791426999999203,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_1_single_storey,2,0.041225699999813514,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_1_single_storey,3,0.04132110000000466,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_2_two_storey,1,0.07664670000031037,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_2_two_storey,2,0.07496939999964525,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_2_two_storey,3,0.07491449999997712,completed,Structured prompt parse + deterministic layout + normalization + validation; no AI request
+layout_processing,test_3_compact_north,1,0.024560299999848212,completed,Post-AI normalization with empty seed; deterministic layout and validation; no AI request
+layout_processing,test_3_compact_north,2,0.023854700000356388,completed,Post-AI normalization with empty seed; deterministic layout and validation; no AI request
+layout_processing,test_3_compact_north,3,0.023348000000169122,completed,Post-AI normalization with empty seed; deterministic layout and validation; no AI request
+ai_response,all,,,not_applicable,The current application intentionally bypasses Gemini for complete structured wizard prompts. No AI response timing was measured.
+blender_generation,test_2_two_storey,1,109.99320500000022,completed,"Local Blender, full asset import and GLB export, same saved input"
+blender_generation,test_2_two_storey,2,109.67650860000003,completed,"Local Blender, full asset import and GLB export, same saved input"
+blender_generation,test_2_two_storey,3,210.88563339999973,completed,"Local Blender, full asset import and GLB export, same saved input"
+glb_load,test_2_two_storey,1,14.0446808,completed,"Cold browser IndexedDB + HTTP cache; local GLB transfer, decode, model preparation and rendered-ready callback; includes page startup"
+glb_load,test_2_two_storey,2,6.791593700000001,completed,"Cold browser IndexedDB + HTTP cache; local GLB transfer, decode, model preparation and rendered-ready callback; includes page startup"
+glb_load,test_2_two_storey,3,6.7,completed,"Measured third load, retained to 0.01 s from runner console (6.70s); unrounded value was not flushed before a later comparison-view selector timeout. Same cache clearing and ready criterion as runs 1/2."

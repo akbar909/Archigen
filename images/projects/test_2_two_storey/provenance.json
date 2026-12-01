@@ -1,0 +1,18 @@
+{
+  "project": "test_2_two_storey",
+  "local_version": 1,
+  "design_sha256": "e2e6f18915c18d8f062cd7806c2b514e37cab45b6a4ce65375491f925eb4af3d",
+  "blender_input_sha256": "d2d3cdc6bb86e3fa2aaaad802fff958e2f14d6b45ce03ba2a8c2f4b62802fb34",
+  "model_audit": {
+    "bytes": 58347216,
+    "node_count": 416,
+    "expected_furniture": 31,
+    "missing_furniture_ids": [],
+    "sha256": "1a874091c98d42dde657f12fcf7dbafd8a67d440884e9fac09dd01c4ad6e72af"
+  },
+  "figures": [
+    "5_4_Exterior_3D.png",
+    "5_7_Same_House_2D_3D.png"
+  ],
+  "note": "Both views use this exact design. The screenshot harness marks it approved in memory and attaches this GLB URL; geometry is unchanged."
+}
