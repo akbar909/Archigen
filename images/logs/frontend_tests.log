@@ -1,0 +1,193 @@
+ArchiGen frontend node:test
+Command: node --test frontend/tests/*.test.mjs
+
+TAP version 13
+# Subtest: opening menus isolate garage, boundary, entrance and interior doors
+ok 1 - opening menus isolate garage, boundary, entrance and interior doors
+  ---
+  duration_ms: 6.0754
+  type: 'test'
+  ...
+# Subtest: floor context excludes ceiling fixtures; bathroom recommendations reject fans and chandeliers
+ok 2 - floor context excludes ceiling fixtures; bathroom recommendations reject fans and chandeliers
+  ---
+  duration_ms: 1.3127
+  type: 'test'
+  ...
+# Subtest: tabletop placement survives serialization, table movement and deletion without stale support
+ok 3 - tabletop placement survives serialization, table movement and deletion without stale support
+  ---
+  duration_ms: 3.5982
+  type: 'test'
+  ...
+# Subtest: window cleanup removes wall and duplicate variant without mutating cached scene
+ok 4 - window cleanup removes wall and duplicate variant without mutating cached scene
+  ---
+  duration_ms: 48.1063
+  type: 'test'
+  ...
+# Subtest: legacy boundary segments and exported metadata use stable editable wall IDs
+ok 5 - legacy boundary segments and exported metadata use stable editable wall IDs
+  ---
+  duration_ms: 14.6519
+  type: 'test'
+  ...
+# Subtest: outdoor movement and rotation retain positions outside plot on actual ground
+ok 6 - outdoor movement and rotation retain positions outside plot on actual ground
+  ---
+  duration_ms: 3.5604
+  type: 'test'
+  ...
+# Subtest: boundary decor stays on either selected face and persists as an exterior asset
+ok 7 - boundary decor stays on either selected face and persists as an exterior asset
+  ---
+  duration_ms: 2.867
+  type: 'test'
+  ...
+# Subtest: large and small assets fill both horizontal and vertical openings without moving the bottom
+ok 8 - large and small assets fill both horizontal and vertical openings without moving the bottom
+  ---
+  duration_ms: 20.8646
+  type: 'test'
+  ...
+# Subtest: metadata roots and detached glass select one stable opening
+ok 9 - metadata roots and detached glass select one stable opening
+  ---
+  duration_ms: 4.1322
+  type: 'test'
+  ...
+# Subtest: save, refresh URLs, category isolation and restore preserve wall geometry
+ok 10 - save, refresh URLs, category isolation and restore preserve wall geometry
+  ---
+  duration_ms: 1.0549
+  type: 'test'
+  ...
+# Subtest: legacy GLB wrappers recover aperture size from the saved layout, not the open leaf bounds
+ok 11 - legacy GLB wrappers recover aperture size from the saved layout, not the open leaf bounds
+  ---
+  duration_ms: 3.4402
+  type: 'test'
+  ...
+# Subtest: legacy named windows include detached glass, while ambiguous or unrelated meshes are rejected
+ok 12 - legacy named windows include detached glass, while ambiguous or unrelated meshes are rejected
+  ---
+  duration_ms: 2.2369
+  type: 'test'
+  ...
+# Subtest: dollhouse zoom stops before room and boundary walls
+ok 13 - dollhouse zoom stops before room and boundary walls
+  ---
+  duration_ms: 12.2937
+  type: 'test'
+  ...
+# Subtest: orbit movement remains unchanged when it does not cross a wall
+ok 14 - orbit movement remains unchanged when it does not cross a wall
+  ---
+  duration_ms: 3.5597
+  type: 'test'
+  ...
+# Subtest: flat roof away from origin is centered and visible with a 1200×800 editor
+ok 15 - flat roof away from origin is centered and visible with a 1200×800 editor
+  ---
+  duration_ms: 15.0875
+  type: 'test'
+  ...
+# Subtest: flat roof away from origin is centered and visible with a 390×844 editor
+ok 16 - flat roof away from origin is centered and visible with a 390×844 editor
+  ---
+  duration_ms: 1.6111
+  type: 'test'
+  ...
+# Subtest: large roof on an upper floor is centered and visible with a 1200×800 editor
+ok 17 - large roof on an upper floor is centered and visible with a 1200×800 editor
+  ---
+  duration_ms: 1.5877
+  type: 'test'
+  ...
+# Subtest: large roof on an upper floor is centered and visible with a 390×844 editor
+ok 18 - large roof on an upper floor is centered and visible with a 390×844 editor
+  ---
+  duration_ms: 1.5768
+  type: 'test'
+  ...
+# Subtest: sloped roof under a rotated, non-uniformly scaled parent is centered and visible with a 1200×800 editor
+ok 19 - sloped roof under a rotated, non-uniformly scaled parent is centered and visible with a 1200×800 editor
+  ---
+  duration_ms: 1.6774
+  type: 'test'
+  ...
+# Subtest: sloped roof under a rotated, non-uniformly scaled parent is centered and visible with a 390×844 editor
+ok 20 - sloped roof under a rotated, non-uniformly scaled parent is centered and visible with a 390×844 editor
+  ---
+  duration_ms: 0.9474
+  type: 'test'
+  ...
+# Subtest: narrow rotated roof is centered and visible with a 1200×800 editor
+ok 21 - narrow rotated roof is centered and visible with a 1200×800 editor
+  ---
+  duration_ms: 0.8663
+  type: 'test'
+  ...
+# Subtest: narrow rotated roof is centered and visible with a 390×844 editor
+ok 22 - narrow rotated roof is centered and visible with a 390×844 editor
+  ---
+  duration_ms: 2.4137
+  type: 'test'
+  ...
+# Subtest: steeply pitched roof is centered and visible with a 1200×800 editor
+ok 23 - steeply pitched roof is centered and visible with a 1200×800 editor
+  ---
+  duration_ms: 0.9013
+  type: 'test'
+  ...
+# Subtest: steeply pitched roof is centered and visible with a 390×844 editor
+ok 24 - steeply pitched roof is centered and visible with a 390×844 editor
+  ---
+  duration_ms: 1.1395
+  type: 'test'
+  ...
+# Subtest: interior ceiling focus stays on its underside without lowering the viewer through the floor
+ok 25 - interior ceiling focus stays on its underside without lowering the viewer through the floor
+  ---
+  duration_ms: 0.9506
+  type: 'test'
+  ...
+# Subtest: legacy roof selections infer the face normal from transformed geometry
+ok 26 - legacy roof selections infer the face normal from transformed geometry
+  ---
+  duration_ms: 0.9525
+  type: 'test'
+  ...
+# Subtest: a pitched ceiling never lowers the camera to frame a lower part of the surface
+ok 27 - a pitched ceiling never lowers the camera to frame a lower part of the surface
+  ---
+  duration_ms: 1.0059
+  type: 'test'
+  ...
+# Subtest: roof focus leaves walls, floors, and furniture on their existing camera path
+ok 28 - roof focus leaves walls, floors, and furniture on their existing camera path
+  ---
+  duration_ms: 0.7327
+  type: 'test'
+  ...
+# Subtest: a shared ceiling frames the living room rather than the bedroom at the slab center
+ok 29 - a shared ceiling frames the living room rather than the bedroom at the slab center
+  ---
+  duration_ms: 3.7556
+  type: 'test'
+  ...
+# Subtest: a ceiling without room metadata keeps the clicked location and the camera position
+ok 30 - a ceiling without room metadata keeps the clicked location and the camera position
+  ---
+  duration_ms: 1.2458
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 432.3113

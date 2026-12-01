@@ -1,0 +1,50 @@
+[
+  {
+    "floor": 0,
+    "id": "wizard_living_room_f0_01",
+    "name": "Living Room",
+    "type": "living_room",
+    "width_m": 4.25,
+    "depth_m": 4.91
+  },
+  {
+    "floor": 0,
+    "id": "wizard_dining_room_f0_01",
+    "name": "Dining Room",
+    "type": "dining_room",
+    "width_m": 3.07,
+    "depth_m": 2.7
+  },
+  {
+    "floor": 0,
+    "id": "wizard_kitchen_f0_01",
+    "name": "Kitchen",
+    "type": "kitchen",
+    "width_m": 3.07,
+    "depth_m": 2.21
+  },
+  {
+    "floor": 0,
+    "id": "wizard_bedroom_f0_01",
+    "name": "Bedroom",
+    "type": "bedroom",
+    "width_m": 3.81,
+    "depth_m": 5.76
+  },
+  {
+    "floor": 0,
+    "id": "wizard_bedroom_f0_02",
+    "name": "Bedroom 2",
+    "type": "bedroom",
+    "width_m": 3.51,
+    "depth_m": 3.36
+  },
+  {
+    "floor": 0,
+    "id": "wizard_bathroom_f0_01",
+    "name": "Bathroom",
+    "type": "bathroom",
+    "width_m": 3.51,
+    "depth_m": 2.4
+  }
+]

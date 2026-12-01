@@ -1,10 +1,12 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
 import { Bounds, Center, useGLTF } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { cleanOpeningScene } from '../../utils/openingGeometry'
 import { assetYawOffset } from '../../utils/wallMount'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 
 // Render at most two previews at once, then retain images. A canvas per card
 // exhausts the browser's WebGL context limit and can kill the house renderer.
@@ -28,17 +30,27 @@ class PreviewBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function ThumbnailAsset({ entry, onCapture }) {
-  const { scene } = useGLTF(entry.model_path, '/draco/gltf/')
+function ThumbnailAsset({ entry, modelUrl, onCapture }) {
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
   const { gl, scene: renderScene, camera } = useThree()
   const frames = useRef(0)
   const yaw = assetYawOffset(entry)
   const pitch = Number(entry.canonical_pitch_offset_deg) || 0
   const model = useMemo(() => {
+    const wrapper = new THREE.Group()
     const clone = cloneSkeleton(cleanOpeningScene(scene, entry))
     clone.rotation.y += yaw * Math.PI / 180
     clone.rotation.x += pitch * Math.PI / 180
-    return clone
+    wrapper.add(clone)
+    wrapper.updateMatrixWorld(true)
+    const box = new THREE.Box3().setFromObject(wrapper, true)
+    const size = box.getSize(new THREE.Vector3())
+    const center = box.getCenter(new THREE.Vector3())
+    const maxDim = Math.max(size.x, size.y, size.z, 0.001)
+    const factor = 1.6 / maxDim
+    clone.position.sub(center)
+    wrapper.scale.setScalar(factor)
+    return wrapper
   }, [scene, yaw, pitch, entry])
   useFrame(() => {
     if (++frames.current !== 12) return
@@ -58,8 +70,9 @@ export default function ModelThumbnail({ entry }) {
   const [visible, setVisible] = useState(false)
   const [granted, setGranted] = useState(false)
   const [failed, setFailed] = useState(false)
+  const cachedUrl = useCachedModelUrl(granted ? entry?.model_path : null)
   useEffect(() => { setImage(previews.get(key)); setFailed(false) }, [key])
-  const valid = /^https?:\/\//.test(entry?.model_path || '')
+  const valid = /^(https?:\/\/|\/)/.test(entry?.model_path || '')
     && String(entry.model_path).split('?')[0].toLowerCase().endsWith('.glb')
   useEffect(() => {
     const observer = new IntersectionObserver(([record]) => setVisible(record.isIntersecting), { rootMargin: '40px' })
@@ -89,7 +102,7 @@ export default function ModelThumbnail({ entry }) {
             <ambientLight intensity={1.8} />
             <directionalLight position={[4, 6, 5]} intensity={2.5} />
             <directionalLight position={[-3, 2, -2]} intensity={0.8} color="#8ed8ff" />
-            <Suspense fallback={null}><ThumbnailAsset entry={entry} onCapture={capture} /></Suspense>
+            <Suspense fallback={null}>{cachedUrl && <ThumbnailAsset entry={entry} modelUrl={cachedUrl} onCapture={capture} />}</Suspense>
           </Canvas>
         </PreviewBoundary>}
   </span>

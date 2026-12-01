@@ -1,0 +1,98 @@
+[
+  {
+    "floor": 0,
+    "id": "stair_lobby_l0",
+    "name": "Stair Lobby",
+    "type": "stair_lobby",
+    "width_m": 4.6,
+    "depth_m": 2.6
+  },
+  {
+    "floor": 0,
+    "id": "requested_bathroom_01",
+    "name": "Bathroom 1",
+    "type": "bathroom",
+    "width_m": 1.5,
+    "depth_m": 2.6
+  },
+  {
+    "floor": 0,
+    "id": "requested_bedroom_01",
+    "name": "Guest Bedroom",
+    "type": "bedroom",
+    "width_m": 3.05,
+    "depth_m": 2.84
+  },
+  {
+    "floor": 0,
+    "id": "requested_kitchen_01",
+    "name": "Kitchen",
+    "type": "kitchen",
+    "width_m": 3.05,
+    "depth_m": 2.84
+  },
+  {
+    "floor": 0,
+    "id": "requested_living_room_01",
+    "name": "Living Room 1",
+    "type": "living_room",
+    "width_m": 3.6,
+    "depth_m": 3.1
+  },
+  {
+    "floor": 0,
+    "id": "requested_dining_room_01",
+    "name": "Dining Room",
+    "type": "dining_room",
+    "width_m": 2.5,
+    "depth_m": 3.1
+  },
+  {
+    "floor": 1,
+    "id": "stair_lobby_l1",
+    "name": "Stair Lobby",
+    "type": "stair_lobby",
+    "width_m": 4.6,
+    "depth_m": 2.6
+  },
+  {
+    "floor": 1,
+    "id": "requested_bathroom_02_l1",
+    "name": "Bathroom 2",
+    "type": "bathroom",
+    "width_m": 1.5,
+    "depth_m": 2.6
+  },
+  {
+    "floor": 1,
+    "id": "requested_bedroom_02_l1",
+    "name": "Bedroom 2",
+    "type": "bedroom",
+    "width_m": 3.05,
+    "depth_m": 2.97
+  },
+  {
+    "floor": 1,
+    "id": "requested_bedroom_03_l1",
+    "name": "Bedroom 3",
+    "type": "bedroom",
+    "width_m": 3.05,
+    "depth_m": 2.97
+  },
+  {
+    "floor": 1,
+    "id": "requested_living_room_02_l1",
+    "name": "Family Lounge",
+    "type": "living_room",
+    "width_m": 3.05,
+    "depth_m": 4.44
+  },
+  {
+    "floor": 1,
+    "id": "requested_balcony_01_l1",
+    "name": "Balcony",
+    "type": "balcony",
+    "width_m": 3.05,
+    "depth_m": 1.5
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "stage": "finish-models",
+  "captures": [
+    "5_4_Exterior_3D.png",
+    "captures/test_2_exterior.png",
+    "captures/test_2_dollhouse.png",
+    "5_7_Same_House_2D_3D.png"
+  ],
+  "browser_errors": [],
+  "console_warnings": [],
+  "harness": "Original app components; offline lighting replaces remote HDR environment only. File-backed local project archives; no MongoDB calls.",
+  "screenshot_device_scale": 1
+}

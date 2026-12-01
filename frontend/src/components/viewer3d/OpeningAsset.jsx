@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast'
 import { prepareOpeningModel } from '../../utils/openingEditing'
 import { isSelectionClick } from '../../utils/selectionGesture'
 import { setSubtreePickable } from '../../utils/sceneEditing'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 
 class OpeningBoundary extends Component {
   state = { failed: false }
@@ -14,8 +15,8 @@ class OpeningBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function LoadedOpening({ asset, opening, originals = [], visible = true, onSelect, selection, onObjectReady, selected }) {
-  const { scene } = useGLTF(asset.model_path, '/draco/gltf/')
+function LoadedOpening({ asset, modelUrl, opening, originals = [], visible = true, onSelect, selection, onObjectReady, selected }) {
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
   const yaw = asset.canonical_yaw_offset_deg || 0
   const pitch = asset.canonical_pitch_offset_deg || 0
   const { width, height, depth } = opening
@@ -71,8 +72,9 @@ function LoadedOpening({ asset, opening, originals = [], visible = true, onSelec
 }
 
 export default function OpeningAsset(props) {
-  if (!props.asset?.model_path) return null
+  const cachedUrl = useCachedModelUrl(props.asset?.model_path)
+  if (!props.asset?.model_path || !cachedUrl) return null
   return <OpeningBoundary key={props.asset.model_path}>
-    <Suspense fallback={null}><LoadedOpening {...props} /></Suspense>
+    <Suspense fallback={null}><LoadedOpening {...props} modelUrl={cachedUrl} /></Suspense>
   </OpeningBoundary>
 }

@@ -1,0 +1,9 @@
+Design a modern double storey home on a 25 x 40 ft plot, with the entrance facing north.
+
+Ground floor: a living room, compact dining area, kitchen, 1 shared bathroom, and a small guest bedroom.
+
+First floor: 2 bedrooms, 1 shared bathroom, a small family lounge, and a front balcony.
+
+Include a compact U-shaped staircase with a landing and at least 3 ft clear width. Align the staircase and its opening between floors, provide clear access on both levels, and keep furniture away from the stairs. Align bathrooms vertically where practical.
+
+Use practical room sizes, minimal corridors, exterior windows, and appropriately scaled furniture. Ensure every room is accessible without passing through another bedroom. Avoid overlapping rooms, furniture, and door swings.

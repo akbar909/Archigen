@@ -3,6 +3,7 @@ import { Component, Suspense, useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { prepareAssetModel } from '../../utils/assetModel'
 import { setSubtreePickable } from '../../utils/sceneEditing'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 
 class PreviewBoundary extends Component {
   state = { failed: false }
@@ -11,9 +12,9 @@ class PreviewBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
-function PreviewModel({ item, onStatus, onObjectReady }) {
+function PreviewModel({ item, modelUrl, onStatus, onObjectReady }) {
   const root = useRef(null)
-  const { scene } = useGLTF(item.model_path, '/draco/gltf/')
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
   const prepared = useMemo(() => {
     const result = prepareAssetModel(scene, item)
     result.object.traverse((mesh) => {
@@ -44,8 +45,9 @@ function PreviewModel({ item, onStatus, onObjectReady }) {
 }
 
 export default function AssetPlacementPreview({ placement, onStatus, onObjectReady }) {
-  if (!placement) return null
+  const cachedUrl = useCachedModelUrl(placement?.item?.model_path)
+  if (!placement || !cachedUrl) return null
   return <PreviewBoundary key={placement.item.id} id={placement.item.id} onStatus={onStatus}>
-    <Suspense fallback={null}><PreviewModel item={placement.item} onStatus={onStatus} onObjectReady={onObjectReady} /></Suspense>
+    <Suspense fallback={null}><PreviewModel item={placement.item} modelUrl={cachedUrl} onStatus={onStatus} onObjectReady={onObjectReady} /></Suspense>
   </PreviewBoundary>
 }

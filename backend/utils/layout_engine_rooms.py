@@ -74,6 +74,78 @@ class RoomPlacementMixin:
                 return first_w + second_w, max(first_d, second_d)
             return minimums(members[0][1])
 
+        # Suite modules cannot be chained edge-to-edge: their private bathrooms
+        # would separate later bedrooms from the public rooms. Reserve the
+        # circulation geometry before placing those modules, including on wide
+        # plots where a shelf packer would put the entire program in one band.
+        suite_units = [unit for unit in units if unit["suite"]]
+        public_units = [unit for unit in units if not unit["suite"]]
+        if len(suite_units) >= 2:
+            hall_width = 1.50
+            private_min_width = max(unit_minimum(unit)[0] for unit in suite_units)
+            public_min_width = max((unit_minimum(unit)[0] for unit in public_units), default=0.0)
+            private_min_depth = sum(unit_minimum(unit)[1] for unit in suite_units)
+            public_min_depth = sum(unit_minimum(unit)[1] for unit in public_units)
+            if (private_min_width + hall_width + public_min_width <= bldg_w + 1e-6
+                    and max(private_min_depth, public_min_depth) <= bldg_d + 1e-6):
+                # The same deterministic split on every floor keeps the lobby
+                # and its aligned stair core inside the shared public column.
+                private_width = min(
+                    bldg_w - hall_width - public_min_width,
+                    max(private_min_width, (bldg_w - hall_width) / 2),
+                )
+                public_width = round(bldg_w - hall_width - private_width, 2)
+                private_width = round(bldg_w - hall_width - public_width, 2)
+                if not public_units:
+                    public_width, private_width = 0.0, round(bldg_w - hall_width, 2)
+                public_priority = {"stair_lobby": 0, "foyer": 1, "living_room": 2,
+                                   "drawing_room": 2, "dining_room": 3, "kitchen": 4}
+                public_units.sort(key=lambda unit: (
+                    public_priority.get(unit["members"][0][1]["type"], 5),
+                    unit["members"][0][0],
+                ))
+                result = [self._create_room_dict(
+                    room_id=f"circulation_hall_f{floor_idx + 1}_01",
+                    name="Circulation Hall", room_type="hallway",
+                    x=round(sb_left + public_width, 2), y=round(sb_front, 2),
+                    z=elevation, w=hall_width, d=round(bldg_d, 2),
+                    materials=self._default_materials("hallway"), floor_idx=floor_idx,
+                )]
+                for column, column_x, column_width in (
+                    (public_units, sb_left, public_width),
+                    (suite_units, sb_left + public_width + hall_width, private_width),
+                ):
+                    if not column:
+                        continue
+                    depth_bonus = (bldg_d - sum(unit_minimum(unit)[1] for unit in column)) / len(column)
+                    y = round(sb_front, 2)
+                    for unit_index, unit in enumerate(column):
+                        next_y = (round(sb_front + bldg_d, 2) if unit_index == len(column) - 1
+                                  else round(y + unit_minimum(unit)[1] + depth_bonus, 2))
+                        member_x = round(column_x, 2)
+                        for _, source in unit["members"]:
+                            raw = source.get("raw", {})
+                            if unit["suite"]:
+                                bath_width = minimums(unit["members"][1][1])[0]
+                                member_width = (bath_width if raw.get("ensuite_for_room_id")
+                                                else column_width - bath_width)
+                            else:
+                                member_width = column_width
+                            result.append(self._create_room_dict(
+                                room_id=raw.get("id", f"{source['type']}_{unit_index + 1}"),
+                                name=source["name"], room_type=source["type"],
+                                x=member_x, y=y, z=elevation,
+                                w=round(member_width, 2), d=round(next_y - y, 2),
+                                materials=self._default_materials(source["type"]), floor_idx=floor_idx,
+                            ))
+                            member_x = round(member_x + member_width, 2)
+                        y = next_y
+                self._copy_requested_room_metadata(result, room_types)
+                self._repair_schema_minimum_room_spans([
+                    room for room in result if room.get("type") != "hallway"
+                ])
+                return result
+
         # Tall/deep modules establish bands first; smaller support rooms fill
         # the remaining width. Location preferences are used to order equal
         # modules so front-facing spaces remain toward the road-facing bands.

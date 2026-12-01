@@ -334,40 +334,6 @@ function ProjectRow({
             </div>
             )
           })}
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onNewVersion(project.id, project.style)
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '5px 8px',
-              width: '100%',
-              background: 'transparent',
-              border: '1px dashed var(--border)',
-              borderRadius: 5,
-              cursor: 'pointer',
-              color: 'var(--text-muted)',
-              fontSize: '0.75rem',
-              marginTop: 4,
-              transition: 'all 0.12s',
-              fontFamily: 'inherit',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--accent)'
-              e.currentTarget.style.color = 'var(--accent)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border)'
-              e.currentTarget.style.color = 'var(--text-muted)'
-            }}
-          >
-            <PlusIcon />
-            New Version
-          </button>
         </div>
       )}
     </div>

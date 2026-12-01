@@ -1,0 +1,235 @@
+ArchiGen backend unittest discovery
+Command: backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -p test_*.py -v
+
+test_complete_wizard_text_prompt_uses_exact_deterministic_program (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_crowded_front_wall_shrinks_window_before_blocking_approval (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_door_and_window_on_same_wall_are_separated (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_exact_user_room_program_overrides_gemini_extras (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_explicit_floor_prompt_is_authoritative (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_explicit_style_refinement_uses_prompt_and_reaches_blender (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_finalize_glb_includes_layered_exterior_asset (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_fix_bedroom_repairs_active_bed_conflict_without_regeneration (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_fix_room_without_matching_conflict_returns_actionable_error (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_generic_asset_refinement_is_not_wardrobe_specific (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_kitchen_sink_may_be_integrated_into_island (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_legacy_crowded_dining_chairs_and_island_are_non_blocking (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_minimal_style_alias_is_canonical (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_mixed_style_and_geometry_request_is_not_swallowed (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_multiple_asset_refinements_apply_atomically (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_narrow_bedroom_is_repaired_before_schema_validation (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_narrow_saved_bedroom_expands_into_available_side_space (test_architectural_pipeline.ArchitecturalPipelineTests)
+Regression for the user's 2.08 m bedroom beside a shorter bathroom. ... ok
+test_only_explicit_full_redesign_language_authorizes_layout_rebuild (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_previous_design_json_does_not_change_current_prompt_counts (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_production_normalizer_preserves_metric_plot_and_requested_connections (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_required_layout_scenarios (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_room_width_growth_is_a_local_validated_edit (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_room_width_intent_accepts_varied_natural_wording (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_same_input_is_deterministic (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_set_sofa_in_center_is_targeted_and_does_not_regenerate_layout (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_shared_door_clearance_moves_furniture_in_secondary_room (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_two_floor_wizard_program_is_structured_exact_and_approval_safe (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_two_three_and_four_storey_vertical_architecture (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_unrepairable_narrow_bedroom_reports_actionable_error (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_user_added_wall_decor_remains_on_wall_plane_when_saved (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_user_edited_vehicle_position_is_not_repacked_on_save (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_vague_unique_style_feedback_preserves_complete_layout (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_varied_appearance_prompts_are_all_safe_in_place_edits (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_wall_backed_fixture_orientation_reaches_blender (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_wall_mounted_height_reaches_blender (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_wardrobe_direction_refinement_keeps_house_and_snaps_to_wall (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_window_refinement_changes_only_requested_bedroom_window (test_architectural_pipeline.ArchitecturalPipelineTests) ... ok
+test_authenticated_catalog_route_returns_browser_ready_uploaded_asset (test_asset_catalog.UploadedAssetCatalogTests) ... D:\Projects\fyp\archigen\backend\.venv\lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 20 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+D:\Projects\fyp\archigen\backend\.venv\lib\site-packages\jwt\api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 20 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+ok
+test_catalog_uses_s3_inventory_instead_of_frontend_placeholders (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_curtain_and_ceiling_assets_are_available (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_export_of_table_assembly_omits_separate_chairs (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_identical_wall_textures_share_one_card_with_legacy_alias (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_legacy_s3_copy_does_not_duplicate_same_uploaded_asset (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_legacy_table_with_different_category_is_still_deduplicated (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_nightstands_are_not_sized_as_beds (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_openings_are_separate_from_curtains_and_have_reviewed_orientation (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_stable_texture_endpoint_streams_uploaded_s3_image (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_texture_delivery_uses_signed_s3_when_cdn_is_configured (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_texture_endpoint_rejects_non_image_and_parent_traversal (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_uploaded_chair_is_classified_for_dining_chair_swap (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_wall_and_ground_textures_are_surface_assets (test_asset_catalog.UploadedAssetCatalogTests) ... ok
+test_actual_blender_offset_geometry_is_reconciled_and_exact_positions_are_preserved (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_high_cabinet_and_garage_overhead_do_not_block_a_pedestrian_approach (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_invalid_exact_position_rejects_without_moving_and_valid_exact_is_unchanged (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_no_fit_and_oversized_actual_models_raise_instead_of_reporting_a_clear_position (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_reported_actual_footprints_are_repaired_without_removing_the_approach (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_shared_door_reserves_the_correct_approach_on_both_sides (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_wall_mounted_repair_slides_along_wall_without_detaching_it (test_blender_door_clearance.BlenderDoorClearanceTests) ... ok
+test_abandoned_build_becomes_timed_out_and_can_be_retried (test_blender_jobs.BlenderJobTests) ... ok
+test_approval_and_retry_return_immediately_and_running_build_is_reused (test_blender_jobs.BlenderJobTests) ... ok
+test_atomic_claim_rejects_two_starts_using_the_same_version_snapshot (test_blender_jobs.BlenderJobTests) ... ok
+test_failed_build_can_retry_without_accepting_a_stale_completion (test_blender_jobs.BlenderJobTests) ... ok
+test_real_worker_failure_is_saved_and_returned_in_version_status (test_blender_jobs.BlenderJobTests) ... ok
+test_connection_timeout_and_process_errors_are_distinct (test_blender_jobs.BlenderServiceFailures) ... [BLENDER] Could not connect to Blender worker at http://54.162.143.96:5001. Ensure worker_server.py is running or EC2 instance is online.
+[BLENDER] Request timed out after 630s.
+[BLENDER] Worker responded with HTTP 500: worker failed
+ok
+test_disabled_generation_is_an_explicit_failure (test_blender_jobs.BlenderServiceFailures) ... ok
+test_legacy_worker_stdout_exposes_the_actual_python_exception (test_blender_jobs.BlenderServiceFailures) ... ok
+test_new_worker_reason_and_process_signals_are_preserved (test_blender_jobs.BlenderServiceFailures) ... ok
+test_process_failure_reason_reaches_the_job_error_instead_of_generic_text (test_blender_jobs.BlenderServiceFailures) ... [BLENDER] Worker responded with HTTP 500: worker failed
+[BLENDER] Worker stdout:
+Traceback (most recent call last):
+RuntimeError: Scene validation failed: missing furniture asset
+ok
+test_ceiling_lamp_is_checked_at_top_not_floor (test_blender_mount_validation.MountValidationTests) ... ok
+test_floor_rule_still_rejects_floating_and_sunken_furniture (test_blender_mount_validation.MountValidationTests) ... ok
+test_tall_door_is_not_exempted_by_standard_door_height (test_blender_mount_validation.MountValidationTests) ... ok
+test_upper_floor_and_custom_ceiling_clearance (test_blender_mount_validation.MountValidationTests) ... ok
+test_wall_mount_preserves_height_and_room_containment (test_blender_mount_validation.MountValidationTests) ... ok
+test_building_wall_style_and_per_wall_override_are_explicit (test_blender_style_defaults.BlenderStyleDefaultsTests) ... ok
+test_one_default_door_is_used_unless_opening_requests_another (test_blender_style_defaults.BlenderStyleDefaultsTests) ... ok
+test_one_dominant_wall_style_is_used_for_the_house (test_blender_style_defaults.BlenderStyleDefaultsTests) ... ok
+test_diagnostic_logs_are_not_exposed_by_the_public_model_route (test_blender_worker.BlenderWorkerTests) ... ok
+test_exception_on_stderr_is_not_lost_when_stdout_contains_normal_progress (test_blender_worker.BlenderWorkerTests) ... ok
+test_failed_blender_version_check_is_not_healthy (test_blender_worker.BlenderWorkerTests) ... ok
+test_health_reports_timeout_and_running_code_separately_from_downloaded_file (test_blender_worker.BlenderWorkerTests) ... ok
+test_missing_binary_retains_launch_reason_in_a_diagnostic_log (test_blender_worker.BlenderWorkerTests) ... ok
+test_python_error_on_stdout_is_returned_and_both_streams_are_persisted (test_blender_worker.BlenderWorkerTests) ... ok
+test_safe_input_ids_and_layout_types_are_checked_before_running_blender (test_blender_worker.BlenderWorkerTests) ... ok
+test_signal_kill_is_a_memory_hint_instead_of_a_definite_oom_claim (test_blender_worker.BlenderWorkerTests) ... ok
+test_successful_exit_without_glb_is_not_reported_as_a_successful_build (test_blender_worker.BlenderWorkerTests) ... ok
+test_successful_generation_keeps_model_response_and_writes_log (test_blender_worker.BlenderWorkerTests) ... ok
+test_timeout_retains_partial_output_and_remains_http_504 (test_blender_worker.BlenderWorkerTests) ... ok
+test_compound_opening_edit_is_atomic_and_unsupported_clauses_reject (test_cad_editor.CadEditorContractTests) ... ok
+test_editor_properties_are_typed_without_requiring_them_on_old_documents (test_cad_editor.CadEditorContractTests) ... ok
+test_entrance_repair_avoids_overlapping_windows_and_respects_locks (test_cad_editor.CadEditorContractTests) ... ok
+test_fix_main_gate_endpoint_uses_selected_entrance_without_saving (test_cad_editor.CadEditorContractTests) ... ok
+test_fix_selected_door_preserves_real_internal_connections (test_cad_editor.CadEditorContractTests) ... ok
+test_frontend_json_passes_schema_preflight_and_blender_adapter (test_cad_editor.CadEditorContractTests) ... ok
+test_generated_exterior_endpoint_survives_preflight_without_shared_wall_error (test_cad_editor.CadEditorContractTests) ... ok
+test_high_wall_furniture_clears_door_height_and_zero_walls_are_removed (test_cad_editor.CadEditorContractTests) ... ok
+test_opening_refinement_moves_on_host_and_updates_offsets (test_cad_editor.CadEditorContractTests) ... ok
+test_refinement_endpoint_checks_owner_and_never_writes_a_version (test_cad_editor.CadEditorContractTests) ... ok
+test_refinement_endpoint_rejects_missing_version_and_invalid_payload (test_cad_editor.CadEditorContractTests) ... ok
+test_save_rejects_invalid_schema_before_database_write (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_fix_main_gate_repairs_host_and_jamb_preserving_exterior (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_furniture_uses_exact_identifier_for_generic_instruction (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_room_can_grow_in_depth_using_the_same_topology_solver (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_room_understands_wider_without_repeating_its_name (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_stair_move_keeps_upper_opening_and_core_at_upper_elevation (test_cad_editor.CadEditorContractTests) ... ok
+test_selected_window_accepts_pronoun_and_direction (test_cad_editor.CadEditorContractTests) ... ok
+test_selection_must_exist_in_the_supplied_floor (test_cad_editor.CadEditorContractTests) ... ok
+test_user_exact_door_approach_conflict_is_reported_before_blender (test_cad_editor.CadEditorContractTests) ... ok
+test_user_placed_interior_door_keeps_its_offset_during_save (test_cad_editor.CadEditorContractTests) ... ok
+test_catalog_timeouts_do_not_change_regular_client (test_catalog_inventory.CatalogClientTests) ... ok
+test_partial_failure_preserves_previous_s3_inventory (test_catalog_inventory.CatalogInventoryTests) ... ok
+test_successful_empty_refresh_clears_old_inventory (test_catalog_inventory.CatalogInventoryTests) ... ok
+test_successful_inventory_is_paginated_and_cached (test_catalog_inventory.CatalogInventoryTests) ... ok
+test_timeout_uses_local_fallback_and_waits_before_retrying (test_catalog_inventory.CatalogInventoryTests) ... ok
+test_exterior_positions_and_boundary_mounts_survive_save_and_export (test_editor_persistence.EditorPersistenceTests) ... ok
+test_opening_replacements_survive_repeated_save (test_editor_persistence.EditorPersistenceTests) ... ok
+test_save_api_returns_and_persists_layers_while_reusing_glb (test_editor_persistence.EditorPersistenceTests) ... ok
+test_saved_upper_floor_fixture_stays_at_that_floor_ceiling (test_editor_persistence.EditorPersistenceTests) ... ok
+test_snapshot_and_repeated_save_preserve_ceiling_attachment_and_deletion (test_editor_persistence.EditorPersistenceTests) ... ok
+test_tabletop_height_survives_repeated_save_and_blender_export (test_editor_persistence.EditorPersistenceTests) ... ok
+test_wall_face_finishes_survive_save_and_blender_adapter (test_editor_persistence.EditorPersistenceTests) ... ok
+test_1220_square_yard_house_keeps_all_six_private_suites_accessible (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_explicit_attached_bath_count_does_not_duplicate_implied_baths (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_impossible_bathroom_passage_is_still_rejected (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_mixed_private_and_shared_baths_keep_floor_specific_access (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_multiline_prompt_overrides_incomplete_generated_room_inventory (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_multiline_prompt_preserves_exact_floor_program_and_all_private_baths (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_narrower_feasible_envelope_keeps_all_suites_publicly_accessible (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_original_spelling_and_inline_floor_lists_preserve_the_same_program (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_room_requested_outside_floor_lists_is_not_dropped (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_shared_bathroom_is_additional_to_private_baths (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_three_suites_per_floor_keep_entrance_and_stair_approaches_clear (test_ensuite_circulation.EnsuiteCirculationTests) ... ok
+test_entrance_path_begins_at_driveway_edge_without_large_overlap (test_exterior_geometry.ExteriorGeometryTests) ... ok
+test_gate_gap_and_driveway_follow_north_and_east_frontages (test_exterior_geometry.ExteriorGeometryTests) ... ok
+test_path_inside_driveway_needs_no_second_surface (test_exterior_geometry.ExteriorGeometryTests) ... ok
+test_path_outside_driveway_is_unchanged (test_exterior_geometry.ExteriorGeometryTests) ... ok
+test_cached_json_downloads_missing_binary_and_percent_encoded_texture (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_complete_local_asset_is_a_cache_hit_without_s3_credentials (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_embedded_buffers_and_buffer_view_images_need_no_download (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_full_sync_uploads_bin_and_images_alongside_gltf (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_importer_checks_dependencies_before_invoking_blender (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_importer_uses_actual_source_glb_instead_of_the_incomplete_gltf (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_missing_dependencies_never_return_a_successful_cache_hit_or_other_sofa (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_newly_downloaded_gltf_brings_its_dependencies_from_the_same_prefix (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_relative_shared_textures_are_allowed_within_assets_and_escape_uris_are_rejected (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_resolver_is_part_of_required_runtime_bundle (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_source_glb_fallback_is_same_model_and_resolution_aware (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_truncated_binary_is_repaired_atomically_before_becoming_a_cache_hit (test_gltf_dependencies.GltfDependencyTests) ... ok
+test_exact_cloud_failure_assets_import_their_original_source_glbs (test_gltf_dependencies.GltfSourceImportIntegrationTests) ... ok
+test_arched_window_exists_but_is_only_selected_for_an_explicit_request (test_interior_assets.InteriorAssetTests) ... ok
+test_curtains_outward_normal_is_migrated_without_editing_source (test_interior_assets.InteriorAssetTests) ... ok
+test_explicit_right_wall_survives_mount_normalization_after_save (test_interior_assets.InteriorAssetTests) ... ok
+test_real_door_panel_and_handles_move_together_and_shower_is_mounted_above_floor (test_interior_assets.InteriorAssetTests) ... ok
+test_shower_mount_migration_retains_explicit_height_and_dimensions (test_interior_assets.InteriorAssetTests) ... ok
+test_actual_entrance_gate_driveway_and_path_follow_each_frontage (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_compact_planner_does_not_reduce_explicit_setbacks_to_force_a_fit (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_compact_plot_keeps_program_setbacks_and_shared_stair_access (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_double_storey_request_retains_plot_orientation_and_all_rooms (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_explicit_sizes_do_not_override_plot_with_room_dimensions (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_floor_list_does_not_count_following_privacy_instructions (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_larger_plot_solves_the_same_complete_floor_program (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_legacy_floor_assignment_clauses_remain_supported (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_nearby_room_size_cannot_replace_the_explicit_plot (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_private_bedroom_is_not_used_as_north_entrance_for_a_home (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_room_dimensions_alone_are_not_assumed_to_be_the_plot (test_prompt_floor_program.PromptFloorProgramTests) ... ok
+test_architectural_requests_are_accepted (test_prompt_validation.ArchitecturalPromptValidationTests) ... ok
+test_contextual_refinements_require_an_existing_design (test_prompt_validation.ArchitecturalPromptValidationTests) ... ok
+test_conversation_and_unrelated_content_are_rejected (test_prompt_validation.ArchitecturalPromptValidationTests) ... ok
+test_empty_and_non_string_values_are_rejected (test_prompt_validation.ArchitecturalPromptValidationTests) ... ok
+test_existing_design_context_does_not_allow_unrelated_chat (test_prompt_validation.ArchitecturalPromptValidationTests) ... ok
+test_both_generation_routes_handle_empty_or_non_string_prompt (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_both_generation_routes_reject_non_architectural_inputs (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_both_generation_routes_reject_non_object_json (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_contextual_edit_needs_a_design_and_reaches_refinement_only (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_existing_design_does_not_turn_greetings_into_refinements (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_layout_refine_route_rejects_chat_before_applying_edits (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_valid_architectural_prompt_still_reaches_generation (test_prompt_validation.PromptValidationRouteTests) ... ok
+test_add_bedroom_to_ground_floor_reflows_program (test_room_program_refinement.RoomProgramRefinementTests) ... ok
+test_locator_room_is_not_mistaken_for_room_addition (test_room_program_refinement.RoomProgramRefinementTests) ... ok
+test_stair_core_is_part_of_furniture_repair (test_room_program_refinement.RoomProgramRefinementTests) ... ok
+test_cloudfront_glb_url_is_preserved (test_s3_storage.CloudFrontUrlResolutionTests) ... ok
+test_existing_s3_url_uses_configured_cloudfront_domain (test_s3_storage.CloudFrontUrlResolutionTests) ... ok
+test_plain_s3_key_uses_configured_cloudfront_domain (test_s3_storage.CloudFrontUrlResolutionTests) ... ok
+test_existing_model_is_reused_without_running_blender (test_saved_model_reuse.SavedModelReuseTests) ... ok
+test_force_true_queues_rebuild_without_waiting_for_blender (test_saved_model_reuse.SavedModelReuseTests) ... ok
+test_actual_floor_rise_requires_enough_risers (test_stair_geometry.StairGeometryTests) ... ok
+test_blender_honors_explicit_landing_instead_of_clamping_it (test_stair_geometry.StairGeometryTests) ... ok
+test_clear_side_door_does_not_need_furniture_comfort_margin (test_stair_geometry.StairGeometryTests) ... ok
+test_door_approach_is_reserved_even_when_door_swings_away (test_stair_geometry.StairGeometryTests) ... ok
+test_door_swing_and_full_wall_segment_are_checked (test_stair_geometry.StairGeometryTests) ... ok
+test_explicit_stair_parameters_require_finite_numbers (test_stair_geometry.StairGeometryTests) ... ok
+test_generation_rejects_schema_valid_json_with_an_unsafe_stair (test_stair_geometry.StairGeometryTests) ... ok
+test_minimum_footprints_meet_tread_landing_and_riser_targets (test_stair_geometry.StairGeometryTests) ... ok
+test_missing_or_shifted_opening_is_rejected (test_stair_geometry.StairGeometryTests) ... ok
+test_preflight_rejects_short_stair_and_private_upper_access (test_stair_geometry.StairGeometryTests) ... ok
+test_reported_width_does_not_override_actual_flight_width (test_stair_geometry.StairGeometryTests) ... ok
+test_short_run_cannot_be_hidden_by_claimed_tread_or_step_count (test_stair_geometry.StairGeometryTests) ... ok
+test_upper_door_approach_is_checked_on_both_sides_of_shared_wall (test_stair_geometry.StairGeometryTests) ... ok
+test_valid_top_floor_opening_does_not_need_an_upward_stair (test_stair_geometry.StairGeometryTests) ... ok
+test_void_and_approach_furniture_block_without_stair_core_metadata (test_stair_geometry.StairGeometryTests) ... ok
+test_void_approach_uses_source_type_and_declared_access_depth (test_stair_geometry.StairGeometryTests) ... ok
+test_new_version_is_scoped_linked_and_keeps_3d_preview_base (test_version_snapshots.VersionSnapshotRouteTests) ... ok
+test_new_version_requires_authentication (test_version_snapshots.VersionSnapshotRouteTests) ... ok
+test_change_summary_counts_added_removed_and_modified_entities (test_version_snapshots.VersioningHelperTests) ... ok
+test_snapshot_removes_stale_synthesis_fields_without_mutating_source (test_version_snapshots.VersioningHelperTests) ... ok
+test_blender_and_browser_rotations_have_opposite_sign_on_side_walls (test_wall_mounts.WallMountTests) ... ok
+test_every_wall_catalog_entry_has_reviewed_axes (test_wall_mounts.WallMountTests) ... ok
+test_exterior_facade_panels_keep_outside_face_when_rebuilt (test_wall_mounts.WallMountTests) ... ok
+test_legacy_dimensions_and_orientation_are_reconciled_without_mutating_snapshot (test_wall_mounts.WallMountTests) ... ok
+test_reviewed_front_axes_replace_bounding_box_guesses (test_wall_mounts.WallMountTests) ... ok
+test_standing_mirror_and_desk_clock_are_not_wall_options (test_wall_mounts.WallMountTests) ... ok
+test_actual_blender_wardrobe_matches_saved_footprint_and_keeps_explicit_rotation (test_wardrobe_orientation.WardrobeOrientationTests) ... ok
+test_catalog_uses_reviewed_wardrobe_front_and_proportions (test_wardrobe_orientation.WardrobeOrientationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 212 tests in 39.036s
+
+OK
+[WARN] Requested door asset 'missing_door' was not found; using the house default.
+[WARN] Failed to list S3 asset catalog; retrying in 60s: second page timed out
+[WARN] Failed to list S3 asset catalog; retrying in 60s: S3 read timed out

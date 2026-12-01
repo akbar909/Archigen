@@ -1,0 +1,181 @@
+{
+  "source": "structured_prompt",
+  "floors_count": 2,
+  "floors_explicit": true,
+  "replace_room_program": true,
+  "strict_room_program": true,
+  "floor_room_counts": {
+    "0": {
+      "living_room": 1,
+      "dining_room": 1,
+      "kitchen": 1,
+      "bedroom": 1,
+      "bathroom": 1,
+      "stair_lobby": 1
+    },
+    "1": {
+      "bedroom": 2,
+      "bathroom": 1,
+      "living_room": 1,
+      "balcony": 1,
+      "stair_lobby": 1
+    }
+  },
+  "room_counts": {
+    "living_room": 2,
+    "dining_room": 1,
+    "kitchen": 1,
+    "bedroom": 3,
+    "bathroom": 2,
+    "balcony": 1,
+    "stair_lobby": 2
+  },
+  "requested_rooms": [
+    {
+      "id": "wizard_living_room_f0_01",
+      "type": "living_room",
+      "name": "Living Room",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "front",
+      "notes": ""
+    },
+    {
+      "id": "wizard_dining_room_f0_01",
+      "type": "dining_room",
+      "name": "Dining Room",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_kitchen_f0_01",
+      "type": "kitchen",
+      "name": "Kitchen",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "back",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bedroom_f0_01",
+      "type": "bedroom",
+      "name": "Bedroom",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bathroom_f0_01",
+      "type": "bathroom",
+      "name": "Bathroom",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bedroom_f1_02",
+      "type": "bedroom",
+      "name": "Bedroom 2",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bedroom_f1_03",
+      "type": "bedroom",
+      "name": "Bedroom 3",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bathroom_f1_02",
+      "type": "bathroom",
+      "name": "Bathroom 2",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_living_room_f1_02",
+      "type": "living_room",
+      "name": "Living Room 2",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_balcony_f1_01",
+      "type": "balcony",
+      "name": "Balcony",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "front",
+      "notes": ""
+    },
+    {
+      "id": "wizard_stair_lobby_f0_01",
+      "type": "stair_lobby",
+      "name": "Stair Lobby",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": "Reserved vertical circulation"
+    },
+    {
+      "id": "wizard_stair_lobby_f1_02",
+      "type": "stair_lobby",
+      "name": "Stair Lobby 2",
+      "floor": 1,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": "Reserved vertical circulation"
+    }
+  ],
+  "attached_baths": 0,
+  "connections": [],
+  "required_connections": [],
+  "plot": {
+    "width": 12.192,
+    "depth": 18.288
+  },
+  "setbacks": {},
+  "max_coverage": null,
+  "orientation": "south",
+  "road_access": "front",
+  "building_type": "house",
+  "style": "modern",
+  "roof_type": "flat",
+  "design_preferences": {
+    "exterior_color": "white",
+    "wall_material": "plaster",
+    "interior_style": "contemporary",
+    "flooring_material": "tile",
+    "furniture": "fully_furnished",
+    "design_priority": "balanced",
+    "budget": "standard"
+  },
+  "features": {},
+  "feature_configs": {},
+  "special_requirements": ""
+}

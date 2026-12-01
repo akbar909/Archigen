@@ -1,0 +1,21 @@
+{
+  "stage": "plans",
+  "captures": [
+    "5_1_Prompt_vs_Plan.png",
+    "A2_Single_Storey_Plan.png",
+    "A3_Two_Storey_Ground.png",
+    "A4_Two_Storey_First.png",
+    "captures/test_3_compact_ground.png",
+    "captures/test_3_compact_first.png",
+    "5_2_Compact_Plot.png",
+    "captures/validation_before.png",
+    "captures/validation_after.png",
+    "5_3_Validation_Before_After.png",
+    "A10_Generated_JSON.png",
+    "A11_Test_Suite_Output.png"
+  ],
+  "browser_errors": [],
+  "console_warnings": [],
+  "harness": "Original app components; offline lighting replaces remote HDR environment only. File-backed local project archives; no MongoDB calls.",
+  "screenshot_device_scale": 1
+}

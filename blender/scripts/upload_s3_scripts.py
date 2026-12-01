@@ -17,7 +17,7 @@ Examples (run from the repository root):
     python blender/scripts/upload_s3_scripts.py --force --files generate_house.py generate_house_runtime.py generate_house_materials.py generate_house_structure.py generate_house_opening_models.py generate_house_openings.py generate_house_vertical.py generate_house_validation.py import_asset.py place_furniture.py export_glb.py sync_s3_assets.py worker_server.py
 
 AWS settings are read from the process environment first, then from
-``backend/gem_api.env`` for values that are not already set.
+``backend/api.env`` for values that are not already set.
 """
 
 from __future__ import annotations
@@ -36,8 +36,8 @@ WORKER_SERVER_PATH = SCRIPT_DIR.parent / "worker_server.py"
 
 
 def load_project_env() -> None:
-    """Load missing values from backend/gem_api.env without exposing secrets."""
-    env_path = PROJECT_ROOT / "backend" / "gem_api.env"
+    """Load missing values from backend/api.env without exposing secrets."""
+    env_path = PROJECT_ROOT / "backend" / "api.env"
     if not env_path.is_file():
         return
 

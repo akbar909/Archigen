@@ -3,7 +3,11 @@
 import re
 from typing import Any
 
-from utils.floor_room_program import aggregate_floor_room_counts, parse_floor_room_counts
+from utils.floor_room_program import (
+    aggregate_floor_room_counts,
+    parse_floor_attached_bath_counts,
+    parse_floor_room_counts,
+)
 
 
 def infer_layout_constraints(prompt: str) -> dict[str, Any]:
@@ -174,6 +178,64 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     if floor_room_counts:
         constraints["floor_room_counts"] = floor_room_counts
         constraints["room_counts"].update(aggregate_floor_room_counts(floor_room_counts))
+        floor_attached_baths = parse_floor_attached_bath_counts(prompt_text)
+        if floor_attached_baths:
+            constraints["floor_attached_baths"] = floor_attached_baths
+            constraints["attached_baths"] = sum(floor_attached_baths.values())
+            requested_rooms = []
+            ordinals: dict[str, int] = {}
+            assigned_totals: dict[str, int] = {}
+            for level, counts in sorted(floor_room_counts.items()):
+                floor_rooms = []
+                for room_type, count in counts.items():
+                    assigned_totals[room_type] = assigned_totals.get(room_type, 0) + count
+                    for _ in range(count):
+                        ordinals[room_type] = ordinals.get(room_type, 0) + 1
+                        ordinal = ordinals[room_type]
+                        room = {
+                            "id": f"requested_{room_type}_f{level}_{ordinal:02d}",
+                            "type": room_type,
+                            "name": f"{room_type.replace('_', ' ').title()} {ordinal}",
+                            "floor": level,
+                            "strict_floor": True,
+                        }
+                        if room_type == "bathroom":
+                            room["access"] = "shared"
+                        floor_rooms.append(room)
+                bedrooms = [room for room in floor_rooms if room["type"] in {"bedroom", "master_bedroom"}]
+                bathrooms = [room for room in floor_rooms if room["type"] == "bathroom"]
+                for bedroom, bathroom in list(zip(bedrooms, bathrooms))[:floor_attached_baths.get(level, 0)]:
+                    bedroom["ensuite_id"] = bathroom["id"]
+                    bathroom["ensuite_for_room_id"] = bedroom["id"]
+                    bathroom["access"] = "ensuite_only"
+                requested_rooms.extend(floor_rooms)
+            # A floor list does not consume requirements stated elsewhere, such
+            # as "Include a garage." Leave those rooms unassigned so the normal
+            # floor allocator can zone them without changing explicit floors.
+            for room_type, count in constraints["room_counts"].items():
+                remaining = max(0, count - assigned_totals.get(room_type, 0))
+                for _ in range(remaining):
+                    ordinals[room_type] = ordinals.get(room_type, 0) + 1
+                    ordinal = ordinals[room_type]
+                    room = {
+                        "id": f"requested_{room_type}_{ordinal:02d}",
+                        "type": room_type,
+                        "name": f"{room_type.replace('_', ' ').title()} {ordinal}",
+                    }
+                    if room_type == "bathroom":
+                        room["access"] = "shared"
+                    requested_rooms.append(room)
+            constraints["requested_rooms"] = requested_rooms
+            # Private bathrooms now have exact owner IDs. A generic type-level
+            # bedroom/bathroom edge would also apply to shared baths on other
+            # floors, giving them an unintended bedroom door.
+            constraints["connections"] = [
+                pair for pair in constraints["connections"]
+                if not (
+                    "bathroom" in pair
+                    and any("bedroom" in room_type for room_type in pair)
+                )
+            ]
 
     # Multi-floor / Story detection
     floor_match = re.search(r"\b(one|two|three|four|\d+)\s*[- ]?(story|storey|floor|level)s?\b", prompt_lower)
@@ -308,27 +370,112 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
     return f"{user_prompt}\n\n[DESIGN SPECIFICATION]: {hint_str}\nReturn ONLY the completed JSON design object."
 
 
-def validate_architectural_prompt(prompt: str) -> tuple[bool, str | None]:
-    """Validate that a prompt is about architectural/design topics."""
-    if not prompt or not isinstance(prompt, str):
-        return False, "Prompt cannot be empty"
+def validate_architectural_prompt(
+    prompt: str, *, allow_refinement: bool = False
+) -> tuple[bool, str | None]:
+    """Require physical design content before starting architectural generation.
 
-    prompt_lower = prompt.lower().strip()
+    Generic style/size edits need an existing design as their context. Greetings
+    may accompany a real design request, but cannot authorize generation alone.
+    """
+    if not isinstance(prompt, str) or not prompt.strip():
+        return False, "Please enter a non-empty architectural design request."
 
-    # Reject conversational queries
-    rejection_keywords = {
-        "how are you", "who are you", "what's your name", "tell me about yourself",
-        "hello", "hi ", "hey ", "goodbye", "bye ",
-        "what time", "what date", "what's the weather",
-        "tell me a joke", "sing a song", "write a poem",
-        "calculate", "solve", "math problem",
-    }
+    text = re.sub(r"\s+", " ", prompt.casefold().replace("_", " ")).strip()
+    error = (
+        "Please describe a house, room, or architectural change to design "
+        "(for example, 'A 3-bedroom house with a kitchen and living room')."
+    )
 
-    for keyword in rejection_keywords:
-        if prompt_lower.startswith(keyword) or prompt_lower == keyword.strip():
-            return False, "❌ This is not an architectural design request. Please describe a space or house you want to design."
+    # A physical noun in an unrelated task is not a request to design that space.
+    if re.search(
+        r"\b(?:write|tell|compose|sing|give\s+me)\b[^.!?;]{0,60}"
+        r"\b(?:poems?|jokes?|songs?|lyrics|stories|story|recipes?)\b"
+        r"|\b(?:write|debug|run|build|create|generate)\b[^.!?;]{0,60}"
+        r"\b(?:code|scripts?|programs?|sql\s+quer(?:y|ies))\b",
+        text,
+    ):
+        return False, error
 
-    if len(prompt_lower) < 5:
-        return False, "❌ Prompt too short. Please describe what you want to design (e.g., '3 bedroom house with kitchen and living room')."
+    # Avoid treating software architecture or house music as physical spaces.
+    domain_text = re.sub(
+        r"\b(?:software|system|network|computer|cpu|database)\s+architecture\b"
+        r"|\bhouse\s+music\b|\bhome\s+page\b|\bchat\s+rooms?\b"
+        r"|\bmicrosoft\s+office\b"
+        r"|\b(?:install|update|upgrade|activate)\s+(?:microsoft\s+)?windows\b"
+        r"|\bwindows\s+(?:os|updates?|10|11)\b",
+        "",
+        text,
+    )
+    if re.search(
+        r"\b(?:houses?|homes?|buildings?|apartments?|villas?|bungalows?|cottages?|"
+        r"duplex(?:es)?|flats?|lofts?|penthouses?|rooms?|bed\s?rooms?|bedroms?|bath\s?rooms?|"
+        r"wash\s?rooms?|kitchens?|kichtens?|kitchns?|living\s+areas?|lounges?|"
+        r"dining\s+areas?|offices?|garages?|carports?|balcon(?:y|ies)|terraces?|"
+        r"gardens?|courtyards?|patios?|porches?|foyers?|hallways?|corridors?|"
+        r"stairs?|staircases?|stairways?|roofs?|walls?|doors?|windows?|gates?|entrances?|"
+        r"facades?|façades?|elevations?|interiors?|exteriors?|furniture|wardrobes?|"
+        r"sofas?|beds?|cabinets?|chairs?|tables?|desks?|shelves|sinks?|toilets?|"
+        r"showers?|bathtubs?|couches|couch|armchairs?|recliners?|closets?|cupboards?|"
+        r"dressers?|nightstands?|lamps?|refrigerators?|fridges?|ovens?|microwaves?|"
+        r"floor\s*plans?|floors?|flooring|setbacks?|"
+        r"plots?|storeys?|stories|architectural\s+(?:designs?|plans?|layouts?))\b",
+        domain_text,
+    ):
+        return True, None
 
-    return True, None
+    if allow_refinement:
+        # These are meaningful only when editing a real, previously saved design.
+        styles = (
+            r"(?:modern|minimal(?:ist)?|contemporary|classic|industrial|biophilic|"
+            r"coastal|scandinavian|mediterranean|cozy)"
+        )
+        if re.fullmatch(rf"{styles}(?:\s+(?:style|look|aesthetic))?[.!]?", text):
+            return True, None
+        if re.fullmatch(
+            r"(?:please\s+)?(?:use|apply|try|switch(?:\s+the\s+style)?\s+to|"
+            r"change(?:\s+(?:it|the\s+style))?\s+to|set(?:\s+it)?\s+to|"
+            r"make\s+(?:it|this|that)(?:\s+look)?)\s+(?:a\s+|an\s+)?"
+            rf"{styles}(?:\s+(?:style|look|aesthetic))?[.!]?",
+            text,
+        ):
+            return True, None
+        appearance_subject = re.search(
+            r"\b(?:style|aesthetic|appearance|palette|finishes|materials?|"
+            r"colou?rs?|paint|tiles?|frames)\b", text,
+        )
+        appearance_edit = re.search(
+            r"\b(?:use|apply|switch|change|set|make|update|replace|try|"
+            r"looks?|feels?|too|not)\b", text,
+        )
+        if appearance_subject and appearance_edit:
+            return True, None
+        if re.search(
+            r"\b(?:make|change|resize|rotate|move|shift|flip|widen|enlarge|shrink)\s+"
+            r"(?:it|this|that|them)\b[^.!?;]*\b(?:bigger|larger|smaller|wider|"
+            r"narrower|taller|shorter|deeper|thicker|thinner|higher|lower|longer|"
+            r"warmer|luxurious|spacious|left|right|up|down|"
+            r"north|south|east|west|degrees?|clockwise|counterclockwise|"
+            r"\d+(?:\.\d+)?\s*(?:m|cm|mm|ft|feet|meters?|metres?))\b"
+            r"|\b(?:redesign|regenerate|rebuild|recreate)\b[^.!?;]{0,60}\b(?:layout|design)\b"
+            r"|\b(?:start\s+over|from\s+scratch|brand[ -]new\s+design)\b",
+            text,
+        ):
+            return True, None
+        if re.fullmatch(
+            r"(?:please\s+)?(?:rotate|turn|mirror|flip|center|centre|fix|repair)"
+            r"(?:\s+(?:it|this|that))?"
+            r"(?:\s+(?:horizontally|vertically|clockwise|counterclockwise|"
+            r"left|right|\d+(?:\.\d+)?(?:\s+degrees?)?))?[.!]?",
+            text,
+        ):
+            return True, None
+        if re.search(
+            r"\b(?:increase|decrease|reduce|resize|widen|enlarge|shrink|expand)\b"
+            r"[^.!?;]*\b(?:width|depth|height|thickness|\d+(?:\.\d+)?\s*"
+            r"(?:m|cm|mm|ft|feet|meters?|metres?))\b",
+            text,
+        ):
+            return True, None
+
+    return False, error

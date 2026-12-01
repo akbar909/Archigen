@@ -1,0 +1,78 @@
+{
+  "scope": "Three generated plans plus three controlled validation probes; categories are probe counts, not a representative population",
+  "counts": {
+    "valid_accepted": 3,
+    "repairable_corrected": 1,
+    "unrepairable_rejected": 1,
+    "user_placements_preserved": 1
+  },
+  "cases": [
+    {
+      "case": "test_1_single_storey",
+      "category": "valid_accepted",
+      "accepted": true,
+      "critical_errors": []
+    },
+    {
+      "case": "test_2_two_storey",
+      "category": "valid_accepted",
+      "accepted": true,
+      "critical_errors": []
+    },
+    {
+      "case": "test_3_compact_north",
+      "category": "valid_accepted",
+      "accepted": true,
+      "critical_errors": []
+    },
+    {
+      "case": "controlled_duplicate_window",
+      "category": "repairable_corrected",
+      "accepted": true,
+      "repairs": [
+        "Moved opening 'window_l0_win_stair_lobby_l0_south' to prevent overlap."
+      ]
+    },
+    {
+      "case": "controlled_missing_floors",
+      "category": "unrepairable_rejected",
+      "rejected": true,
+      "critical_errors": [
+        "The design has no canonical floors."
+      ]
+    },
+    {
+      "case": "valid_furniture_user_placement",
+      "category": "user_placements_preserved",
+      "preserved": true,
+      "item_id": "wardrobe_wizard_bedroom_f0_01",
+      "before": {
+        "position": {
+          "x": 1.355,
+          "y": 12.2333,
+          "z": 0.0
+        },
+        "rotation": 90.0,
+        "dimensions": {
+          "width": 1.56,
+          "depth": 0.65,
+          "height": 2.06
+        }
+      },
+      "after": {
+        "position": {
+          "x": 1.355,
+          "y": 12.2333,
+          "z": 0.0
+        },
+        "rotation": 90.0,
+        "dimensions": {
+          "width": 1.56,
+          "depth": 0.65,
+          "height": 2.06
+        }
+      },
+      "critical_errors": []
+    }
+  ]
+}

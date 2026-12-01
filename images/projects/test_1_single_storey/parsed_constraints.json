@@ -1,0 +1,111 @@
+{
+  "source": "structured_prompt",
+  "floors_count": 1,
+  "floors_explicit": true,
+  "replace_room_program": true,
+  "strict_room_program": true,
+  "floor_room_counts": {
+    "0": {
+      "living_room": 1,
+      "dining_room": 1,
+      "kitchen": 1,
+      "bedroom": 2,
+      "bathroom": 1
+    }
+  },
+  "room_counts": {
+    "living_room": 1,
+    "dining_room": 1,
+    "kitchen": 1,
+    "bedroom": 2,
+    "bathroom": 1
+  },
+  "requested_rooms": [
+    {
+      "id": "wizard_living_room_f0_01",
+      "type": "living_room",
+      "name": "Living Room",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "front",
+      "notes": ""
+    },
+    {
+      "id": "wizard_dining_room_f0_01",
+      "type": "dining_room",
+      "name": "Dining Room",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_kitchen_f0_01",
+      "type": "kitchen",
+      "name": "Kitchen",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "back",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bedroom_f0_01",
+      "type": "bedroom",
+      "name": "Bedroom",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bedroom_f0_02",
+      "type": "bedroom",
+      "name": "Bedroom 2",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    },
+    {
+      "id": "wizard_bathroom_f0_01",
+      "type": "bathroom",
+      "name": "Bathroom",
+      "floor": 0,
+      "strict_floor": true,
+      "preferred_size": "medium",
+      "preferred_location": "no_preference",
+      "notes": ""
+    }
+  ],
+  "attached_baths": 0,
+  "connections": [],
+  "required_connections": [],
+  "plot": {
+    "width": 9.144,
+    "depth": 15.24
+  },
+  "setbacks": {},
+  "max_coverage": null,
+  "orientation": "south",
+  "road_access": "front",
+  "building_type": "house",
+  "style": "modern",
+  "roof_type": "flat",
+  "design_preferences": {
+    "exterior_color": "white",
+    "wall_material": "plaster",
+    "interior_style": "contemporary",
+    "flooring_material": "tile",
+    "furniture": "fully_furnished",
+    "design_priority": "balanced",
+    "budget": "standard"
+  },
+  "features": {},
+  "feature_configs": {},
+  "special_requirements": ""
+}

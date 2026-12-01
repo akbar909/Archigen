@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "glb_load",
+    "test_id": "test_2_two_storey",
+    "run": 1,
+    "seconds": 14.0446808,
+    "status": "completed",
+    "notes": "Cold browser IndexedDB + HTTP cache; local GLB transfer, decode, model preparation and rendered-ready callback; includes page startup"
+  },
+  {
+    "stage": "glb_load",
+    "test_id": "test_2_two_storey",
+    "run": 2,
+    "seconds": 6.791593700000001,
+    "status": "completed",
+    "notes": "Cold browser IndexedDB + HTTP cache; local GLB transfer, decode, model preparation and rendered-ready callback; includes page startup"
+  },
+  {
+    "stage": "glb_load",
+    "test_id": "test_2_two_storey",
+    "run": 3,
+    "seconds": 6.7,
+    "status": "completed",
+    "notes": "Measured third load, retained to 0.01 s from runner console (6.70s); unrounded value was not flushed before a later comparison-view selector timeout. Same cache clearing and ready criterion as runs 1/2."
+  }
+]

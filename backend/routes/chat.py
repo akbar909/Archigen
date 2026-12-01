@@ -217,8 +217,13 @@ def generate_version(project_id: str):
     if not project:
         return jsonify({"error": "Project not found"}), 404
 
-    data = request.get_json(silent=True) or {}
-    prompt = data.get("prompt", "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+    prompt = data.get("prompt")
+    if not isinstance(prompt, str) or not prompt.strip():
+        return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
+    prompt = prompt.strip()
     style  = data.get("style", project.get("style", "modern"))
     base_version_id = data.get("base_version_id")
 
@@ -226,14 +231,6 @@ def generate_version(project_id: str):
         wizard_constraints = build_wizard_layout_constraints(data.get("wizard"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-
-    if not prompt:
-        return jsonify({"error": "'prompt' is required"}), 400
-
-    # Validate that prompt is about architecture/design
-    is_valid_prompt, validation_error = validate_architectural_prompt(prompt)
-    if not is_valid_prompt:
-        return jsonify({"error": validation_error}), 400
 
     base_version = None
     if base_version_id:
@@ -255,6 +252,12 @@ def generate_version(project_id: str):
             {"project_id": proj_id, "user_id": request.user["_id"]},
             sort=[("version_num", -1)]
         )
+
+    is_valid_prompt, validation_error = validate_architectural_prompt(
+        prompt, allow_refinement=bool(base_version and base_version.get("design"))
+    )
+    if not is_valid_prompt:
+        return jsonify({"success": False, "error": validation_error}), 400
 
     try:
         structured_prompt_constraints = (
@@ -393,8 +396,13 @@ def generate_design_legacy():
     and saves the design as Version 1 of that project.
     This keeps the old frontend working while we migrate.
     """
-    data = request.get_json(silent=True) or {}
-    prompt = data.get("prompt", "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+    prompt = data.get("prompt")
+    if not isinstance(prompt, str) or not prompt.strip():
+        return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
+    prompt = prompt.strip()
     style  = data.get("style", "modern")
     timeout = data.get("timeout", 120)
 
@@ -403,8 +411,9 @@ def generate_design_legacy():
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
-    if not prompt:
-        return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
+    is_valid_prompt, validation_error = validate_architectural_prompt(prompt)
+    if not is_valid_prompt:
+        return jsonify({"success": False, "error": validation_error}), 400
 
     if not isinstance(timeout, int) or timeout < 5 or timeout > 240:
         timeout = 120
@@ -697,6 +706,11 @@ def refine_layout_draft(project_id: str, version_id: str):
     design = data.get("design", version.get("design"))
     if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 1500:
         return jsonify({"error": "Enter an edit of 1–1500 characters"}), 400
+    is_valid_prompt, validation_error = validate_architectural_prompt(
+        prompt, allow_refinement=True
+    )
+    if not is_valid_prompt:
+        return jsonify({"success": False, "error": validation_error}), 400
     if not isinstance(design, dict) or not isinstance(design.get("floors"), list):
         return jsonify({"error": "A design with floors is required"}), 400
     if design.get("schema_version") in ("3.0", "3.0.0"):

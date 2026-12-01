@@ -245,13 +245,33 @@ export function normalizeDegrees(value) {
   return normalized < 0 ? normalized + 360 : normalized
 }
 
-export function ceilingMountedPosition(item, room) {
+const INTERMEDIATE_SLAB_THICKNESS = 0.22
+
+export function roomHasUpperFloor(design, room) {
+  if (!design || !room) return false
+  const roomLevel = Number(room.floor_level)
+  const roomTop = (Number((room.position || room.bounds)?.z) || 0) + (Number((room.dimensions || room.bounds)?.height) || 3)
+  const allRooms = [
+    ...(Array.isArray(design.rooms) ? design.rooms : []),
+    ...(Array.isArray(design.floors) ? design.floors.flatMap((floor) => floor?.rooms || []) : []),
+  ]
+  return allRooms.some((other) => {
+    if (!other || String(other.id) === String(room.id)) return false
+    const otherLevel = Number(other.floor_level)
+    if (Number.isFinite(roomLevel) && Number.isFinite(otherLevel) && otherLevel > roomLevel) return true
+    const otherZ = Number((other.position || other.bounds)?.z) || 0
+    return otherZ >= roomTop - 0.35
+  })
+}
+
+export function ceilingMountedPosition(item, room, hasUpperFloor = false) {
   const position = room?.position || room?.bounds || {}
   const dimensions = room?.dimensions || room?.bounds || {}
   const clearance = Number.isFinite(Number(item.ceiling_clearance)) ? Math.max(0, Number(item.ceiling_clearance)) : 0.06
+  const slabOffset = hasUpperFloor ? INTERMEDIATE_SLAB_THICKNESS : 0
   return {
     ...(item.position || {}),
-    z: (Number(position.z) || 0) + (Number(dimensions.height) || 3) - furnitureDimensions(item).height - clearance,
+    z: (Number(position.z) || 0) + (Number(dimensions.height) || 3) - slabOffset - furnitureDimensions(item).height - clearance,
   }
 }
 

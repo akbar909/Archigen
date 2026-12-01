@@ -254,7 +254,7 @@ def build_intermediate_slab(
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy, cz))
     slab = bpy.context.active_object
     slab.name = f"intermediate_slab_{int(elevation)}"
-    slab.scale = (w, d, slab_thickness)
+    slab.scale = (max(0.1, w - 0.04), max(0.1, d - 0.04), slab_thickness)
     if wood_mat:
         slab.data.materials.append(wood_mat)
 

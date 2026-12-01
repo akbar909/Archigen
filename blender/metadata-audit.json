@@ -283,9 +283,13 @@
         "height": 1380.2935914993286,
         "depth": 371.84739685058605
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.8495,
+        "depth": 0.2694,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -296,9 +300,13 @@
         "height": 2.149825831869804,
         "depth": 0.17494389166239266
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.03777,
+        "height": 0.46419
+      },
       "mounting": {}
     },
     {
@@ -309,9 +317,13 @@
         "height": 2.7100013809205166,
         "depth": 0.3259785547852516
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.11478,
+        "height": 0.95423
+      },
       "mounting": {}
     },
     {
@@ -322,9 +334,13 @@
         "height": 9.888120920104454,
         "depth": 0.7015337124523255
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.90697,
+        "depth": 0.07095,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -335,9 +351,13 @@
         "height": 4.987653732299805,
         "depth": 4.505379915237427
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.90331,
+        "depth": 0.10248,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -348,9 +368,13 @@
         "height": 2.031813621520996,
         "depth": 0.12506723403930664
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.45004,
+        "depth": 0.06155,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -361,9 +385,13 @@
         "height": 9.168102329885553,
         "depth": 1.7532763934693498
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.59213,
+        "depth": 0.19124,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -374,9 +402,13 @@
         "height": 1.7755379676818848,
         "depth": 1.7928439192473888
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.08007,
+        "height": 0.99035
+      },
       "mounting": {}
     },
     {
@@ -387,9 +419,13 @@
         "height": 2.500000409781933,
         "depth": 0.20000038038688217
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.06547,
+        "height": 0.81833
+      },
       "mounting": {}
     },
     {
@@ -550,9 +586,13 @@
         "height": 2.0999999955522632,
         "depth": 0.1499518472701311
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.06816,
+        "height": 0.95455
+      },
       "mounting": {}
     },
     {
@@ -563,9 +603,13 @@
         "height": 6.463051080703735,
         "depth": 1.4800919306740479
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.19649,
+        "height": 0.85801
+      },
       "mounting": {}
     },
     {
@@ -576,9 +620,13 @@
         "height": 1.0199999902397394,
         "depth": 0.30000001192092896
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.2459,
+        "height": 0.83607
+      },
       "mounting": {}
     },
     {
@@ -1083,9 +1131,13 @@
         "height": 4.1976558756883025,
         "depth": 0.42111613732663167
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.41448,
+        "depth": 0.10032,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -1096,9 +1148,13 @@
         "height": 4.197656993275344,
         "depth": 0.42111613732665565
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.41448,
+        "depth": 0.10032,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -1109,9 +1165,13 @@
         "height": 1.0095319747924805,
         "depth": 0.1134000001475215
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "door",
+      "catalog_category": "door",
+      "effective_dimensions": {
+        "width": 0.48141,
+        "depth": 0.11233,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -1263,11 +1323,18 @@
       "catalog_group": "furniture",
       "catalog_category": "shower",
       "effective_dimensions": {
-        "width": 0.57313,
-        "depth": 0.95892,
-        "height": 2.1
+        "width": 0.36818,
+        "depth": 0.616,
+        "height": 1.34902
       },
-      "mounting": {}
+      "mounting": {
+        "surface": "wall",
+        "front_axis": "+z",
+        "up_axis": "+y",
+        "orientation_verified": true,
+        "orientation_version": 1,
+        "default_height": 0.95
+      }
     },
     {
       "path": "assets/furniture/bathroom/showers/shower_set_02.glb",
@@ -1280,11 +1347,18 @@
       "catalog_group": "furniture",
       "catalog_category": "shower",
       "effective_dimensions": {
-        "width": 0.63728,
-        "depth": 1.0,
-        "height": 1.63238
+        "width": 0.527,
+        "depth": 0.82695,
+        "height": 1.3499
       },
-      "mounting": {}
+      "mounting": {
+        "surface": "wall",
+        "front_axis": "+z",
+        "up_axis": "+y",
+        "orientation_verified": true,
+        "orientation_version": 1,
+        "default_height": 0.95
+      }
     },
     {
       "path": "assets/furniture/bathroom/toilets/toilet_001.glb",
@@ -1739,11 +1813,17 @@
       "catalog_group": "furniture",
       "catalog_category": "wardrobe",
       "effective_dimensions": {
-        "width": 0.31674,
-        "depth": 0.76048,
-        "height": 1.0
+        "width": 1.56,
+        "depth": 0.64975,
+        "height": 2.05135
       },
-      "mounting": {}
+      "mounting": {
+        "surface": "floor",
+        "front_axis": "-x",
+        "up_axis": "+y",
+        "orientation_verified": true,
+        "orientation_version": 1
+      }
     },
     {
       "path": "assets/furniture/dining_room/dining_chairs/dining_chair_001.glb",
@@ -2803,9 +2883,13 @@
         "height": 0.874176025390625,
         "depth": 0.3137359917163849
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 1.0,
+        "depth": 0.31376,
+        "height": 0.87426
+      },
       "mounting": {}
     },
     {
@@ -2816,9 +2900,13 @@
         "height": 0.5999999940395355,
         "depth": 0.560000091791153
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 0.93333,
+        "depth": 0.08333,
+        "height": 1.0
+      },
       "mounting": {}
     },
     {
@@ -2829,9 +2917,13 @@
         "height": 1.2379511546889923,
         "depth": 0.14110422777870182
       },
-      "catalog_group": null,
-      "catalog_category": null,
-      "effective_dimensions": null,
+      "catalog_group": "window",
+      "catalog_category": "window",
+      "effective_dimensions": {
+        "width": 0.74979,
+        "depth": 0.11398,
+        "height": 1.0
+      },
       "mounting": {}
     }
   ]

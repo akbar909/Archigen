@@ -11,6 +11,7 @@
   "width": 1.0,
   "depth": 0.5,
   "height": 1.0,
+  "canonical_pitch_offset_deg": 90,
   "model_file": "assets/architecture/ceilings/fans/ceiling_fan_01.glb",
   "format": "glb",
   "license": "CC0",

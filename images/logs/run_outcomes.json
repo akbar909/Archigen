@@ -1,0 +1,47 @@
+{
+  "scope": "Local archived outputs and stage benchmarks; not a live authenticated application end-to-end study.",
+  "final_archived_layout_cases": {
+    "completed": 4,
+    "attempted": 4,
+    "rate": 1.0,
+    "case_ids": [
+      "test_1_single_storey",
+      "test_2_two_storey",
+      "test_3_compact_north",
+      "test_4_bedroom_window_edit"
+    ]
+  },
+  "layout_benchmark_runs": {
+    "completed": 9,
+    "attempted": 9
+  },
+  "blender_benchmark_runs": {
+    "completed": 3,
+    "attempted": 3
+  },
+  "browser_load_runs": {
+    "completed": 3,
+    "attempted": 3
+  },
+  "live_end_to_end_success_rate": {
+    "status": "not_measured",
+    "completed": null,
+    "attempted": null,
+    "reason": "No authenticated prompt-to-MongoDB-to-Gemini-to-Blender-to-browser experiment was run. Local archives must not be reported as live end-to-end successes."
+  },
+  "preparation_rejections": [
+    {
+      "case": "initial Test 1 north-facing room programme",
+      "count": 2,
+      "reason": "The packed ground floor has no usable north-facing entrance into a living room, foyer, or circulation space.",
+      "resolution": "Test 1 orientation was unspecified in the supplied brief; final documented prompt uses south."
+    },
+    {
+      "case": "window move with a room selection",
+      "count": 1,
+      "reason": "The selection dispatcher interpreted the room selection as a room edit and rejected the unsupported instruction.",
+      "resolution": "Selected that bedroom's window explicitly and used the window edit dispatcher."
+    }
+  ],
+  "note": "Preparation rejections are disclosed separately; final-case and benchmark denominators describe the final documented inputs. Do not combine these into a claimed live end-to-end rate."
+}

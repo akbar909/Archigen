@@ -1,0 +1,15 @@
+{
+  "critical_errors": [],
+  "warnings": [],
+  "repairs": [
+    "Moved opening 'window_l0_win_stair_lobby_l0_south' to prevent overlap."
+  ],
+  "inventory": {
+    "rooms": 12,
+    "doors": 11,
+    "windows": 18,
+    "furniture_expected": 16
+  },
+  "errors": [],
+  "status": "valid"
+}

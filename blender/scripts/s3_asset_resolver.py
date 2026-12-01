@@ -21,11 +21,11 @@ except ImportError:
 
 
 def _load_env():
-    """Loads environment variables from gem_api.env if present."""
+    """Loads environment variables from api.env if present."""
     script_dir = os.path.dirname(os.path.abspath(__file__))
     possible_paths = [
-        os.path.join(script_dir, "..", "..", "backend", "gem_api.env"),
-        os.path.join(script_dir, "..", "gem_api.env"),
+        os.path.join(script_dir, "..", "..", "backend", "api.env"),
+        os.path.join(script_dir, "..", "api.env"),
     ]
     for p in possible_paths:
         if os.path.isfile(p):

@@ -1,0 +1,1781 @@
+[ARCHGEN] Generating Hyperrealistic 3D Architecture: ArchiGen Modern House
+[ARCHGEN] Building architectural foundation & outdoor patio deck...
+[ARCHGEN] Building room floor slabs with PBR shaders...
+[ARCHGEN] Constructing architectural walls (height=3.0m)...
+[ARCHGEN] Carving door and window openings (input doors=13, auto partition doors=0)...
+02:08:41 | INFO: Data are loaded, start creating Blender stuff
+02:08:41 | INFO: Blender create Mesh node Cube.004
+02:08:41 | INFO: Blender create Mesh node Cube
+02:08:41 | INFO: Blender create Mesh node BézierCircle.002
+02:08:41 | INFO: Blender create Mesh node BézierCircle
+02:08:41 | INFO: Blender create Mesh node Cube.007
+02:08:41 | INFO: Blender create Mesh node Cube.006
+02:08:41 | INFO: glTF import finished in 0.15s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:41 | INFO: Data are loaded, start creating Blender stuff
+02:08:41 | INFO: Blender create Mesh node Cube.004
+02:08:41 | INFO: Blender create Mesh node Cube
+02:08:41 | INFO: Blender create Mesh node BézierCircle.002
+02:08:41 | INFO: Blender create Mesh node BézierCircle
+02:08:41 | INFO: Blender create Mesh node Cube.007
+02:08:41 | INFO: Blender create Mesh node Cube.006
+02:08:41 | INFO: glTF import finished in 0.15s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:41 | INFO: Data are loaded, start creating Blender stuff
+02:08:41 | INFO: Blender create Mesh node Cube.004
+02:08:41 | INFO: Blender create Mesh node Cube
+02:08:41 | INFO: Blender create Mesh node BézierCircle.002
+02:08:41 | INFO: Blender create Mesh node BézierCircle
+02:08:41 | INFO: Blender create Mesh node Cube.007
+02:08:41 | INFO: Blender create Mesh node Cube.006
+02:08:41 | INFO: glTF import finished in 0.15s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:41 | INFO: Data are loaded, start creating Blender stuff
+02:08:41 | INFO: Blender create Mesh node Cube.004
+02:08:41 | INFO: Blender create Mesh node Cube
+02:08:42 | INFO: Blender create Mesh node BézierCircle.002
+02:08:42 | INFO: Blender create Mesh node BézierCircle
+02:08:42 | INFO: Blender create Mesh node Cube.007
+02:08:42 | INFO: Blender create Mesh node Cube.006
+02:08:42 | INFO: glTF import finished in 0.16s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:42 | INFO: Data are loaded, start creating Blender stuff
+02:08:42 | INFO: Blender create Mesh node Cube.004
+02:08:42 | INFO: Blender create Mesh node Cube
+02:08:42 | INFO: Blender create Mesh node BézierCircle.002
+02:08:42 | INFO: Blender create Mesh node BézierCircle
+02:08:42 | INFO: Blender create Mesh node Cube.007
+02:08:42 | INFO: Blender create Mesh node Cube.006
+02:08:42 | INFO: glTF import finished in 0.16s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:42 | INFO: Data are loaded, start creating Blender stuff
+02:08:42 | INFO: Blender create Mesh node Cube.004
+02:08:42 | INFO: Blender create Mesh node Cube
+02:08:42 | INFO: Blender create Mesh node BézierCircle.002
+02:08:42 | INFO: Blender create Mesh node BézierCircle
+02:08:42 | INFO: Blender create Mesh node Cube.007
+02:08:42 | INFO: Blender create Mesh node Cube.006
+02:08:42 | INFO: glTF import finished in 0.15s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:42 | INFO: Data are loaded, start creating Blender stuff
+02:08:42 | INFO: Blender create Mesh node Cube.004
+02:08:42 | INFO: Blender create Mesh node Cube
+02:08:42 | INFO: Blender create Mesh node BézierCircle.002
+02:08:42 | INFO: Blender create Mesh node BézierCircle
+02:08:42 | INFO: Blender create Mesh node Cube.007
+02:08:42 | INFO: Blender create Mesh node Cube.006
+02:08:42 | INFO: glTF import finished in 0.17s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:42 | INFO: Data are loaded, start creating Blender stuff
+02:08:42 | INFO: Blender create Mesh node Cube.004
+02:08:42 | INFO: Blender create Mesh node Cube
+02:08:42 | INFO: Blender create Mesh node BézierCircle.002
+02:08:42 | INFO: Blender create Mesh node BézierCircle
+02:08:42 | INFO: Blender create Mesh node Cube.007
+02:08:42 | INFO: Blender create Mesh node Cube.006
+02:08:42 | INFO: glTF import finished in 0.14s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:42 | INFO: Data are loaded, start creating Blender stuff
+02:08:42 | INFO: Blender create Mesh node Cube.004
+02:08:43 | INFO: Blender create Mesh node Cube
+02:08:43 | INFO: Blender create Mesh node BézierCircle.002
+02:08:43 | INFO: Blender create Mesh node BézierCircle
+02:08:43 | INFO: Blender create Mesh node Cube.007
+02:08:43 | INFO: Blender create Mesh node Cube.006
+02:08:43 | INFO: glTF import finished in 0.16s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:43 | INFO: Data are loaded, start creating Blender stuff
+02:08:43 | INFO: Blender create Mesh node Cube.004
+02:08:43 | INFO: Blender create Mesh node Cube
+02:08:43 | INFO: Blender create Mesh node BézierCircle.002
+02:08:43 | INFO: Blender create Mesh node BézierCircle
+02:08:43 | INFO: Blender create Mesh node Cube.007
+02:08:43 | INFO: Blender create Mesh node Cube.006
+02:08:43 | INFO: glTF import finished in 0.15s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:43 | INFO: Data are loaded, start creating Blender stuff
+02:08:43 | INFO: Blender create Mesh node Cube.004
+02:08:43 | INFO: Blender create Mesh node Cube
+02:08:43 | INFO: Blender create Mesh node BézierCircle.002
+02:08:43 | INFO: Blender create Mesh node BézierCircle
+02:08:43 | INFO: Blender create Mesh node Cube.007
+02:08:43 | INFO: Blender create Mesh node Cube.006
+02:08:43 | INFO: glTF import finished in 0.17s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:43 | INFO: Data are loaded, start creating Blender stuff
+02:08:43 | INFO: Blender create Mesh node Cube.004
+02:08:43 | INFO: Blender create Mesh node Cube
+02:08:43 | INFO: Blender create Mesh node BézierCircle.002
+02:08:43 | INFO: Blender create Mesh node BézierCircle
+02:08:43 | INFO: Blender create Mesh node Cube.007
+02:08:43 | INFO: Blender create Mesh node Cube.006
+02:08:43 | INFO: glTF import finished in 0.14s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:43 | INFO: Data are loaded, start creating Blender stuff
+02:08:43 | INFO: Blender create Mesh node Cube.004
+02:08:43 | INFO: Blender create Mesh node Cube
+02:08:43 | INFO: Blender create Mesh node BézierCircle.002
+02:08:43 | INFO: Blender create Mesh node BézierCircle
+02:08:43 | INFO: Blender create Mesh node Cube.007
+02:08:44 | INFO: Blender create Mesh node Cube.006
+02:08:44 | INFO: glTF import finished in 0.17s
+[ARCHGEN] Loaded room door interior_door_01.glb (selection=house-default, up=Z, swing=inward_right)
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.01s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:44 | INFO: Data are loaded, start creating Blender stuff
+02:08:44 | INFO: Blender create Mesh node Node-Mesh
+02:08:44 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.03s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.03s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:45 | INFO: Data are loaded, start creating Blender stuff
+02:08:45 | INFO: Blender create Mesh node Node-Mesh
+02:08:45 | INFO: glTF import finished in 0.02s
+02:08:46 | INFO: Data are loaded, start creating Blender stuff
+02:08:46 | INFO: Blender create Mesh node Node-Mesh
+02:08:46 | INFO: glTF import finished in 0.02s
+[ARCHGEN] Building aligned stair flights for every adjacent floor pair...
+[ARCHGEN] Populating rooms with catalogued 3D furniture models...
+[S3Resolver] Incomplete glTF 'Sofa_01_4k.gltf'; using its source GLB 'sofa_01.glb'.
+02:08:47 | INFO: Data are loaded, start creating Blender stuff
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: Blender create Mesh node defaultMaterial
+02:08:47 | INFO: glTF import finished in 0.14s
+02:08:47 | INFO: Data are loaded, start creating Blender stuff
+02:08:47 | INFO: Blender create Mesh node Object_0
+02:08:47 | INFO: Blender create Mesh node Object_1
+02:08:47 | INFO: Blender create Mesh node Object_2
+02:08:47 | INFO: glTF import finished in 0.12s
+02:08:47 | INFO: Data are loaded, start creating Blender stuff
+02:08:47 | INFO: Blender create Mesh node Cylinder.001
+02:08:47 | INFO: glTF import finished in 0.06s
+02:08:47 | INFO: Data are loaded, start creating Blender stuff
+02:08:47 | INFO: Blender create Mesh node modern_wooden_cabinet_body
+02:08:47 | INFO: glTF import finished in 0.10s
+02:08:47 | INFO: Data are loaded, start creating Blender stuff
+02:08:47 | INFO: Blender create Mesh node geometry_0
+02:08:48 | INFO: glTF import finished in 0.76s
+02:08:48 | INFO: Data are loaded, start creating Blender stuff
+02:08:48 | INFO: Blender create Mesh node geometry_0
+02:08:48 | INFO: Blender create Mesh node geometry_1
+02:08:48 | INFO: Blender create Mesh node geometry_2
+02:08:48 | INFO: glTF import finished in 0.08s
+02:08:48 | INFO: Data are loaded, start creating Blender stuff
+02:08:48 | INFO: Blender create Mesh node geometry_0
+02:08:48 | INFO: Blender create Mesh node geometry_1
+02:08:48 | INFO: Blender create Mesh node geometry_2
+02:08:48 | INFO: glTF import finished in 0.06s
+02:08:48 | INFO: Data are loaded, start creating Blender stuff
+02:08:48 | INFO: Blender create Mesh node geometry_0
+02:08:48 | INFO: Blender create Mesh node geometry_1
+02:08:48 | INFO: Blender create Mesh node geometry_2
+02:08:48 | INFO: glTF import finished in 0.08s
+02:08:48 | INFO: Data are loaded, start creating Blender stuff
+02:08:48 | INFO: Blender create Mesh node geometry_0
+02:08:48 | INFO: Blender create Mesh node geometry_1
+02:08:48 | INFO: Blender create Mesh node geometry_2
+02:08:48 | INFO: glTF import finished in 0.06s
+02:08:49 | INFO: Data are loaded, start creating Blender stuff
+02:08:49 | INFO: Blender create Mesh node Cube.002
+02:08:49 | INFO: glTF import finished in 0.08s
+02:08:49 | INFO: Data are loaded, start creating Blender stuff
+02:08:49 | INFO: Blender create Mesh node geometry_0
+02:08:50 | INFO: glTF import finished in 0.87s
+02:08:50 | INFO: Data are loaded, start creating Blender stuff
+02:08:50 | INFO: Blender create Mesh node geometry_0
+02:08:50 | INFO: glTF import finished in 0.67s
+02:08:50 | INFO: Data are loaded, start creating Blender stuff
+02:08:50 | INFO: Blender create Mesh node geometry_0
+02:08:51 | INFO: glTF import finished in 0.70s
+02:08:51 | INFO: Data are loaded, start creating Blender stuff
+02:08:51 | INFO: Blender create Mesh node geometry_0
+02:08:51 | INFO: glTF import finished in 0.05s
+02:08:51 | INFO: Data are loaded, start creating Blender stuff
+02:08:51 | INFO: Blender create Mesh node geometry_0
+02:08:52 | INFO: glTF import finished in 0.84s
+02:08:52 | INFO: Data are loaded, start creating Blender stuff
+02:08:52 | INFO: Blender create Mesh node geometry_0
+02:08:53 | INFO: glTF import finished in 0.80s
+02:08:53 | INFO: Data are loaded, start creating Blender stuff
+02:08:53 | INFO: Blender create Mesh node geometry_0
+02:08:54 | INFO: glTF import finished in 0.85s
+[S3Resolver] Incomplete glTF 'Sofa_01_4k.gltf'; using its source GLB 'sofa_01.glb'.
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: Blender create Mesh node defaultMaterial
+02:08:54 | INFO: glTF import finished in 0.15s
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node Object_0
+02:08:54 | INFO: Blender create Mesh node Object_1
+02:08:54 | INFO: Blender create Mesh node Object_2
+02:08:54 | INFO: glTF import finished in 0.12s
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node Cylinder.001
+02:08:54 | INFO: glTF import finished in 0.05s
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node modern_wooden_cabinet_body
+02:08:54 | INFO: glTF import finished in 0.13s
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node geometry_0
+02:08:54 | INFO: glTF import finished in 0.05s
+02:08:54 | INFO: Data are loaded, start creating Blender stuff
+02:08:54 | INFO: Blender create Mesh node geometry_0
+02:08:55 | INFO: glTF import finished in 0.86s
+02:08:55 | INFO: Data are loaded, start creating Blender stuff
+02:08:55 | INFO: Blender create Mesh node Cube.002
+02:08:56 | INFO: glTF import finished in 0.09s
+02:08:56 | INFO: Data are loaded, start creating Blender stuff
+02:08:56 | INFO: Blender create Mesh node geometry_0
+02:08:56 | INFO: glTF import finished in 0.91s
+02:08:57 | INFO: Data are loaded, start creating Blender stuff
+02:08:57 | INFO: Blender create Mesh node geometry_0
+02:08:57 | INFO: glTF import finished in 0.73s
+02:08:57 | INFO: Data are loaded, start creating Blender stuff
+02:08:57 | INFO: Blender create Mesh node geometry_0
+02:08:58 | INFO: glTF import finished in 0.65s
+02:08:58 | INFO: Data are loaded, start creating Blender stuff
+02:08:58 | INFO: Blender create Mesh node Cube.002
+02:08:58 | INFO: glTF import finished in 0.08s
+02:08:58 | INFO: Data are loaded, start creating Blender stuff
+02:08:58 | INFO: Blender create Mesh node geometry_0
+02:08:59 | INFO: glTF import finished in 0.86s
+02:08:59 | INFO: Data are loaded, start creating Blender stuff
+02:08:59 | INFO: Blender create Mesh node geometry_0
+02:09:00 | INFO: glTF import finished in 0.75s
+02:09:00 | INFO: Data are loaded, start creating Blender stuff
+02:09:00 | INFO: Blender create Mesh node geometry_0
+02:09:01 | INFO: glTF import finished in 0.75s
+[ARCHGEN] Verified furniture inventory: 31/31 pieces.
+[ARCHGEN] Generating architectural roof (flat)...
+[ARCHGEN] Generating exterior features (gate, boundary, driveway)...
+02:09:01 | INFO: Data are loaded, start creating Blender stuff
+02:09:01 | INFO: Blender create Mesh node Cone.025
+02:09:02 | INFO: glTF import finished in 0.06s
+[ARCHGEN] Loaded 3D entrance gate model from D:\Projects\fyp\archigen\blender\assets\architecture\doors\exterior\Gate.glb (scale=<Vector (0.7773, 0.7773, 0.9303)>)
+[ARCHGEN] Scene validation PASS: rooms=14, furniture=31, no detached geometry.
+[ARCHGEN] Exporting scene to: D:\Projects\fyp\archigen\images\projects\test_2_two_storey\benchmark_run_2.glb
+[EXPORT] Exporting scene to GLB (Draco=True): D:\Projects\fyp\archigen\images\projects\test_2_two_storey\benchmark_run_2.glb
+[OPTIMIZE] Resizing texture 'Armchair_01_arm_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Armchair_01_arm_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Armchair_01_diff_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Armchair_01_diff_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Armchair_01_nor_gl_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Armchair_01_nor_gl_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.002' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.003' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.004' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.005' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.006' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.007' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.008' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.009' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.010' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.011' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_BaseColor.012' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.002' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.003' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.004' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.005' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.006' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.007' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.008' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.009' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.010' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.011' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Metallic-ccodoor01_door_metal_Roughness.012' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.002' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.003' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.004' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.005' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.006' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.007' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.008' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.009' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.010' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.011' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'ccodoor01_door_metal_Normal.012' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.001' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.002' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.003' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.004' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.006' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.007' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.008' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.011' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.012' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.013' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.014' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.015' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.016' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_0.017' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.001' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.002' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.003' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.004' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.005' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.006' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.007' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.009' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.010' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.011' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.012' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.013' from 3072x3072 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.014' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'Image_1.015' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_arm_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_arm_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_diff_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_diff_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_nor_gl_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'modern_wooden_cabinet_nor_gl_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plaster_wall_diff_2k.jpg' from 2048x2048 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_diff_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_diff_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_diff_4k.002' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_nor_gl_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_nor_gl_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_nor_gl_4k.002' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_rough_4k' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_rough_4k.001' from 4096x4096 to 1024x1024
+[OPTIMIZE] Resizing texture 'plywood_rough_4k.002' from 4096x4096 to 1024x1024
+[EXPORT] Ignoring unsupported Blender options: export_colors
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+02:09:34 | INFO: Starting glTF 2.0 export
+02:09:34 | INFO: Extracting primitive: Cube.062
+02:09:34 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:34 | INFO: Primitives created: 1
+02:09:34 | INFO: Extracting primitive: Cube.063
+02:09:34 | INFO: Primitives created: 1
+02:09:34 | INFO: Extracting primitive: BézierCircle.002
+02:09:35 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: BézierCircle
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: Cube.064
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: Cube.065
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: Cube.067
+02:09:35 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: Cube.068
+02:09:35 | INFO: Primitives created: 1
+02:09:35 | INFO: Extracting primitive: BézierCircle.001
+02:09:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: BézierCircle.003
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: Cube.069
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: Cube.070
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: Cube.072
+02:09:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: Cube.073
+02:09:37 | INFO: Primitives created: 1
+02:09:37 | INFO: Extracting primitive: BézierCircle.004
+02:09:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: BézierCircle.005
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: Cube.074
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: Cube.075
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: Cube.077
+02:09:38 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: Cube.078
+02:09:38 | INFO: Primitives created: 1
+02:09:38 | INFO: Extracting primitive: BézierCircle.006
+02:09:40 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: BézierCircle.007
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: Cube.079
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: Cube.080
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: Cube.082
+02:09:40 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: Cube.083
+02:09:40 | INFO: Primitives created: 1
+02:09:40 | INFO: Extracting primitive: BézierCircle.008
+02:09:41 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: BézierCircle.009
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: Cube.084
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: Cube.085
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: Cube.087
+02:09:41 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: Cube.088
+02:09:41 | INFO: Primitives created: 1
+02:09:41 | INFO: Extracting primitive: BézierCircle.010
+02:09:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:42 | INFO: Primitives created: 1
+02:09:42 | INFO: Extracting primitive: BézierCircle.011
+02:09:42 | INFO: Primitives created: 1
+02:09:42 | INFO: Extracting primitive: Cube.089
+02:09:42 | INFO: Primitives created: 1
+02:09:42 | INFO: Extracting primitive: Cube.090
+02:09:42 | INFO: Primitives created: 1
+02:09:42 | INFO: Extracting primitive: Cube.092
+02:09:42 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:42 | INFO: Primitives created: 1
+02:09:42 | INFO: Extracting primitive: Cube.093
+02:09:43 | INFO: Primitives created: 1
+02:09:43 | INFO: Extracting primitive: BézierCircle.012
+02:09:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: BézierCircle.013
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: Cube.094
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: Cube.095
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: Cube.097
+02:09:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: Cube.098
+02:09:44 | INFO: Primitives created: 1
+02:09:44 | INFO: Extracting primitive: BézierCircle.014
+02:09:45 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: BézierCircle.015
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: Cube.099
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: Cube.100
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: Cube.102
+02:09:45 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: Cube.103
+02:09:45 | INFO: Primitives created: 1
+02:09:45 | INFO: Extracting primitive: BézierCircle.016
+02:09:47 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: BézierCircle.017
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: Cube.104
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: Cube.105
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: Cube.107
+02:09:47 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: Cube.108
+02:09:47 | INFO: Primitives created: 1
+02:09:47 | INFO: Extracting primitive: BézierCircle.018
+02:09:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: BézierCircle.019
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: Cube.109
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: Cube.110
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: Cube.112
+02:09:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: Cube.113
+02:09:48 | INFO: Primitives created: 1
+02:09:48 | INFO: Extracting primitive: BézierCircle.020
+02:09:49 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:49 | INFO: Primitives created: 1
+02:09:49 | INFO: Extracting primitive: BézierCircle.021
+02:09:49 | INFO: Primitives created: 1
+02:09:49 | INFO: Extracting primitive: Cube.114
+02:09:49 | INFO: Primitives created: 1
+02:09:49 | INFO: Extracting primitive: Cube.115
+02:09:49 | INFO: Primitives created: 1
+02:09:49 | INFO: Extracting primitive: Cube.117
+02:09:50 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:50 | INFO: Primitives created: 1
+02:09:50 | INFO: Extracting primitive: Cube.118
+02:09:50 | INFO: Primitives created: 1
+02:09:50 | INFO: Extracting primitive: BézierCircle.022
+02:09:51 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: BézierCircle.023
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: Cube.119
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: Cube.120
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: Cube.122
+02:09:51 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: Cube.123
+02:09:51 | INFO: Primitives created: 1
+02:09:51 | INFO: Extracting primitive: BézierCircle.024
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: BézierCircle.025
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: Cube.124
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: Cube.125
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: Node-Mesh
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.001
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.002
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.003
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.004
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.005
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.006
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.007
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.008
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.009
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.010
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.011
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.012
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.013
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.014
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.015
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.016
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.017
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.018
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.019
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.020
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.021
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.022
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: Node-Mesh.023
+02:09:52 | INFO: Primitives created: 2
+02:09:52 | INFO: Extracting primitive: defaultMaterial
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: defaultMaterial.001
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: defaultMaterial.002
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: defaultMaterial.003
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: defaultMaterial.004
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: defaultMaterial.005
+02:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: Object_0
+02:09:52 | INFO: Primitives created: 1
+02:09:52 | INFO: Extracting primitive: Object_1
+02:09:53 | INFO: Primitives created: 1
+02:09:53 | INFO: Extracting primitive: Object_2
+02:09:53 | INFO: Primitives created: 1
+02:09:53 | INFO: Extracting primitive: Cylinder.001
+02:09:54 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:54 | INFO: Primitives created: 1
+02:09:54 | INFO: Extracting primitive: modern_wooden_cabinet_body
+02:09:55 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:55 | INFO: Primitives created: 1
+02:09:55 | INFO: Extracting primitive: geometry_0
+02:09:56 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_0.001
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_1
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_2
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_0.002
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_1.001
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_2.001
+02:09:56 | INFO: Primitives created: 1
+02:09:56 | INFO: Extracting primitive: geometry_0.003
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: geometry_1.002
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: geometry_2.002
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: geometry_0.004
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: geometry_1.003
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: geometry_2.003
+02:09:57 | INFO: Primitives created: 1
+02:09:57 | INFO: Extracting primitive: Cube.172
+02:09:59 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:09:59 | INFO: Primitives created: 2
+02:09:59 | INFO: Extracting primitive: geometry_0.005
+02:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:01 | INFO: Primitives created: 1
+02:10:01 | INFO: Extracting primitive: geometry_0.006
+02:10:01 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:01 | INFO: Primitives created: 1
+02:10:01 | INFO: Extracting primitive: geometry_0.007
+02:10:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:02 | INFO: Primitives created: 1
+02:10:02 | INFO: Extracting primitive: geometry_0.008
+02:10:02 | INFO: Primitives created: 1
+02:10:02 | INFO: Extracting primitive: geometry_0.009
+02:10:03 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:03 | INFO: Primitives created: 1
+02:10:03 | INFO: Extracting primitive: geometry_0.010
+02:10:04 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:04 | INFO: Primitives created: 1
+02:10:04 | INFO: Extracting primitive: geometry_0.011
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.006
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.007
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.008
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.009
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.010
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: defaultMaterial.011
+02:10:05 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: Object_0.001
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: Object_1.001
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: Object_2.001
+02:10:05 | INFO: Primitives created: 1
+02:10:05 | INFO: Extracting primitive: Cylinder.002
+02:10:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:07 | INFO: Primitives created: 1
+02:10:07 | INFO: Extracting primitive: modern_wooden_cabinet_body.001
+02:10:08 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:08 | INFO: Primitives created: 1
+02:10:08 | INFO: Extracting primitive: geometry_0.012
+02:10:08 | INFO: Primitives created: 1
+02:10:08 | INFO: Extracting primitive: geometry_0.013
+02:10:09 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:09 | INFO: Primitives created: 1
+02:10:09 | INFO: Extracting primitive: Cube.173
+02:10:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:12 | INFO: Primitives created: 2
+02:10:12 | INFO: Extracting primitive: geometry_0.014
+02:10:13 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:13 | INFO: Primitives created: 1
+02:10:13 | INFO: Extracting primitive: geometry_0.015
+02:10:14 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:14 | INFO: Primitives created: 1
+02:10:14 | INFO: Extracting primitive: geometry_0.016
+02:10:15 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:15 | INFO: Primitives created: 1
+02:10:15 | INFO: Extracting primitive: Cube.174
+02:10:18 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:18 | INFO: Primitives created: 2
+02:10:18 | INFO: Extracting primitive: geometry_0.017
+02:10:19 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:19 | INFO: Primitives created: 1
+02:10:19 | INFO: Extracting primitive: geometry_0.018
+02:10:19 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: geometry_0.019
+02:10:20 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cone.025
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.001
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.002
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.003
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.004
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.005
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.006
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.007
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.008
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.009
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.011
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.012
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.013
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.014
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.015
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.016
+02:10:20 | INFO: Primitives created: 1
+02:10:20 | INFO: Extracting primitive: Cube.017
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.018
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.019
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.020
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.021
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.022
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.023
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.024
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.025
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.026
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.027
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.028
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.029
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.030
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.031
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.032
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.033
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.034
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.035
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.036
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.037
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.038
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.039
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.040
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.041
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.042
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.043
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.044
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.045
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.046
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.047
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.048
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.049
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.050
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.051
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.052
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.053
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.054
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.055
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.056
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.057
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.058
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.059
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.060
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.150
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.151
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.152
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.153
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.154
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.155
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.156
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.157
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.158
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.159
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.160
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.161
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.162
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.163
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.164
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.165
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.166
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.167
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.168
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.169
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.170
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.171
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.175
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.176
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.177
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.178
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.179
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.180
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.181
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.182
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.183
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.184
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Extracting primitive: Cube.185
+02:10:21 | INFO: Primitives created: 1
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_0_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_1_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_2_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_3_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_03.
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEnco02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_4_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_5_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_6_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_7_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_05.
+der | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+Draco02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_8_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_9_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_10_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_11_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_06.
+Encoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encoded size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5146 vertices, 23292 indices, raw size: 208952, encoded size: 14237, compression ratio: 14.68
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 4202 vertices, 20076 indices, raw size: 174488, encoded size: 13676, compression ratio: 12.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3638 vertices, 17352 indices, raw size: 151088, encoded size: 23654, compression ratio: 6.39
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2698 vertices, 8064 indices, raw size: 98976, encoded size: 16104, compression ratio: 6.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10264 vertices, 41220 indices, raw size: 395080, encod02:10:21 | INFO: Draco encoder: Encoding mesh door_asset_12_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_0_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_1_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_2_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_3_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_4_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_5_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_6_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_7_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_8_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_9_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_10_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_11_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_12_part_01.
+ed size: 40656, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6918 vertices, 24336 indices, raw size: 255104, encoded size: 25191, compression ratio: 10.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 802:10:21 | INFO: Draco encoder: Encoding mesh win_asset_13_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_14_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_15_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_16_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_17_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_18_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_19_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_20_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_21_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_22_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh win_asset_23_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_06.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_07.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_08.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f0_01_part_09.
+.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 8 vertices, 12 indices, raw size: 216, encoded size: 136, compression ratio: 1.59
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 240 vertices, 360 indices, raw size: 6480, encoded size: 743, compression ratio: 8.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 7699 vertices, 42738 indices, raw size: 331844, encoded size: 51593, compression ratio: 6.43
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 656 vertices, 1824 indices, raw size: 24640, encoded size: 4155, compression ratio: 5.93
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3276 vertices, 17856 indices, raw size: 140544, encoded size: 20485, compression ratio: 6.86
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3120 vertices, 15636 indices, raw size: 131112, encoded size: 19382, compression ratio: 6.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 1515 vertices, 7800 indices, raw size: 63664, encoded size: 8708, compression ratio: 7.31
+Drac02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f0_01_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f0_01_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f0_01_part_05.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_armchair_wizard_living_room_f0_01_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_tv_cabinet_wizard_living_room_f0_01_part_01.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_table_wizard_dining_room_f0_01_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_1_part_02.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_1_part_03.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_1_part_04.
+02:10:21 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_2_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_2_part_03.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_2_part_04.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_3_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_3_part_03.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_3_part_04.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_4_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_4_part_03.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_chair_wizard_dining_room_f0_01_4_part_04.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_wardrobe_wizard_bedroom_f0_01_part_01.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_bed_wizard_bedroom_f0_01_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f0_01_1_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f0_01_2_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_toilet_wizard_bathroom_f0_01_part_02.
+02:10:22 | INFO: Draco encoder: Encoding mesh Furniture_vanity_wizard_bathroom_f0_01_part_02.
+oEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2919 vertices, 15456 indices, raw size: 124128, encoded size: 18901, compression ratio: 6.57
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6808 vertices, 32400 indices, raw size: 282528, encoded size: 38676, compression ratio: 7.30
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6830 vertices, 32400 indices, raw size: 282848, encoded size: 38884, compression ratio: 7.27
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5763 vertices, 27630 indices, raw size: 238044, encoded size: 26162, compression ratio: 9.10
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3758 vertices, 16878 indices, raw size: 154012, encoded size: 31005, compression ratio: 4.97
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 18390 vertices, 55200 indices, raw size: 680192, encoded size: 85567, compression ratio: 7.95
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 348053 vertices, 866178 indices, raw size: 13933608, encoded size: 1609322, compression ratio: 8.66
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74936 vertices, 75000 indices, raw size: 2997696, encoded size: 277867, compression ratio: 10.79
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 42642 vertices, 42684 indices, raw size: 1620480, encoded size: 170365, compression ratio: 9.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 32260 vertices, 32316 indices, raw size: 1225992, encoded size: 126160, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74936 vertices, 75000 indices, raw size: 2997696, encoded size: 277867, compression ratio: 10.79
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 42642 vertices, 42684 indices, raw size: 1620480, encoded size: 170365, compression ratio: 9.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 32260 vertices, 32316 indices, raw size: 1225992, encoded size: 126160, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74936 vertices, 75000 indices, raw size: 2997696, encoded size: 277867, compression ratio: 10.79
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 42642 vertices, 42684 indices, raw size: 1620480, encoded size: 170365, compression ratio: 9.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 32260 vertices, 32316 indices, raw size: 1225992, encoded size: 126160, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74936 vertices, 75000 indices, raw size: 2997696, encoded size: 277867, compression ratio: 10.79
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 42642 vertices, 42684 indices, raw size: 1620480, encoded size: 170365, compression ratio: 9.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 32260 vertices, 32316 indices, raw size: 1225992, encoded size: 126160, compression ratio: 9.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 320 vertices, 990 indices, raw size: 12188, encoded size: 1834, compression ratio: 6.65
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 308 vertices, 816 indices, raw size: 11488, encoded size: 1840, compression ratio: 6.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 264433 vertices, 892002 indices, raw size: 11910888, encoded size: 1759440, compression ratio: 6.77
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, compression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, compression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74306 vertices, 74406 indices, raw size: 2675288, encoded size: 511140, compression ratio: 5.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encod02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_fridge_wizard_kitchen_f0_01_part_02.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sink_wizard_kitchen_f0_01_part_02.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_04.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_05.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_06.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_07.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_08.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_sofa_wizard_living_room_f1_02_l1_part_09.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f1_02_l1_part_03.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f1_02_l1_part_04.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_coffee_table_wizard_living_room_f1_02_l1_part_05.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_armchair_wizard_living_room_f1_02_l1_part_01.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_tv_cabinet_wizard_living_room_f1_02_l1_part_01.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_toilet_wizard_bathroom_f1_02_l1_part_02.
+02:10:23 | INFO: Draco encoder: Encoding mesh Furniture_vanity_wizard_bathroom_f1_02_l1_part_02.
+02:10:24 | INFO: Draco encoder: Encoding mesh Furniture_wardrobe_wizard_bedroom_f1_02_l1_part_01.
+02:10:24 | INFO: Draco encoder: Encoding mesh Furniture_bed_wizard_bedroom_f1_02_l1_part_02.
+02:10:24 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f1_02_l1_1_part_02.
+02:10:24 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f1_02_l1_2_part_02.
+02:10:25 | INFO: Draco encoder: Encoding mesh Furniture_wardrobe_wizard_bedroom_f1_03_l1_part_01.
+02:10:25 | INFO: Draco encoder: Encoding mesh Furniture_bed_wizard_bedroom_f1_03_l1_part_02.
+02:10:25 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f1_03_l1_1_part_02.
+02:10:26 | INFO: Draco encoder: Encoding mesh Furniture_nightstand_wizard_bedroom_f1_03_l1_2_part_02.
+ed 269536 vertices, 861084 indices, raw size: 11953328, encoded size: 1773543, compression ratio: 6.74
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 391373 vertices, 894159 indices, raw size: 15428380, encoded size: 2106961, compression ratio: 7.32
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 269536 vertices, 861084 indices, raw size: 11953328, encoded size: 1773543, compression ratio: 6.74
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 7699 vertices, 42738 indices, raw size: 331844, encoded size: 51593, compression ratio: 6.43
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 656 vertices, 1824 indices, raw size: 24640, encoded size: 4155, compression ratio: 5.93
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3276 vertices, 17856 indices, raw size: 140544, encoded size: 20485, compression ratio: 6.86
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3120 vertices, 15636 indices, raw size: 131112, encoded size: 19382, compression ratio: 6.76
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 1515 vertices, 7800 indices, raw size: 63664, encoded size: 8708, compression ratio: 7.31
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 2919 vertices, 15456 indices, raw size: 124128, encoded size: 18901, compression ratio: 6.57
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6808 vertices, 32400 indices, raw size: 282528, encoded size: 38676, compression ratio: 7.30
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 6830 vertices, 32400 indices, raw size: 282848, encoded size: 38884, compression ratio: 7.27
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 5763 vertices, 27630 indices, raw size: 238044, encoded size: 26162, compression ratio: 9.10
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 3758 vertices, 16878 indices, raw size: 154012, encoded size: 31005, compression ratio: 4.97
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 18390 vertices, 55200 indices, raw size: 680192, encoded size: 85567, compression ratio: 7.95
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 74306 vertices, 74406 indices, raw size: 2675288, encoded size: 511140, compression ratio: 5.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 269536 vertices, 861084 indices, raw size: 11953328, encoded size: 1773543, compression ratio: 6.74
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 320 vertices, 990 indices, raw size: 12188, encoded size: 1834, compression ratio: 6.65
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 308 vertices, 816 indices, raw size: 11488, encoded size: 1840, compression ratio: 6.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 264433 vertices, 892002 indices, raw size: 11910888, encoded size: 1759440, compression ratio: 6.77
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, compression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, compression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 320 vertices, 990 indices, raw size: 12188, encoded size: 1834, compression ratio: 6.65
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 308 vertices, 816 indices, raw size: 11488, encoded size: 1840, compression ratio: 6.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 264433 vertices, 892002 indices, raw size: 11910888, encoded size: 1759440, compression ratio: 6.77
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, compression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 277574 vertices, 838731 indices, raw size: 11621516, encoded size: 1409921, co02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Entrance_Gate_part_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Lush_Garden_Ground.
+02:10:26 | INFO: Draco encoder: Encoding mesh Architectural_Foundation_Podium.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_stair_lobby_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_living_room_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_dining_room_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_circulation_hall_f1_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_bedroom_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_bathroom_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L0_wizard_kitchen_f0_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_stair_lobby_f1_02_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_living_room_f1_02_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_balcony_f1_01_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_bathroom_f1_02_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_circulation_hall_f2_01_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_bedroom_f1_02_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Floor_L1_wizard_bedroom_f1_03_l1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_001.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_002.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_003.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_004.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_005.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_006.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_007.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_008.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_009.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_010.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_011.
+mpression ratio: 8.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 10212 vertices, 23904 indices, raw size: 374272, encoded size: 46028, compression ratio: 8.13
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 262, compression ratio: 3.21
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 329, compression ratio: 2.55
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 336, compression ratio: 2.50
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 338, compression ratio: 2.49
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 336, compression ratio: 2.50
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 326, compression ratio: 2.58
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 332, compression ratio: 2.53
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 334, compression ratio: 2.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 334, compression ratio: 2.51
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 546, compression ratio: 3.16
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 338, compression ratio: 2.49
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 336, compression ratio: 2.50
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 330, compression ratio: 2.55
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 322, compression ratio: 2.61
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 298, compression ratio: 2.82
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 296, compression ratio: 2.84
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 538, compression ratio: 3.21
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 76 vertices, 156 indices, raw size: 2744, encoded size: 747, compression ratio: 3.67
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 535, compression ratio: 3.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 296, compression ratio: 2.84
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 543, compression ratio: 3.14
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 295, compression ratio: 2.85
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 548, compression ratio: 3.11
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 535, compression ratio: 3.19
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 546, compression ratio: 3.12
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 537, compression ratio: 3.22
+DracoEncoder | Preserve triang02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_012.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_013.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_014.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_015.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_016.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_017.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_018.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_part_019.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_020.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_021.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L0_wall_l0_ext_022.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_001.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_002.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_003.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_004.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_005.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_006.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_007.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_008.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_009.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_010.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_011.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_012.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_013.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_014.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_015.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_016.
+le order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 535, compression ratio: 3.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 534, compression ratio: 3.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 546, compression ratio: 3.16
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 526, compression ratio: 3.29
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 539, compression ratio: 3.21
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 549, compression ratio: 3.10
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 339, compression ratio: 2.48
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 339, compression ratio: 2.48
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 549, compression ratio: 3.10
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 549, compression ratio: 3.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 526, compression ratio: 3.29
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 541, compression ratio: 3.19
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 537, compression ratio: 3.22
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 535, compression ratio: 3.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 534, compression ratio: 3.24
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 537, compression ratio: 3.22
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 309, compression ratio: 2.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 543, compression ratio: 3.14
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 533, compression ratio: 3.20
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 533, compression ratio: 3.20
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 548, compression ratio: 3.11
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 84 indices, raw size: 1704, encoded size: 547, compression ratio: 3.12
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 535, compression ratio: 3.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 535, compression ratio: 3.23
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 546, compression ratio: 3.16
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 529, compression ratio: 3.27
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 541, compression ratio: 3.19
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_017.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_018.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_part_019.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_020.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_021.
+02:10:26 | INFO: Draco encoder: Encoding mesh Wall_L1_wall_l1_ext_022.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_02.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_03.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_04.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_05.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_06.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_07.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_08.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerTread_09.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_Landing.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_01.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_02.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_03.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_04.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_05.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_06.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_07.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_08.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperTread_09.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LowerHandrail.
+02:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_UpperHandrail.
+84 indices, raw size: 1704, encoded size: 548, compression ratio: 3.11
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 339, compression ratio: 2.48
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 340, compression ratio: 2.47
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 340, compression ratio: 2.47
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 548, compression ratio: 3.15
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 529, compression ratio: 3.27
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 48 vertices, 96 indices, raw size: 1728, encoded size: 544, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.1802:10:26 | INFO: Draco encoder: Encoding mesh Stair_L0_L1_LandingGuard.
+02:10:26 | INFO: Draco encoder: Encoding mesh Roof_Main_Structure.
+02:10:26 | INFO: Draco encoder: Encoding mesh Roof_Parapet_Wall_1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Roof_Parapet_Wall_2.
+02:10:26 | INFO: Draco encoder: Encoding mesh Roof_Parapet_Wall_3.
+02:10:26 | INFO: Draco encoder: Encoding mesh Roof_Parapet_Wall_4.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Boundary_Wall_1.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Boundary_Wall_2.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Boundary_Wall_3.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Boundary_Wall_4.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Boundary_Wall_5.
+02:10:26 | INFO: Draco encoder: Encoding mesh Exterior_Driveway_Paving.
+02:10:27 | INFO: Finished glTF 2.0 export in 53.271485567092896 s
+
+[EXPORT] Successfully generated GLB (55.64 MB): D:\Projects\fyp\archigen\images\projects\test_2_two_storey\benchmark_run_2.glb
+[ARCHGEN] Hyperrealistic 3D house generation completed successfully!
+
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 264, compression ratio: 3.18
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 326, compression ratio: 2.58
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 321, compression ratio: 2.62
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 319, compression ratio: 2.63
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 309, compression ratio: 2.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 310, compression ratio: 2.71
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 342, compression ratio: 2.46
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 344, compression ratio: 2.44
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 330, compression ratio: 2.55
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 321, compression ratio: 2.62
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 325, compression ratio: 2.58
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 24 vertices, 36 indices, raw size: 840, encoded size: 319, compression ratio: 2.63
+
+Blender quit
+Error: Not freed memory blocks: 520, total unfreed memory 0.218506 MB

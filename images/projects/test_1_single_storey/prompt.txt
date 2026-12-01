@@ -1,0 +1,3 @@
+Design a house on a 30 x 50 ft south-facing plot with 1 floors total. Road access from front.
+Rooms: 1 living room on ground floor at front, 1 dining room on ground floor, 1 kitchen on ground floor at back, 2 bedrooms on ground floor, 1 bathroom on ground floor.
+Architectural style: modern. Roof: flat. Exterior color: white. Wall material: plaster. Interior style: contemporary. Flooring: tile. Furniture: fully furnished. Design priority: balanced. Budget: standard.

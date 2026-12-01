@@ -4,7 +4,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-# Load all key=value pairs from gem_api.env into environment variables
+# Load all key=value pairs from api.env into environment variables
 def _load_env_file(filepath):
     """Reads a simple KEY=VALUE env file and sets them as environment variables."""
     if not os.path.isfile(filepath):
@@ -21,7 +21,7 @@ def _load_env_file(filepath):
                     os.environ[key] = value
 
 
-_load_env_file(os.path.join(BASE_DIR, "gem_api.env"))
+_load_env_file(os.path.join(BASE_DIR, "api.env"))
 
 
 # Flask server config
@@ -54,7 +54,7 @@ JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "24"))
 # Gemini
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_API_KEY_FILE = os.getenv(
-	"GEMINI_API_KEY_FILE", os.path.join(BASE_DIR, "gem_api.env")
+	"GEMINI_API_KEY_FILE", os.path.join(BASE_DIR, "api.env")
 )
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_API_BASE_URL = os.getenv(

@@ -1,0 +1,5 @@
+category,observed_count,probes
+valid_accepted,3,3
+repairable_corrected,1,1
+unrepairable_rejected,1,1
+user_placements_preserved,1,1
