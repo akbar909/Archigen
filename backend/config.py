@@ -30,6 +30,7 @@ PORT = int(os.getenv("PORT", "7860"))
 DEBUG = os.getenv("DEBUG", "true").lower() == "true"
 
 # CORS config
+PRODUCTION_FRONTEND_ORIGIN = "https://archigen-fyp.vercel.app"
 DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://192.168.1.5:5173",
@@ -41,6 +42,9 @@ if _env_origins:
     ALLOWED_ORIGINS = [o.strip() for o in _env_origins.split(",") if o.strip()]
 else:
     ALLOWED_ORIGINS = DEFAULT_ALLOWED_ORIGINS
+
+if PRODUCTION_FRONTEND_ORIGIN not in ALLOWED_ORIGINS:
+    ALLOWED_ORIGINS = [*ALLOWED_ORIGINS, PRODUCTION_FRONTEND_ORIGIN]
 
 # MongoDB config
 MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://fyp:fyp@cluster0.xr6mbty.mongodb.net/?appName=Cluster0")
