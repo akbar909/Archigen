@@ -1,6 +1,6 @@
 # pyrefly: ignore [missing-import]
 import re
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify
 from flask_cors import CORS
 
 from config import ALLOWED_ORIGINS, DEBUG, HOST, PORT
@@ -16,17 +16,6 @@ CORS_ORIGIN_PATTERNS = [
 ALL_ALLOWED_ORIGINS = list(ALLOWED_ORIGINS) + CORS_ORIGIN_PATTERNS
 
 
-def _is_allowed_origin(origin: str) -> bool:
-    if not origin:
-        return False
-    if origin in ALLOWED_ORIGINS:
-        return True
-    for pattern in CORS_ORIGIN_PATTERNS:
-        if pattern.match(origin):
-            return True
-    return False
-
-
 def create_app() -> Flask:
     app = Flask(__name__)
     CORS(
@@ -36,19 +25,6 @@ def create_app() -> Flask:
         methods=["GET", "HEAD", "POST", "OPTIONS", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "Authorization", "X-Requested-With"],
     )
-
-    @app.after_request
-    def add_cors_headers(response):
-        origin = request.headers.get("Origin")
-        if origin and _is_allowed_origin(origin):
-            response.headers["Access-Control-Allow-Origin"] = origin
-            response.headers["Access-Control-Allow-Credentials"] = "true"
-            response.headers["Vary"] = "Origin"
-        elif not origin:
-            response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization,X-Requested-With"
-        response.headers["Access-Control-Allow-Methods"] = "GET,PUT,POST,PATCH,DELETE,OPTIONS"
-        return response
 
     # Register blueprints
     app.register_blueprint(auth_bp, url_prefix="/api")
