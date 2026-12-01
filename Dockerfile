@@ -14,4 +14,4 @@ ENV PORT=7860
 
 WORKDIR /app/backend
 
-CMD ["gunicorn", "-b", "0.0.0.0:7860", "app:app"]
+CMD ["gunicorn", "app:app"]
