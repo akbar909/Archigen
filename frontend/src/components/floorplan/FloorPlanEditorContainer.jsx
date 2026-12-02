@@ -1020,6 +1020,14 @@ export default function FloorPlanEditorContainer({
               cursor: canSelect ? 'move' : undefined
             }}><rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={color.fill} stroke={selected('room', r.id) ? '#60a5fa' : color.border} strokeWidth="1.5" />{r.type === 'garage' && <rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={`url(#hatch-${id})`} opacity=".3" />}</g>;
           })}
+        {layers.walls.visible && rendered.architecture?.projection_supports?.filter(
+          support => support.kind === 'column' && support.level === floor.level,
+        ).map((support, index) => {
+          const box = roomBox(support)
+          return <rect key={index} aria-label="Projection support column" pointerEvents="none"
+            x={mapX(box.x)} y={mapY(box.top)} width={box.width * SCALE} height={box.depth * SCALE}
+            fill="#7b8ca4" stroke="#dbeafe" />
+        })}
         {layers.walls.visible && floor.walls.map(w => <g key={w.id} data-entity-id={w.id} data-entity-type="wall" onPointerDown={e => startEntity(e, 'wall', w)} style={{
             cursor: canSelect ? 'move' : undefined
           }}><line x1={mapX(w.start.x)} y1={mapY(w.start.y)} x2={mapX(w.end.x)} y2={mapY(w.end.y)} stroke={selected('wall', w.id) ? '#60a5fa' : w.type === 'exterior' ? '#7b8ca4' : '#536780'} strokeWidth={(w.thickness || .15) * SCALE} strokeLinecap="square" /><line x1={mapX(w.start.x)} y1={mapY(w.start.y)} x2={mapX(w.end.x)} y2={mapY(w.end.y)} stroke="transparent" strokeWidth={Math.max(12, (w.thickness || .15) * SCALE)} /></g>)}

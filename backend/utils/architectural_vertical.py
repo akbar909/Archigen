@@ -88,7 +88,7 @@ def _furniture_polygon(item):
 
 def _door_sectors(door):
     """The same hinge/quarter-circle geometry used by the 2D CAD symbols."""
-    if any(token in str(door.get("type", "")) for token in ("sliding", "garage")):
+    if any(token in str(door.get("type", "")) for token in ("sliding", "garage", "open_passage")):
         return []
     width = _number(door.get("width"), 0.85)
     side = door.get("wall_side", "south")

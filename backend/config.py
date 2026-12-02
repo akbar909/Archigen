@@ -60,7 +60,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_API_KEY_FILE = os.getenv(
 	"GEMINI_API_KEY_FILE", os.path.join(BASE_DIR, "api.env")
 )
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+GEMINI_PROMPT_MODEL = os.getenv("GEMINI_PROMPT_MODEL", "gemini-3.5-flash-lite")
+GATEWAY_API_KEY = os.getenv("GATEWAY_API_KEY", "")
 GEMINI_API_BASE_URL = os.getenv(
 	"GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/models"
 )

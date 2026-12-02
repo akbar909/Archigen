@@ -5,10 +5,10 @@ import { toast } from 'react-hot-toast'
 
 import { useProjectStore } from '../../store'
 import { BlenderHouseModel } from './BlenderModel'
-import { getCachedModelUrl } from '../../utils/modelCache'
+import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { fetchUploadedAssetCatalog, refreshUploadedAsset } from '../../services'
 import { canApplyAccentColor, objectDimensions } from '../../utils/assetModel'
-import { applySurfaceTexture, surfaceFaceKey } from '../../utils/sceneEditing'
+import { applySurfaceTexture, surfaceFaceKey, surfaceFinishId } from '../../utils/sceneEditing'
 import { createBoundaryDecor } from '../../utils/exteriorEditing'
 import { assetSurface, compatibleOpening, placeOnSupport, tabletopSupports } from '../../utils/assetCompatibility'
 import { adjustAssetPlacement, createAssetPlacement, placementCameraView, placementRoom } from '../../utils/assetPlacement'
@@ -88,8 +88,8 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   const controlsBlocked = interactionBlocked || sidebarOpen
 
   const rawGlbUrl = design?.glb_url || design?.model_url || null
-  const [effectiveGlbUrl, setEffectiveGlbUrl] = useState({ source: rawGlbUrl, url: rawGlbUrl })
   const [uploadedAssets, setUploadedAssets] = useState([])
+  const [assetCatalogReady, setAssetCatalogReady] = useState(false)
   const replaceUploadedAsset = useCallback((fresh) => {
     if (!fresh?.s3_key) return
     setUploadedAssets((current) => current.map((asset) => asset.s3_key === fresh.s3_key ? fresh : asset))
@@ -102,37 +102,11 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         if (!cancelled) setUploadedAssets(Array.isArray(data?.assets) ? data.assets : [])
       })
       .catch(() => {})
+      .finally(() => { if (!cancelled) setAssetCatalogReady(true) })
     return () => { cancelled = true }
   }, [])
 
-  // Check IndexedDB local cache first for instant model retrieval
-  useEffect(() => {
-    let isCancelled = false
-    if (!rawGlbUrl) {
-      setEffectiveGlbUrl({ source: rawGlbUrl, url: null })
-      return
-    }
-
-    getCachedModelUrl(rawGlbUrl)
-      .then((cachedBlobUrl) => {
-        if (!isCancelled) {
-          if (cachedBlobUrl) {
-            setEffectiveGlbUrl({ source: rawGlbUrl, url: cachedBlobUrl })
-          } else {
-            setEffectiveGlbUrl({ source: rawGlbUrl, url: rawGlbUrl })
-          }
-        }
-      })
-      .catch(() => {
-        if (!isCancelled) setEffectiveGlbUrl({ source: rawGlbUrl, url: rawGlbUrl })
-      })
-
-    return () => {
-      isCancelled = true
-    }
-  }, [rawGlbUrl])
-
-  const glbUrl = effectiveGlbUrl.source === rawGlbUrl ? effectiveGlbUrl.url : rawGlbUrl
+  const glbUrl = useCachedModelUrl(rawGlbUrl)
   // Exclusively use Cloud Blender 3D photorealistic model
   const [viewSource, setViewSource] = useState('blender')
   const [modelReloadKey, setModelReloadKey] = useState(0)
@@ -144,11 +118,6 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   const setIsModelRendered = useCallback((ready) => {
     setRenderedModelId((current) => ready ? modelLoadId : current === modelLoadId ? null : current)
   }, [modelLoadId])
-
-  // Reset rendered flag whenever glbUrl changes or 3D is being re-synthesized
-  useEffect(() => {
-    setIsModelRendered(false)
-  }, [glbUrl, isGenerating3D, setIsModelRendered])
 
   const wasGeneratingRef = useRef(false)
   const viewModeUserSelectedRef = useRef(false)
@@ -179,7 +148,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   }
 
   const isApproved = Boolean(design?.layout_approved || design?.approved_at)
-  const [viewMode, setViewMode] = useState(() => (glbUrl && isApproved ? 'dollhouse' : 'plan'))
+  const [viewMode, setViewMode] = useState(() => (rawGlbUrl && isApproved ? 'dollhouse' : 'plan'))
   const [planSubMode, setPlanSubMode] = useState('vector')
   const previousModelIdentityRef = useRef(null)
 
@@ -928,6 +897,22 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         },
       }
     }))
+  }
+
+  const setSelectedStructureFinish = async (entry) => {
+    const selection = selectedEntity
+    const id = surfaceFinishId(selection?.object)
+    if (!id) return
+    const normal = selection.type === 'ceiling' ? { x: 0, y: -1, z: 0 }
+      : selection.type === 'roof' ? selection.surfaceNormal : null
+    const finish = await applyTextureToObject(selection.object, entry, 1.5, replaceUploadedAsset, normal)
+    if (!finish) return
+    const face = normal ? surfaceFaceKey(normal) : 'all'
+    setDraftDesign((draft) => {
+      const finishes = draft.surface_finish_overrides ||= {}
+      finishes[id] = { ...finishes[id], [face]: { s3_key: finish.s3_key, texture_url: finish.url, normal } }
+      return draft
+    })
   }
 
   const setSelectedGroundFinish = async (finish) => {
@@ -1703,7 +1688,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       state={{
         containerRef, isFullscreen, isNightMode, viewMode, planSubMode, design, touchMoveRef, controlsBlocked,
         approveFloorPlan, activeProjectId, activeVersionId, isApprovingLayout, onRequestSave,
-        handleSelectRoom, selectedRoomId, glbUrl, viewSource, modelReloadKey,
+        handleSelectRoom, selectedRoomId, glbUrl, rawGlbUrl, viewSource, modelReloadKey,
         handleBlenderError, handleReloadSavedModel, setDetectedRooms, setDetectedDoors,
         setIsModelRendered, showRoof, activeFloorLevel, visibleRooms, visibleDoors,
         visibleWindows, dismissedSynthesisPrompt, setDismissedSynthesisPrompt,
@@ -1723,8 +1708,8 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         pendingPlacement, cancelPlacement, confirmPlacement, onPlacementStatus,
         roomTransition, onRoomTransitionComplete, openAssetLibrary,
         adjustPlacement, setPlacementWall, setSelectedFixtureWall,
-        setSelectedFloorFinish, setSelectedWallFinish,
-        setSelectedGroundFinish, uploadedAssets,
+        setSelectedFloorFinish, setSelectedWallFinish, setSelectedStructureFinish,
+        setSelectedGroundFinish, uploadedAssets, assetCatalogReady,
         isDirty,
         navigationModel,
         setSelectedFurnitureColor, editableFurniture, hiddenBlenderFurnitureIds,

@@ -5,12 +5,22 @@ export function layoutDiagnostics(design, report) {
   const messages = [...new Set(report?.critical_errors || report?.errors || [])];
   return messages.map(raw => {
     let found = null;
+    const projection = raw.match(/^Floor (\d+) has an unsupported projection at \([^)]+\)(?: \((.+)\))?\./);
     const identifier=raw.match(/(?:Door|Opening|Furniture|Room|Stair|Floor|Slab opening)\s+'([^']+)'/i)?.[1] || raw.match(/'([^']+)'/)?.[1];
     for (const [floorIndex,floor] of (design?.floors || []).entries()) {
       for (const [type,key] of Object.entries(collections)) {
         const item = (floor[key] || []).find(e => identifier ? e.id===identifier : raw.includes(`'${e.id}'`));
         if (item && !found) found = {floorIndex,entity:{type,id:item.id},item,floor};
       }
+    }
+    if (projection) {
+      const floorIndex = (design?.floors || []).findIndex(floor => Number(floor.level) === Number(projection[1]));
+      const floor = design?.floors?.[floorIndex];
+      const names = projection[2]?.split(', ') || [];
+      const item = floor?.rooms?.find(room => names.includes(room.name || room.id));
+      const message = `${item?.name || 'The upper floor'} extends beyond the support below. Move it over the lower footprint or regenerate with a projection on columns.`;
+      return {code:'server-conflict', severity:'error', floorIndex:Math.max(0, floorIndex),
+        entity:item ? {type:'room', id:item.id} : {type:'floor', id:floor?.id}, message, details:raw};
     }
     const destination=found?.item.connected_room_id || found?.item.connected_room_ids?.find(id=>id!==(found.item.room_id||found.item.roomId));
     const exterior=found?.entity.type === 'door' && isExteriorOpening(found.item);

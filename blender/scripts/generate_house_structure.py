@@ -17,9 +17,9 @@ from generate_house_runtime import (
     place_furniture,
 )
 
-from generate_house_materials import apply_box_uv_mapping, create_pbr_material, hex_to_rgb
+from generate_house_materials import apply_box_uv_mapping, catalog_texture_material, create_pbr_material, hex_to_rgb
 
-def build_foundation_and_patio(rooms: List[Dict[str, Any]]) -> List[Any]:
+def build_foundation_and_patio(rooms: List[Dict[str, Any]], volumes=None) -> List[Any]:
     """
     Creates the ground-floor foundation and landscape.  Patios/driveways are
     generated only from explicit canonical exterior definitions.
@@ -60,6 +60,19 @@ def build_foundation_and_patio(rooms: List[Dict[str, Any]]) -> List[Any]:
     apply_box_uv_mapping(lawn, tile_meters=3.5)
     created_objs.append(lawn)
 
+    if volumes:
+        for index, volume in enumerate(volumes):
+            p, d = volume["position"], volume["dimensions"]
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(p["x"]+d["width"]/2, p["y"]+d["depth"]/2, -.26))
+            base = bpy.context.active_object
+            base.name = f"Architectural_Foundation_{index}"
+            base.scale = (d["width"], d["depth"], .10)
+            if concrete_mat:
+                base.data.materials.append(concrete_mat)
+            apply_box_uv_mapping(base, tile_meters=1.5)
+            created_objs.append(base)
+        return created_objs
+
     # 1. Main Foundation Slab (podium top at -0.02)
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy, -0.12))
     base = bpy.context.active_object
@@ -94,20 +107,22 @@ def build_floor_slab(
         cx = x + (w / 2.0)
         cy = y + (d / 2.0)
         elevation = float(bounds.get("z", room.get("elevation", 0.0)))
-        # Canonical Z is the finished floor; slab mass extends below it.
-        cz = elevation - slab_thickness / 2.0
+        room_level = int(room.get("floor_level", 0))
+        # Keep the ceiling underside at its original elevation. The upper
+        # floor finish clears the coplanar top of the walls below by 3 mm.
+        finish_lift = 0.003 if room_level > 0 else 0.0
+        cz = elevation - (slab_thickness - finish_lift) / 2.0
 
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, cy, cz))
         slab = bpy.context.active_object
         slab.name = f"Floor_L{room.get('floor_level', 0)}_{room.get('id', 'room')}"
-        slab.scale = (w, d, slab_thickness)
+        slab.scale = (w, d, slab_thickness + finish_lift)
         slab["archgen_room_id"] = room.get("id", "")
-        slab["archgen_floor_level"] = int(room.get("floor_level", 0))
+        slab["archgen_floor_level"] = room_level
 
         # Upper slabs must have a real opening over the stair flight.  Apply a
         # cutter to every room slab intersected by that floor's vertical core;
         # this also works when the opening crosses a room boundary.
-        room_level = int(room.get("floor_level", 0))
         for opening_index, opening in enumerate(stair_openings or []):
             opening_level = int(opening.get("floor_level", room_level))
             if opening_level != room_level:
@@ -230,15 +245,69 @@ def _wall_specific_override(wall_data: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
+def _wall_segments_at_junctions(walls, default_thickness):
+    """Allocate each corner or T joint to one wall, keeping faces disjoint."""
+    segments = {}
+    epsilon = .011
+    outward = {"south": (1, -1), "north": (1, 1), "west": (0, -1), "east": (0, 1)}
+    for index, wall in enumerate(walls):
+        if wall.get("role") == "balcony_guard":
+            continue
+        a, b = wall.get("start", {}), wall.get("end", {})
+        x1, y1 = float(a.get("x", 0)), float(a.get("y", 0))
+        x2, y2 = float(b.get("x", 0)), float(b.get("y", 0))
+        axis = 0 if abs(x2-x1) >= abs(y2-y1) else 1
+        lo, hi = sorted((x1, x2) if axis == 0 else (y1, y2))
+        if hi-lo <= .01:
+            continue
+        segments[index] = {
+            "axis": axis, "lo": lo, "hi": hi, "fixed": y1 if axis == 0 else x1,
+            "z": float(a.get("z", wall.get("position", {}).get("z", 0))),
+            "half": float(wall.get("thickness", default_thickness))/2,
+            "priority": (wall.get("type") == "exterior", axis == 0),
+            "outward": outward.get(wall.get("side")) if wall.get("type") == "exterior" else None,
+        }
+    result = {}
+    for index, segment in segments.items():
+        peers = [p for i,p in segments.items() if i != index and abs(p["z"]-segment["z"]) < epsilon]
+        ends, caps = [], set()
+        for end, sign in (("lo", -1), ("hi", 1)):
+            edge = segment[end]
+            joints = [p for p in peers if p["axis"] != segment["axis"]
+                      and abs(p["fixed"]-edge) < epsilon
+                      and p["lo"]-epsilon <= segment["fixed"] <= p["hi"]+epsilon]
+            receiving = [p for p in joints if p["priority"] > segment["priority"]]
+            inline = any(p["axis"] == segment["axis"] and abs(p["fixed"]-segment["fixed"]) < epsilon
+                         and (p["lo"] < edge-epsilon if sign < 0 else p["hi"] > edge+epsilon)
+                         and p["lo"]-epsilon <= edge <= p["hi"]+epsilon for p in peers)
+            if receiving:
+                fit = min(p["fixed"]+p["half"] for p in receiving) if sign < 0 else max(
+                    p["fixed"]-p["half"] for p in receiving)
+            elif joints and not inline:
+                fit = min(p["fixed"]-p["half"] for p in joints) if sign < 0 else max(
+                    p["fixed"]+p["half"] for p in joints)
+                if any(p["outward"] == (segment["axis"], sign) for p in joints):
+                    caps.add((segment["axis"], sign))
+            else:
+                fit = edge
+            ends.append(fit)
+        result[index] = (ends[0], ends[1], caps)
+    return result
+
+
 def build_walls_from_network(
     walls: List[Dict[str, Any]], rooms: List[Dict[str, Any]], wall_height: float = 2.8,
     default_thickness: float = 0.20, default_wall_config: Optional[Dict[str, Any]] = None,
+    facade: Optional[Dict[str, Any]] = None,
 ) -> List[Any]:
     """Build the approved wall network exactly once; never infer it from rooms."""
     if bpy is None:
         return []
     house_wall_cfg = _select_house_wall_config(rooms, default_wall_config)
     default_mat = _wall_material_from_config(house_wall_cfg, "mat_house_wall_shared")
+    facade_mat = create_pbr_material(
+        "mat_facade_exterior", facade["material"], hex_to_rgb(facade["color"]),
+    ) if facade else None
     level_base_z: Dict[int, float] = {}
     for w in walls:
         st = w.get("start", {})
@@ -247,6 +316,7 @@ def build_walls_from_network(
         if lvl not in level_base_z or bz < level_base_z[lvl]:
             level_base_z[lvl] = bz
     sorted_levels = sorted(level_base_z.keys())
+    junctions = _wall_segments_at_junctions(walls, default_thickness)
     result = []
     for index, wall_data in enumerate(walls):
         start, end = wall_data.get("start", {}), wall_data.get("end", {})
@@ -260,19 +330,30 @@ def build_walls_from_network(
         thickness = float(wall_data.get("thickness", default_thickness))
         height = min(float(wall_data.get("height", wall_height)), wall_height)
         level = int(wall_data.get("floor_level", round(base_z / max(wall_height, 0.1))))
-        if wall_height > 1.8:
+        guard = wall_data.get("role") == "balcony_guard"
+        if wall_height > 1.8 and not guard:
             higher_levels = [lvl for lvl in sorted_levels if lvl > level and level_base_z[lvl] > base_z + 0.1]
             if higher_levels:
                 height = max(height, level_base_z[higher_levels[0]] - base_z)
         horizontal = abs(x2 - x1) >= abs(y2 - y1)
-        bpy.ops.mesh.primitive_cube_add(
-            size=1.0,
-            location=((x1 + x2) / 2.0, (y1 + y2) / 2.0, base_z + height / 2.0),
-        )
-        wall = bpy.context.active_object
+        center = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
+        caps = set()
+        if index in junctions:
+            lo, hi, caps = junctions[index]
+            if hi-lo <= .006:
+                # The receiving wall covers this short return entirely.
+                continue
+            length = hi-lo
+            along = (lo+hi)/2
+            center = (along, center[1]) if horizontal else (center[0], along)
+        if guard:
+            wall = _build_balcony_rail(center, horizontal, length, base_z, height)
+        else:
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(*center, base_z + height / 2.0))
+            wall = bpy.context.active_object
+            wall.scale = (length, thickness, height) if horizontal else (thickness, length, height)
         wall_id = str(wall_data.get("id") or f"wall_{index + 1:03d}")
         wall.name = f"Wall_L{level}_{wall_id}"
-        wall.scale = (length, thickness, height) if horizontal else (thickness, length, height)
         wall["archgen_wall_id"] = wall_id
         wall["archgen_floor_level"] = level
         wall["archgen_connected_rooms"] = ",".join(str(v) for v in wall_data.get("connected_rooms", []))
@@ -287,9 +368,29 @@ def build_walls_from_network(
             _wall_material_from_config(override, f"mat_wall_override_{wall_id}")
             if override else default_mat
         )
-        if material:
+        if guard:
+            wall["archgen_balcony_guard"] = True
+        elif material:
             wall.data.materials.append(material)
         apply_box_uv_mapping(wall, tile_meters=1.8)
+        outward = {"south": (1, -1), "north": (1, 1), "west": (0, -1), "east": (0, 1)}
+        face = outward.get(wall_data.get("side"))
+        exterior_face = face if not guard and wall_data.get("type") == "exterior" else None
+        if exterior_face:
+            # Store directions in the exported Y-up coordinate system.
+            def viewer_direction(direction):
+                axis, sign = direction
+                return ("p" if (sign if axis == 0 else -sign) > 0 else "n") + ("x" if axis == 0 else "z")
+
+            wall["archgen_wall_exterior_face"] = viewer_direction(exterior_face)
+            wall["archgen_wall_exterior_returns"] = ",".join(sorted(map(viewer_direction, caps)))
+        if facade_mat and exterior_face and not override:
+            slot = len(wall.data.materials)
+            wall.data.materials.append(facade_mat)
+            exposed = caps | {face}
+            for polygon in wall.data.polygons:
+                if any(polygon.normal[axis] * sign > .9 for axis, sign in exposed):
+                    polygon.material_index = slot
         # Viewer normals are Y-up with -Z as canonical Y. Assign only the
         # selected face; a shared partition must keep its opposite finish.
         for face_key, finish in wall_data.get("material_overrides", {}).items():
@@ -301,7 +402,8 @@ def build_walls_from_network(
             if desired.length < 0.01:
                 continue
             desired.normalize()
-            face_material = _wall_material_from_config(finish, f"mat_wall_{wall_id}_{face_key}")
+            name = f"mat_wall_{wall_id}_{face_key}"
+            face_material = catalog_texture_material(f"{name}_catalog", finish) or _wall_material_from_config(finish, name)
             if not face_material:
                 continue
             slot = len(wall.data.materials)
@@ -309,10 +411,39 @@ def build_walls_from_network(
             normal_matrix = wall.matrix_world.to_3x3().inverted().transposed()
             for polygon in wall.data.polygons:
                 world_normal = (normal_matrix @ polygon.normal).normalized()
-                if world_normal.dot(desired) > 0.75:
+                wraps_corner = (
+                    exterior_face and face_key == wall.get("archgen_wall_exterior_face")
+                    and any(world_normal[axis] * sign > .9 for axis, sign in caps)
+                )
+                if world_normal.dot(desired) > 0.75 or wraps_corner:
                     polygon.material_index = slot
         result.append(wall)
     return result
+
+
+def _build_balcony_rail(center, horizontal, length, base_z, height):
+    """A horizontal handrail and evenly spaced balusters with clear sightlines."""
+    objects = []
+    count = max(2, math.ceil(length/.135)+1)
+    pieces = [(0, height-.045, length, .09, .09)]
+    pieces.extend((
+        (length-.035) * (i/(count-1)-.5), height/2, .035, .045, height,
+    ) for i in range(count))
+    for along, z, span, depth, h in pieces:
+        x, y = center
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x+along if horizontal else x, y if horizontal else y+along, base_z+z))
+        obj = bpy.context.active_object
+        obj.scale = (span, depth, h) if horizontal else (depth, span, h)
+        objects.append(obj)
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    rail = objects[0]
+    metal = create_pbr_material("mat_balcony_rail", "solid", [.24, .23, .22], metalness=.65)
+    if metal:
+        rail.data.materials.append(metal)
+    return rail
 
 
 # ─── Walls with Baseboards & Dollhouse Caps ────────────────────────────────────

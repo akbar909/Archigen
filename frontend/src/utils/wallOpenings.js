@@ -66,6 +66,7 @@ export function hostOpening(floor, opening, point, {
   const intended = openingRoomIds(opening);
   const exterior = isExteriorOpening(opening);
   const candidates = (floor.walls || []).filter(w => distance(w.start, w.end) >= Number(opening.width) + .2)
+    .filter(w => w.role !== 'balcony_guard')
     .filter(w => transfer || w.id === opening.wall_id)
     .filter(w => !exterior || (roomIds(w).length === 1 && roomIds(w).includes(owner)))
     .filter(w => !preserveConnections || (intended.length > 1 ? intended.every(id => roomIds(w).includes(id)) : roomIds(w).includes(owner)))
@@ -165,6 +166,7 @@ export function doorSector(door) {
 }
 
 export function doorSectors(door) {
+  if (door.type === 'open_passage') return [];
   if (!/double/.test(door.type || '')) return [doorSector(door)];
   const vertical = ['east','west'].includes(door.wall_side);
   return [-1,1].map(sign => doorSector({ ...door, width:door.width / 2,

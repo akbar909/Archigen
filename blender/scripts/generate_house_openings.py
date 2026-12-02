@@ -124,6 +124,8 @@ def apply_openings(
             door_type = str(d_item.get("type", "")).lower()
             if door_type == "garage_door":
                 door_asset = _create_garage_door_model(dx, dy, dz, dw, dh, is_vertical=is_vert)
+            elif door_type == "open_passage":
+                door_asset = None
             else:
                 door_asset = _try_import_door_model(
                     dx, dy, dz, dw, dh, idx,

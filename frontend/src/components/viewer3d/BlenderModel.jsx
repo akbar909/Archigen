@@ -3,11 +3,10 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import * as THREE from 'three'
 import { Html, useGLTF, useProgress } from '@react-three/drei'
 import { Sparkles, RotateCw } from 'lucide-react'
-import { saveModelToCache } from '../../utils/modelCache'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { canApplyAccentColor, prepareAssetModel } from '../../utils/assetModel'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { applySurfaceTexture, findEditableSurface as findSurfaceRoot, isVisibleInHierarchy, setSubtreePickable } from '../../utils/sceneEditing'
+import { applySurfaceTexture, findEditableSurface as findSurfaceRoot, isVisibleInHierarchy, setSubtreePickable, surfaceFinishId } from '../../utils/sceneEditing'
 import { isSelectionClick } from '../../utils/selectionGesture'
 import { canonicalOpenings, collectOpeningRoots, openingFromObject, resolveOpeningAsset } from '../../utils/openingEditing'
 import OpeningAsset from './OpeningAsset'
@@ -109,7 +108,10 @@ function applyUploadedTexture(object, url, repeat = 2, normal = null) {
 class AssetLoadBoundary extends Component {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(error) { console.warn('[Viewer3D] Asset replacement unavailable:', error.message) }
+  componentDidCatch(error) {
+    console.warn('[Viewer3D] Asset replacement unavailable:', error.message)
+    this.props.onError?.()
+  }
   render() { return this.state.failed ? null : this.props.children }
 }
 
@@ -363,6 +365,7 @@ export function BlenderHouseModel({
   rooms = [],
   design = null,
   uploadedAssets = [],
+  assetCatalogReady = true,
   hiddenFurnitureIds = [],
   selectedEntity = null,
   onSelectEntity,
@@ -371,36 +374,9 @@ export function BlenderHouseModel({
   // Pass DRACO_DECODER_PATH so Draco-compressed GLB meshes are decoded efficiently via WebAssembly
   const { scene } = useGLTF(url, DRACO_DECODER_PATH)
   const [replacementReady, setReplacementReady] = useState({})
+  const [initialContentReady, setInitialContentReady] = useState(false)
 
-  // Asynchronously cache downloaded GLB model in browser IndexedDB for 0ms repeat loads
-  useEffect(() => {
-    if (!url) return
-    // Check if not already loaded from blob
-    if (!url.startsWith('blob:')) {
-      fetch(url)
-        .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
-          if (blob) {
-            saveModelToCache(url, blob)
-          }
-        })
-        .catch(() => {
-          // Non-blocking network fetch fail for cache
-        })
-    }
-  }, [url])
-
-  // Announce readiness after scene metadata effects and a rendered frame.
-  useEffect(() => {
-    if (!scene || !onLoaded) return undefined
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => onLoaded(true))
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-      onLoaded(false)
-    }
-  }, [scene, onLoaded])
+  const [preparedScene, setPreparedScene] = useState(null)
 
   useEffect(() => {
     if (!scene) return
@@ -542,7 +518,7 @@ export function BlenderHouseModel({
       const objectName = String(object?.name || '').toLowerCase()
       const canonical = objectName.match(/(?:^|_)l(\d+)(?:_|$)/)
       if (canonical) return Number(canonical[1])
-      const legacy = objectName.match(/(?:floor|level)_(\d+)/)
+      const legacy = objectName.match(/(?:floor|level)_?(\d+)/)
       return legacy ? Number(legacy[1]) : null
     }
 
@@ -594,30 +570,12 @@ export function BlenderHouseModel({
         child.visible = !malformedLegacyRoof
       }
 
-      // Cut-away view: show the selected floor AND everything below it.
-      // Hide objects that belong exclusively to floors ABOVE the active level.
-      // In walkthrough mode, the user is inside a specific room, so don't cut away the ceiling above them!
-      if (viewMode !== 'walkthrough' && activeFloorLevel !== null && activeFloorLevel !== undefined && activeFloorLevel >= 0) {
-        const explicitLevels = inheritedFloorLevels(child)
-        const activeLvl = Number(activeFloorLevel)
-
-        if (explicitLevels.size > 0) {
-          // Object has explicit floor metadata — hide if ALL its levels are above the active level
-          const allAbove = [...explicitLevels].every((lvl) => lvl > activeLvl)
-          if (allAbove) {
-            child.visible = false
-          }
-        } else {
-          // No explicit metadata — use legacy name heuristics for upper floors
-          const legacyMatch = lowerName.match(/(?:floor|level)[_]?(\d+)/)
-          const inferredLevel = legacyMatch ? Number(legacyMatch[1]) : null
-          if (inferredLevel !== null && inferredLevel > activeLvl) {
-            child.visible = false
-          }
-          // Also hide objects with "upper_" prefix when viewing ground floor
-          if (activeLvl === 0 && lowerName.includes('upper_')) {
-            child.visible = false
-          }
+      // Walkthrough keeps both storeys available for continuous travel.
+      if (viewMode !== 'walkthrough' && activeFloorLevel != null && activeFloorLevel >= 0) {
+        const levels = inheritedFloorLevels(child)
+        const activeLevel = Number(activeFloorLevel)
+        if (levels.size ? !levels.has(activeLevel) : activeLevel === 0 && lowerName.includes('upper_')) {
+          child.visible = false
         }
       }
 
@@ -628,6 +586,12 @@ export function BlenderHouseModel({
           child.material = Array.isArray(child.material) ? child.material.map((m) => m.clone()) : child.material.clone()
           const mats = Array.isArray(child.material) ? child.material : [child.material]
           mats.forEach((m) => {
+            if (lowerName.startsWith('wall_') || lowerName.startsWith('floor_')) {
+              // Legacy exports can have coplanar wall caps and floor faces.
+              m.polygonOffset = true
+              m.polygonOffsetFactor = 0
+              m.polygonOffsetUnits = lowerName.startsWith('wall_') ? 2 : -2
+            }
             // Render both sides on roof, ceilings, and slabs so looking up from inside renders the ceiling
             if (
               lowerName.startsWith('roof') ||
@@ -651,15 +615,6 @@ export function BlenderHouseModel({
               m.normalMap.wrapT = THREE.RepeatWrapping
             }
           })
-          if (lowerName.startsWith('wall_')) {
-            child.material.polygonOffset = true
-            child.material.polygonOffsetFactor = 1
-            child.material.polygonOffsetUnits = 1
-          } else if (lowerName.startsWith('floor_')) {
-            child.material.polygonOffset = true
-            child.material.polygonOffsetFactor = -1
-            child.material.polygonOffsetUnits = -1
-          }
         }
       }
     })
@@ -723,7 +678,10 @@ export function BlenderHouseModel({
   const replacementKey = replacementItems.map((item) => item.id).sort().join('|')
 
   useEffect(() => {
-    if (!cloneBundle || !design) return
+    if (!cloneBundle || !assetCatalogReady) return
+    if (!design) { setPreparedScene(cloneBundle); return }
+    let cancelled = false
+    const pending = []
     const urlByKey = new Map(uploadedAssets.flatMap((asset) => [asset.s3_key, ...(asset.alias_s3_keys || [])].map((key) => [key, asset.url])))
     const resolveFinishUrl = (finish) => urlByKey.get(finish?.s3_key) || finish?.texture_url || null
     const wallFinishes = new Map(Object.entries(design.surface_overrides || {}))
@@ -784,14 +742,41 @@ export function BlenderHouseModel({
       const base = url ? applyUploadedTexture(root, url, repeat, floorFaceNormal) : Promise.resolve()
       // Legacy whole-wall edits load first. Each new face has an independent
       // request key so editing the bathroom cannot cancel the bedroom finish.
-      if (wallId && wallFaces.has(String(wallId))) base.then(() => {
-        Object.values(wallFaces.get(String(wallId))).forEach((face) => {
+      pending.push(base.then(async () => {
+        if (cancelled) return
+        const faces = Object.values(wallFaces.get(String(wallId)) || {})
+        await Promise.all(faces.map((face) => {
           const faceUrl = resolveFinishUrl(face)
-          if (faceUrl && face.normal) applyUploadedTexture(root, faceUrl, 1.8, face.normal)
-        })
-      })
+          if (faceUrl && face.normal) return applyUploadedTexture(root, faceUrl, 1.8, face.normal)
+        }))
+        const finishes = design.surface_finish_overrides?.[surfaceFinishId(root)]
+        if (!finishes || cancelled) return
+        const allUrl = resolveFinishUrl(finishes.all)
+        if (allUrl) await applyUploadedTexture(root, allUrl, 1.5)
+        if (cancelled) return
+        await Promise.all(Object.values(finishes).map((finish) => {
+          const faceUrl = resolveFinishUrl(finish)
+          if (faceUrl && finish.normal) return applyUploadedTexture(root, faceUrl, 1.5, finish.normal)
+        }))
+      }))
     })
-  }, [cloneBundle, design, uploadedAssets, rooms])
+    Promise.allSettled(pending).then(() => { if (!cancelled) setPreparedScene(cloneBundle) })
+    return () => { cancelled = true }
+  }, [cloneBundle, design, uploadedAssets, rooms, assetCatalogReady])
+
+  const assetsSettled = replacementItems.every((item) =>
+    Object.hasOwn(replacementReady, `${item.id}:${item.model_path}`))
+  useEffect(() => {
+    if (preparedScene && assetsSettled) setInitialContentReady(true)
+  }, [preparedScene, assetsSettled])
+
+  useEffect(() => {
+    if (!initialContentReady || preparedScene?.scene !== cloneBundle?.scene || !onLoaded) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => onLoaded(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [initialContentReady, preparedScene, cloneBundle, onLoaded])
 
   useEffect(() => {
     if (!cloneBundle) return
@@ -846,8 +831,11 @@ export function BlenderHouseModel({
   }, [cloneBundle, furnitureItems, onSelectionObjectReady, replacementItems, selectedEntity?.id, selectedEntity?.source])
 
   if (!cloneBundle) return null
+  const preparing = !initialContentReady
   return (
-    <group>
+    <>
+    {preparing && <BlenderLoadingFallback />}
+    <group visible={!preparing}>
       <primitive
         object={cloneBundle.scene}
         position={[0, 0, 0]}
@@ -939,18 +927,18 @@ export function BlenderHouseModel({
           onObjectReady={onSelectionObjectReady} />
       })}
       {replacementItems.map((item) => {
+        const key = `${item.id}:${item.model_path}`
         const original = cloneBundle.furnitureRoots.get(item.id)
         const visible = original
           ? Boolean(original.userData.__archgenEditorBaseVisible)
           : true
         return (
-          <AssetLoadBoundary key={`${item.id}:${item.model_path}`}>
+          <AssetLoadBoundary key={key} onError={() => setReplacementReady((current) => ({ ...current, [key]: false }))}>
           <Suspense fallback={null}>
             <BlenderReplacementAsset
               item={item}
               visible={visible}
               onReady={() => setReplacementReady((current) => {
-                const key = `${item.id}:${item.model_path}`
                 return current[key] ? current : { ...current, [key]: true }
               })}
               isSelected={selectedEntity?.type === 'furniture' && selectedEntity.id === item.id}
@@ -968,6 +956,7 @@ export function BlenderHouseModel({
         )
       })}
     </group>
+    </>
   )
 }
 

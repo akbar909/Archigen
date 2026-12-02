@@ -8,6 +8,7 @@ Blender procedural 3D generation, and Three.js viewer.
 
 from typing import Any, Dict, List, Tuple
 from jsonschema import Draft7Validator, ValidationError
+from utils.architectural_concepts import STRATEGIES
 
 # ─── Unit Conversion Helpers ──────────────────────────────────────────────────
 METERS_PER_FOOT = 0.3048
@@ -23,7 +24,8 @@ def m_to_ft(val: float) -> float:
 # ─── Architectural Constants & Standard Budgets ───────────────────────────────
 VALID_STYLES = [
     "modern", "contemporary", "minimalist", "scandinavian",
-    "industrial", "classic", "coastal", "biophilic", "mediterranean", "cozy"
+    "industrial", "classic", "coastal", "biophilic", "mediterranean", "cozy",
+    "modern_minimalist", "brutalist", "tropical",
 ]
 
 VALID_ROOM_TYPES = [
@@ -199,6 +201,72 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
                 "elevation": {"type": "number"}
             }
         },
+        "architecture": {
+            "type": "object",
+            "properties": {
+                "layout_strategy": {"enum": [*STRATEGIES, "existing"]},
+                "requested_strategy": {"enum": list(STRATEGIES)},
+                "upper_projection": {"type": "object", "required": ["mode"], "properties": {
+                    "mode": {"enum": ["none", "cantilever", "columns"]},
+                    "side": {"enum": VALID_ORIENTATIONS},
+                    "reach": {"type": "number", "minimum": .20, "maximum": 2.50},
+                    "bay": {"type": "array", "minItems": 4, "maxItems": 4,
+                            "items": {"type": "number", "minimum": 0}},
+                }, "if": {"properties": {"mode": {"enum": ["cantilever", "columns"]}}},
+                    "then": {"required": ["side", "reach"]}},
+                "projection_supports": {"type": "array", "items": {"allOf": [
+                    {"$ref": "#/definitions/envelope_box"},
+                    {"required": ["kind", "level"], "properties": {
+                        "kind": {"enum": ["column", "beam"]},
+                        "level": {"type": "integer", "minimum": 0},
+                    }},
+                ]}},
+                "circulation": {"enum": ["spine", "ring", "gallery", "existing"]},
+                "adjacency_preferences": {"type": "array", "items": {
+                    "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"},
+                }},
+                "adjacency_matched": {"type": "integer", "minimum": 0},
+                **{key: {"type": "number", "minimum": 0, "maximum": 1}
+                   for key in ("wet_core_alignment", "similarity_to_reference")},
+                "floors": {"type": "array", "items": {"type": "object", "properties": {
+                    "level": {"type": "integer", "minimum": 0},
+                    "zones": {"type": "object", "additionalProperties": {
+                        "type": "array", "items": {"type": "string"},
+                    }},
+                    **{field: {"type": "array", "items": {"$ref": "#/definitions/envelope_box"}}
+                       for field in ("volumes", "setbacks", "projections")},
+                }}},
+                "roof_sections": {"type": "array", "items": {"allOf": [
+                    {"$ref": "#/definitions/envelope_box"},
+                    {"required": ["level", "type", "material", "overhang"], "properties": {
+                        "level": {"type": "integer", "minimum": 0},
+                        "type": {"enum": VALID_ROOF_TYPES},
+                        "material": {"type": "string"},
+                        "overhang": {"type": "number", "minimum": 0, "maximum": 1},
+                    }},
+                ]}},
+                "balconies": {"type": "array", "items": {"allOf": [
+                    {"$ref": "#/definitions/envelope_box"},
+                    {"required": ["room_id", "door_id", "guard_wall_ids", "configuration", "level"], "properties": {
+                        "room_id": {"type": "string"}, "door_id": {"type": "string"},
+                        "level": {"type": "integer", "minimum": 0},
+                        "guard_wall_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                        "configuration": {"enum": ["recessed", "projecting"]},
+                    }},
+                ]}},
+                "facade": {"type": "object", "properties": {
+                    "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+                    "material": {"type": "string"},
+                    "details": {"type": "array", "items": {"allOf": [
+                        {"$ref": "#/definitions/envelope_box"},
+                        {"required": ["kind", "wall_id", "level"], "properties": {
+                            "kind": {"enum": ["canopy", "fin"]}, "wall_id": {"type": "string"},
+                            "level": {"type": "integer", "minimum": 0},
+                        }},
+                    ]}},
+                }},
+            },
+        },
         "exterior": {
             "type": "object",
             "properties": {
@@ -227,6 +295,13 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
 # Optional editor semantics preserve compatibility with existing v3 documents.
 # Required root/room contracts above remain unchanged; existing metadata survives.
 ARCHITECTURAL_SCHEMA_V3["definitions"] = {
+    "envelope_box": {"type": "object", "required": ["position", "dimensions"], "properties": {
+        "position": {"type": "object", "required": ["x", "y", "z"],
+                     "properties": {axis: {"type": "number", "minimum": 0} for axis in ("x", "y", "z")}},
+        "dimensions": {"type": "object", "required": ["width", "depth", "height"],
+                       "properties": {span: {"type": "number", "exclusiveMinimum": 0}
+                                      for span in ("width", "depth", "height")}},
+    }},
     "editor_point": {"type": "object", "properties": {
         "x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"},
     }},

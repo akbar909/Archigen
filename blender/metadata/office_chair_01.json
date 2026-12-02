@@ -1,16 +1,16 @@
 {
   "id": "office_chair_01",
   "name": "Office Chair 01",
-  "category": "chair",
-  "room": "general",
+  "category": "office_chair",
+  "room": "home_office",
   "style": [
     "modern",
     "contemporary",
     "scandinavian"
   ],
-  "width": 0.55,
-  "depth": 0.55,
-  "height": 0.85,
+  "width": 0.64,
+  "depth": 0.66,
+  "height": 1.0,
   "model_file": "assets/furniture/home_office/office_chairs/office_chair_01.glb",
   "format": "glb",
   "license": "CC0",

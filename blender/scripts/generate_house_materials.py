@@ -63,22 +63,20 @@ def apply_box_uv_mapping(obj, tile_meters: float = 1.5):
         pass
 
     mesh = obj.data
+    world = obj.matrix_world
+    normal_transform = world.to_3x3().inverted().transposed()
     if not mesh.uv_layers:
         mesh.uv_layers.new(name="UVMap")
     uv_layer = mesh.uv_layers.active.data
 
     # Map each polygon's loop vertices according to physical 3D world coordinates
     for poly in mesh.polygons:
-        nx = abs(poly.normal.x)
-        ny = abs(poly.normal.y)
-        nz = abs(poly.normal.z)
+        normal = normal_transform @ poly.normal
+        nx, ny, nz = map(abs, normal)
 
         for loop_idx in poly.loop_indices:
             vert_idx = mesh.loops[loop_idx].vertex_index
-            v = mesh.vertices[vert_idx].co
-            wx = obj.location.x + v.x
-            wy = obj.location.y + v.y
-            wz = obj.location.z + v.z
+            wx, wy, wz = world @ mesh.vertices[vert_idx].co
 
             if nz >= nx and nz >= ny:
                 # Top / Bottom horizontal face (Floors, Slabs, Ground, Ceilings)
@@ -108,7 +106,7 @@ def _attach_image_texture(mat, bsdf, img_rel_path: str):
     if not os.path.isfile(img_abs_path) or os.path.getsize(img_abs_path) == 0:
         try:
             import s3_asset_resolver
-            res_path = s3_asset_resolver.download_asset_if_missing(norm_rel, base_blender_dir=BLENDER_ROOT)
+            res_path = s3_asset_resolver.download_asset_if_missing(f"assets/{norm_rel}", base_blender_dir=BLENDER_ROOT)
             if res_path and os.path.isfile(res_path) and os.path.getsize(res_path) > 0:
                 img_abs_path = res_path
         except Exception as e:
@@ -216,6 +214,11 @@ def create_pbr_material(
         bsdf.inputs["Base Color"].default_value = (0.24, 0.18, 0.14, 1.0)
         bsdf.inputs["Roughness"].default_value = 0.55
 
+    elif mat_type == "solid":
+        bsdf.inputs["Base Color"].default_value = (*c, 1.0)
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metalness
+
     elif mat_type == "deck":
         # Slatted outdoor teak patio deck
         bsdf.inputs["Base Color"].default_value = (0.50, 0.32, 0.20, 1.0)
@@ -265,5 +268,57 @@ def create_pbr_material(
         _attach_image_texture(mat, bsdf, "textures/walls/plaster_wall_diff_2k.jpg")
 
     return mat
+
+
+def catalog_texture_material(name, finish):
+    if not isinstance(finish, dict):
+        return None
+    key = str(finish.get("s3_key") or "").replace("\\", "/")
+    if not key.startswith("assets/textures/") or any(part in {"", ".", ".."} for part in key.split("/")):
+        return None
+    if os.path.splitext(key)[1].lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+        return None
+    mat = create_pbr_material(name, "solid", [1., 1., 1.], roughness=.8)
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if not bsdf.inputs["Base Color"].is_linked:
+        _attach_image_texture(mat, bsdf, key[len("assets/"):])
+    return mat if bsdf.inputs["Base Color"].is_linked else None
+
+
+def apply_structure_finishes(overrides):
+    """Bake viewer finish choices into the matching procedural objects."""
+    if not isinstance(overrides, dict):
+        return
+    from mathutils import Vector
+
+    prefixes = ("Floor_", "Roof_", "Facade_", "Projection_", "Architectural_Foundation_",
+                "Exterior_Driveway_Paving", "Exterior_Main_Entrance_Path")
+    for name, finishes in overrides.items():
+        if not name.startswith(prefixes) or not isinstance(finishes, dict):
+            continue
+        obj = bpy.data.objects.get(name)
+        if obj is None or obj.type != "MESH":
+            continue
+        changed = False
+        for key in sorted(finishes, key=lambda key: key != "all"):
+            finish = finishes[key]
+            mat = catalog_texture_material(f"mat_surface_{name}_{key}", finish)
+            if not mat:
+                continue
+            normal = finish.get("normal")
+            direction = None
+            if key != "all":
+                if not isinstance(normal, dict) or not all(isinstance(normal.get(axis), (int, float)) for axis in "xyz"):
+                    continue
+                direction = Vector((normal["x"], -normal["z"], normal["y"])).normalized()
+            normal_matrix = obj.matrix_world.to_3x3().inverted().transposed()
+            slot = len(obj.data.materials)
+            obj.data.materials.append(mat)
+            for polygon in obj.data.polygons:
+                if direction is None or (normal_matrix @ polygon.normal).normalized().dot(direction) > .75:
+                    polygon.material_index = slot
+                    changed = True
+        if changed:
+            apply_box_uv_mapping(obj, tile_meters=1.5)
 
 

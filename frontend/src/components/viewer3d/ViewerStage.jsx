@@ -47,6 +47,7 @@ export default function ViewerStage({ state }) {
     handleSelectRoom,
     selectedRoomId,
     glbUrl,
+    rawGlbUrl,
     viewSource,
     modelReloadKey,
     handleBlenderError,
@@ -116,6 +117,7 @@ export default function ViewerStage({ state }) {
     setSelectedFloorFinish,
     setSelectedGroundFinish,
     setSelectedWallFinish,
+    setSelectedStructureFinish,
     setSelectedFurnitureColor,
     editableFurniture,
     hiddenBlenderFurnitureIds,
@@ -136,7 +138,7 @@ export default function ViewerStage({ state }) {
     <div
       ref={containerRef}
       className={`viewer-container ${isVector ? 'cad-vector-active' : ''} ${editorOpen ? 'editor-open' : ''} ${viewMode === 'walkthrough' ? 'walkthrough-active' : ''}`}
-      aria-busy={!isVector && Boolean(glbUrl) && !is3DReady}
+      aria-busy={!isVector && Boolean(rawGlbUrl) && !is3DReady}
       style={{
         position: 'relative',
         width: '100%',
@@ -148,6 +150,11 @@ export default function ViewerStage({ state }) {
         boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
       }}
     >
+      {!isVector && rawGlbUrl && !glbUrl && (
+        <div role="status" className="absolute inset-0 z-10 grid place-items-center bg-[#0b0f17] text-sm text-slate-200">
+          Loading saved 3D model…
+        </div>
+      )}
       {/* 2D Vector CAD Floor Plan View */}
       {viewMode === 'plan' && planSubMode === 'vector' ? (
         <div style={{ position: 'absolute', inset: 0, zIndex: 1, overflow: 'hidden' }}>
@@ -226,6 +233,7 @@ export default function ViewerStage({ state }) {
                   rooms={rooms}
                   design={design}
                   uploadedAssets={uploadedAssets}
+                  assetCatalogReady={state.assetCatalogReady}
                   hiddenFurnitureIds={hiddenBlenderFurnitureIds}
                   selectedEntity={selectedEntity}
                   onSelectEntity={handleSelectEntity}
@@ -245,6 +253,10 @@ export default function ViewerStage({ state }) {
                   furniture={r.furniture}
                   doors={visibleDoors}
                   windows={visibleWindows}
+                  canonicalEnvelope={Boolean(design?.architecture)}
+                  balconyGuards={r.open_air ? design?.floors?.find(f => f.level === Number(r.floor_level ?? r.floor ?? 0))?.walls?.filter(
+                    wall => wall.role === 'balcony_guard' && wall.connected_rooms?.includes(r.id),
+                  ) : undefined}
                   openingOverrides={design?.opening_overrides}
                   uploadedAssets={uploadedAssets}
                   editingEnabled={is3DReady && isEditing3D}
@@ -290,7 +302,7 @@ export default function ViewerStage({ state }) {
             </>
           )}
 
-          {(isGenerating3D || (!glbUrl && !dismissedSynthesisPrompt)) && (
+          {(isGenerating3D || (!rawGlbUrl && !dismissedSynthesisPrompt)) && (
             <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto' }}>
               <div
                 className="viewer-loading-card"
@@ -538,6 +550,7 @@ export default function ViewerStage({ state }) {
           onFloorFinish={setSelectedFloorFinish}
           onGroundFinish={setSelectedGroundFinish}
           onWallFinish={setSelectedWallFinish}
+          onStructureFinish={setSelectedStructureFinish}
           onAddWallDecor={addSelectedWallDecor}
           canFinalize3D={!isDirty}
           onFinalize3D={() => regenerate3D(activeProjectId, activeVersionId)}

@@ -2,6 +2,7 @@
 
 import re
 from typing import Any
+from utils.architectural_concepts import infer_concept, infer_style
 
 from utils.floor_room_program import (
     aggregate_floor_room_counts,
@@ -46,6 +47,11 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         if style in prompt_lower:
             constraints["preferred_style"] = style_aliases[style]
             break
+    constraints["preferred_style"] = infer_style(prompt_text) or constraints["preferred_style"]
+    constraints["layout_strategy"] = infer_concept(prompt_text)
+    roof = re.search(r"\b(flat|parapet|gable|hip|shed)[ -](?:shaped[ -])?roof\b", prompt_lower)
+    if roof:
+        constraints["roof_type"] = roof[1]
 
     # Plot dimensions and the entrance direction are hard constraints even in
     # ordinary prose. Gemini's response may omit them or supply its defaults.
@@ -55,6 +61,7 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         r"(?P<unit>ft|feet|foot|meters?|metres?|m)\b",
         re.IGNORECASE,
     )
+    room_name = r"(master bedroom|guest bedroom|master bathroom|bedroom|bathroom|powder room|living room|dining room|kitchen|home office|laundry)"
     for plot_match in dimension_pattern.finditer(prompt_lower):
         prefix = prompt_lower[max(0, plot_match.start() - 50):plot_match.start()]
         suffix = prompt_lower[plot_match.end():plot_match.end() + 50]
@@ -63,16 +70,21 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
             prefix,
         )
         plot_after = re.match(r"\s*(?:(?:north|south|east|west)[ -]facing\s+)?(?:plot|site)\b", suffix)
-        if not (plot_before or plot_after):
-            continue
         factor = 0.3048 if plot_match.group("unit") in {"ft", "feet", "foot"} else 1.0
         first_unit = plot_match.group("first_unit")
         first_factor = (0.3048 if first_unit in {"ft", "feet", "foot"} else 1.0) if first_unit else factor
         width = float(plot_match.group("width")) * first_factor
         depth = float(plot_match.group("depth")) * factor
-        if width > 0 and depth > 0:
+        if width <= 0 or depth <= 0:
+            continue
+        if plot_before or plot_after:
             constraints["plot"] = {"width": round(width, 3), "depth": round(depth, 3)}
-            break
+            continue
+        named_room = (re.search(r"\b"+room_name+r"\s*(?:(?:measures|should be|of|is)\s*|[:=]\s*|\(\s*)?$", prefix)
+                      or re.match(r"\s*"+room_name+r"\b", suffix))
+        if named_room:
+            kind = named_room[1].replace(" ", "_").replace("guest_bedroom", "bedroom")
+            constraints.setdefault("room_dimensions", []).append((kind, round(width, 2), round(depth, 2)))
 
     orientation_patterns = (
         r"\b(?:entrance|entry|front|plot|home|house)\s+(?:(?:is|must\s+be|should\s+be)\s+)?(?:faces?|facing)\s+(north|south|east|west)\b",
@@ -344,7 +356,7 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
                 hints.append("EXACT ROOM PROGRAM: Use exactly the requested room categories and counts. Bedroom, master bedroom, and guest bedroom all count toward the same total bedroom count. Do not add unrequested rooms.")
             if constraints["attached_baths"] > 0:
                 hints.append("CRITICAL: Position each attached bathroom directly adjacent to its bedroom with a connecting door between them on their shared partition wall.")
-            hints.append("CRITICAL ARCHITECTURE: Design a cohesive, contiguous home where rooms share common partition walls edge-to-edge with zero gaps. Include an exterior entrance door on the front wall and windows on perimeter walls.")
+            hints.append("Connect occupied rooms through shared walls or circulation. Keep intentional courts, setbacks and balconies open. Place the main entrance on the road-facing side and windows on exposed walls.")
 
         if constraints.get("floor_room_counts"):
             floor_labels = {0: "ground floor", 1: "first floor", 2: "second floor", 3: "third floor"}
@@ -360,8 +372,10 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
     if constraints["open_plan"]:
         hints.append("Open-plan layout connecting living, dining, and kitchen zones.")
 
-    style_hint = constraints["preferred_style"] or style
-    hints.append(f"Architectural style: {style_hint}.")
+    style_hint = constraints["preferred_style"] or (style if style != "modern" else None)
+    hints.append(f"Use the selected architectural style {style_hint}." if style_hint else "Infer a style from the brief and site.")
+    if constraints["layout_strategy"]:
+        hints.append(f"Use the requested layout strategy {constraints['layout_strategy']}.")
 
     if base_design:
         hints.append("Preserve the original room layout and style unless explicit modifications were requested. Modify only what the user asked to change.")

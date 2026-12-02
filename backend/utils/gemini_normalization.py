@@ -21,7 +21,8 @@ def _normalize_design(
     if not isinstance(design, dict):
         return {"style": "modern", "rooms": [], "furniture": [], "doors": [], "windows": []}
 
-    design.setdefault("style", "modern")
+    incoming_house = design.get("house")
+    design.setdefault("style", (incoming_house.get("style") if isinstance(incoming_house, dict) else None) or "modern")
     # Support new format house metadata
     if "house" not in design or not isinstance(design["house"], dict):
         design["house"] = {"style": design.get("style", "modern"), "floors": 1, "floorHeight": 3.0}
@@ -80,10 +81,11 @@ def _normalize_design(
         except (ValueError, TypeError):
             room["height"] = 3.2
 
-        try:
-            room["floor"] = max(0, min(3, int(room.get("floor", 0))))
-        except (ValueError, TypeError):
-            room["floor"] = 0
+        if room.get("floor") is not None:
+            try:
+                room["floor"] = max(0, min(3, int(room["floor"])))
+            except (ValueError, TypeError):
+                room.pop("floor", None)
 
         pos = room.setdefault("position", {})
         pos.setdefault("x", float(idx * 9.0))

@@ -1,6 +1,6 @@
 {
   "counts": {
-    ".glb": 169,
+    ".glb": 168,
     ".gltf": 2,
     ".md": 1,
     ".orig": 1,
@@ -736,18 +736,6 @@
         "depth": 0.9996485412121006
       },
       "meshes": 2,
-      "skins": 0,
-      "animations": 0
-    },
-    {
-      "path": "assets/decorations/wall_art/wall_art_01.glb",
-      "sha256": "97a51b5138d713487612c69ff5407539855f829f6037240cd7262f41661ddc7a",
-      "dimensions": {
-        "width": 0.20602000504732132,
-        "height": 0.5361500233411789,
-        "depth": 0.0308999987319113
-      },
-      "meshes": 1,
       "skins": 0,
       "animations": 0
     },

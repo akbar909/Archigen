@@ -28,6 +28,11 @@ export async function generateDesign(payload) {
   return data
 }
 
+export async function improveDesignPrompt(prompt) {
+  const { data } = await apiClient.post('/chat/improve-prompt', { prompt }, { timeout: 50000 })
+  return data.prompt
+}
+
 export async function generate3D(projectId, versionId, { force = false } = {}) {
   // New builds return 202 + pending/version status; saved model reuse returns a URL.
   const { data } = await apiClient.post(

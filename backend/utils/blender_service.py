@@ -133,6 +133,9 @@ def _canonical_blender_layout(
             if not isinstance(wall, dict):
                 continue
             adapted = dict(wall)
+            for endpoint in ("start", "end"):
+                if isinstance(wall.get(endpoint), dict):
+                    adapted[endpoint] = {"z": floor.get("elevation", level * 3.0), **wall[endpoint]}
             face_overrides = design_data.get("wall_face_overrides", {}).get(str(wall.get("id")), {})
             if face_overrides:
                 adapted["material_overrides"] = {**wall.get("material_overrides", {}), **face_overrides}
@@ -308,6 +311,8 @@ def _canonical_blender_layout(
         "openings": {"doors": doors, "windows": windows},
         "roof": design_data.get("roof", {}),
         "exterior": design_data.get("exterior", {}),
+        "architecture": design_data.get("architecture", {}),
+        "surface_finish_overrides": design_data.get("surface_finish_overrides", {}),
         "site": design_data.get("site", {}),
         "generation_validation": design_data.get("generation_validation", design_data.get("validation", {})),
         "expected_inventory": {

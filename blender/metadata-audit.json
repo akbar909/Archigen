@@ -1,10 +1,10 @@
 {
   "summary": {
-    "models": 169,
-    "metadata_records": 183,
-    "models_with_metadata": 167,
-    "wall_assets": 19,
-    "verified_wall_assets": 19,
+    "models": 168,
+    "metadata_records": 182,
+    "models_with_metadata": 166,
+    "wall_assets": 18,
+    "verified_wall_assets": 18,
     "duplicate_content_groups": 6,
     "issues": 2
   },
@@ -1090,29 +1090,6 @@
       "effective_dimensions": {
         "width": 0.71429,
         "depth": 0.0238,
-        "height": 1.0
-      },
-      "mounting": {
-        "surface": "wall",
-        "front_axis": "+z",
-        "up_axis": "+y",
-        "orientation_verified": true,
-        "orientation_version": 1
-      }
-    },
-    {
-      "path": "assets/decorations/wall_art/wall_art_01.glb",
-      "has_metadata": true,
-      "source_dimensions": {
-        "width": 0.20602000504732132,
-        "height": 0.5361500233411789,
-        "depth": 0.0308999987319113
-      },
-      "catalog_group": "wall_decor",
-      "catalog_category": "wall_decor",
-      "effective_dimensions": {
-        "width": 0.38426,
-        "depth": 0.05763,
         "height": 1.0
       },
       "mounting": {

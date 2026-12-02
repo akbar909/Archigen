@@ -28,6 +28,40 @@ _FAILURE_RETRY_SECONDS = 60
 _inventory_lock = Lock()
 _inventory_keys: list[str] = []
 _inventory_refresh_at = 0.0
+RETIRED_ASSET_IDS = {"wall_art_01"}
+
+
+def remove_retired_furniture(design: dict[str, Any]) -> list[str]:
+    """Strip retired catalog models from old drafts and mark their baked nodes hidden."""
+    containers = []
+    exterior = design.get("exterior")
+    if isinstance(exterior, dict):
+        containers.append((exterior, "assets"))
+    for parent in [design, *(design.get("floors") or [])]:
+        if not isinstance(parent, dict):
+            continue
+        containers.append((parent, "furniture"))
+        containers.extend((room, "furniture") for room in (parent.get("rooms") or []) if isinstance(room, dict))
+    removed = set()
+    for container, key in containers:
+        items = container.get(key)
+        if not isinstance(items, list):
+            continue
+        keep = []
+        for item in items:
+            if isinstance(item, dict) and any(
+                Path(str(item.get(field) or "").replace("\\", "/").split("?", 1)[0]).stem.lower() in RETIRED_ASSET_IDS
+                for field in ("asset_id", "model_id", "s3_key", "model_path", "asset")
+            ):
+                if item.get("id"):
+                    removed.add(str(item["id"]))
+            else:
+                keep.append(item)
+        if len(keep) != len(items):
+            container[key] = keep
+    if removed:
+        design["deleted_furniture_ids"] = sorted({str(id) for id in design.get("deleted_furniture_ids", [])} | removed)
+    return sorted(removed)
 
 
 @lru_cache(maxsize=256)
@@ -131,6 +165,8 @@ def _entry(key: str, source: str) -> dict[str, Any] | None:
     if group == "other":
         return None
     asset_id = Path(relative).stem
+    if asset_id.lower() in RETIRED_ASSET_IDS:
+        return None
     metadata = _metadata_by_id().get(asset_id.lower(), {})
     mounting = metadata.get('mounting', {})
     if group == 'wall_decor' and mounting.get('surface') in {'floor', 'tabletop'}:

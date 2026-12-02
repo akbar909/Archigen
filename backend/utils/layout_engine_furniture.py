@@ -444,13 +444,13 @@ class FurnitureMixin:
                     {
                         "id": f"chair_{rid}",
                         "asset": "chair",
-                        "asset_id": "chair_001",
-                        "category": "chair",
+                        "asset_id": "office_chair_01",
+                        "category": "office_chair",
                         "roomId": rid,
                         "room_id": rid,
                         "position": {"x": cx, "y": round(cy - 0.40, 2), "z": floor_elev},
                         "rotation": 0.0,
-                        "dimensions": {"width": 0.55, "depth": 0.55, "height": 0.95},
+                        "dimensions": {"width": 0.64, "depth": 0.66, "height": 1.0},
                     },
                     {
                         "id": f"bookshelf_{rid}",

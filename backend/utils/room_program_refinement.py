@@ -138,6 +138,8 @@ def apply_room_program_refinement(
     for floor_index, floor in enumerate(floors):
         level = int(floor.get("level", floor_index))
         for room in floor.get("rooms", []):
+            if room.get("generated_circulation"):
+                continue
             program.append({
                 "id": str(room.get("id")),
                 "name": room.get("name") or str(room.get("type", "room")).replace("_", " ").title(),
@@ -230,6 +232,7 @@ def apply_room_program_refinement(
         "strict_room_program": True,
         "strict_floor_program": exact_assignment,
         "roof_type": base_design.get("roof", {}).get("type", "parapet"),
+        "upper_projection": base_design.get("architecture", {}).get("upper_projection"),
     }
 
     try:

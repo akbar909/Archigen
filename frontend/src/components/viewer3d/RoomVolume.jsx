@@ -60,9 +60,9 @@ function FloorToCeilingGlass({ width = 4.5, height = 2.8, position = [0, 1.4, 0]
 }
 
 // ── Cantilevered Balcony Glass Railing ───────────────────────────────
-function BalconyGlassRailing({ width = 6.0, position = [0, 0, 0] }) {
+function BalconyGlassRailing({ width = 6.0, position = [0, 0, 0], rotation }) {
   return (
-    <group position={position}>
+    <group position={position} rotation={rotation}>
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[width, 1.0, 0.03]} />
         <meshPhysicalMaterial
@@ -203,7 +203,7 @@ function WallWithOpening({
         event.stopPropagation()
         onSelectOpening(event, { width: opW, height: opH, depth: thickness })
       }}>
-      {isDoor ? (
+      {opening.door_type === 'open_passage' ? null : isDoor ? (
         <group position={[0, -height / 2 + opH / 2, 0]}>
           <mesh castShadow>
             <boxGeometry args={[opW + 0.04, opH + 0.02, thickness + 0.02]} />
@@ -258,6 +258,8 @@ export default function RoomVolume({
   furniture,
   doors = [],
   windows = [],
+  canonicalEnvelope = false,
+  balconyGuards = [],
   openingOverrides = {},
   uploadedAssets = [],
   editingEnabled = false,
@@ -282,7 +284,7 @@ export default function RoomVolume({
   const centerY = y + slabThickness / 2
   const roomType = String(room.type || 'Room').toLowerCase()
   const isLiving = roomType.includes('living') || roomType.includes('lounge') || roomType.includes('great')
-  const isMasterSuite = isUpperFloor && roomType.includes('bed')
+  const isMasterSuite = !canonicalEnvelope && isUpperFloor && roomType.includes('bed')
 
   const meta = getRoomMeta(room.type)
 
@@ -475,7 +477,7 @@ export default function RoomVolume({
   }, [roomDoors, roomWindows])
 
   const lights = Array.isArray(room?.lights) ? room.lights : []
-  const hasCeiling = viewMode === 'walkthrough'
+  const hasCeiling = viewMode === 'walkthrough' && !room.open_air
 
   return (
     <group position={[x, centerY, z]}>
@@ -522,6 +524,13 @@ export default function RoomVolume({
         </mesh>
       )}
 
+      {room.open_air ? balconyGuards.map(({ id, start, end }) => {
+        const dx = end.x-start.x
+        const dz = end.y-start.y
+        return <BalconyGlassRailing key={id} width={Math.hypot(dx, dz)}
+          position={[(start.x+end.x)/2-x, slabThickness/2, (start.y+end.y)/2-z]}
+          rotation={[0, -Math.atan2(dz, dx), 0]} />
+      }) : <>
       {/* Back Wall */}
       <WallWithOpening
         length={width}
@@ -601,6 +610,7 @@ export default function RoomVolume({
         userData={surfaceData('wall', 'right')}
         onClick={selectSurface('wall', 'right')}
       />
+      </>}
 
       {hasCeiling && (
         <mesh position={[0, fullHeight, 0]} receiveShadow>

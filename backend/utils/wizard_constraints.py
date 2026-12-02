@@ -250,6 +250,8 @@ def build_wizard_layout_constraints(wizard: Any) -> Dict[str, Any] | None:
     }.get(raw_style, raw_style)
     raw_roof = str(design.get("roofType", "flat")).strip().lower()
     roof_type = {"pitched": "gable"}.get(raw_roof, raw_roof)
+    if roof_type == "style_default":
+        roof_type = None
 
     raw_features = wizard.get("features") if isinstance(wizard.get("features"), dict) else {}
     features = {str(key): bool(value) for key, value in raw_features.items()}

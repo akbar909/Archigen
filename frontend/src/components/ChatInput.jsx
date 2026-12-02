@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Building,
+  Check,
+  ChevronUp,
+  Cpu,
   Factory,
   Landmark,
   Leaf,
@@ -9,7 +13,9 @@ import {
   Send,
   Sparkles,
   Waves,
+  WandSparkles,
 } from 'lucide-react'
+import { improveDesignPrompt } from '../services/versionService'
 
 const STYLE_CATEGORIES = [
   { id: 'modern', label: 'Modern', icon: Building },
@@ -31,7 +37,56 @@ const QUICK_PROMPTS = [
 export default function ChatInput({ onSend, onOpenWizard, loading, disabled, showQuickPrompts = true }) {
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState('modern')
+  const [provider, setProvider] = useState('gemini')
+  const [improving, setImproving] = useState(false)
+  const [improveError, setImproveError] = useState('')
+  const [dropup, setDropup] = useState(null)
   const textareaRef = useRef(null)
+  const dropupRef = useRef(null)
+  const selectedStyle = STYLE_CATEGORIES.find(category => category.id === style)
+  const StyleIcon = selectedStyle.icon
+  const modelLabel = provider === 'deepseek' ? 'DeepSeek' : 'Gemini'
+
+  useEffect(() => {
+    if (!dropup) return
+    dropupRef.current?.querySelector('button:not(:disabled)')?.focus()
+    const closeOutside = event => {
+      if (!dropupRef.current?.contains(event.target) && !dropup.trigger.contains(event.target)) setDropup(null)
+    }
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setDropup(null)
+      dropup.trigger.focus()
+    }
+    const close = () => setDropup(null)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+      window.removeEventListener('resize', close)
+    }
+  }, [dropup])
+
+  const toggleDropup = (event, kind) => {
+    const trigger = event.currentTarget
+    const rect = trigger.getBoundingClientRect()
+    const left = kind === 'model' ? rect.right - 224 : rect.left
+    setDropup(current => current?.kind === kind ? null : {
+      kind, trigger,
+      left: Math.max(8, Math.min(left, window.innerWidth - 232)),
+      bottom: window.innerHeight - rect.top + 8,
+      maxHeight: Math.max(70, rect.top - 16),
+    })
+  }
+
+  const selectStyle = id => {
+    setStyle(id)
+    setDropup(null)
+    dropup.trigger.focus()
+  }
 
   // Auto-resize textarea
   useEffect(() => {
@@ -42,9 +97,25 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
   }, [prompt])
 
   const handleSubmit = () => {
-    if (!prompt.trim() || loading || disabled) return
-    onSend({ prompt: prompt.trim(), style, timeout: 120 })
+    if (!prompt.trim() || loading || disabled || improving) return
+    onSend({ prompt: prompt.trim(), style, provider, timeout: 120 })
     setPrompt('')
+  }
+
+  const handleImprove = async () => {
+    const draft = prompt
+    if (!draft.trim() || improving || loading || disabled) return
+    setImproving(true)
+    setImproveError('')
+    try {
+      const revised = await improveDesignPrompt(draft.trim())
+      if (!revised?.trim()) throw new Error('Empty revised prompt')
+      setPrompt(current => current === draft ? revised : current)
+    } catch (error) {
+      setImproveError(error.response?.data?.error || 'Could not improve the prompt. Try again.')
+    } finally {
+      setImproving(false)
+    }
   }
 
   const handleKeyDown = (e) => {
@@ -88,29 +159,16 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
         />
 
         <div className="input-bottom-row">
-          {/* Style category pills with real Lucide icons */}
-          <div className="style-pills">
-            {STYLE_CATEGORIES.map((cat) => {
-              const IconComponent = cat.icon
-              const isActive = style === cat.id
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`style-pill ${isActive ? 'active' : ''}`}
-                  onClick={() => setStyle(cat.id)}
-                  title={cat.label}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5 }}
-                >
-                  <IconComponent size={13} strokeWidth={isActive ? 2.2 : 1.8} />
-                  <span>{cat.label}</span>
-                </button>
-              )
-            })}
-          </div>
+          <button type="button" className="style-pill active"
+            aria-label={`Design style, ${selectedStyle.label}`} aria-expanded={dropup?.kind === 'style'}
+            onClick={event => toggleDropup(event, 'style')}>
+            <StyleIcon size={14} />
+            {selectedStyle.label}
+            <ChevronUp size={12} />
+          </button>
 
           {/* Action buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginLeft: 'auto' }}>
             {onOpenWizard && (
               <button
                 type="button"
@@ -123,12 +181,32 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={handleImprove}
+              disabled={!prompt.trim() || improving || loading || disabled}
+              aria-label={improving ? 'Improving prompt' : 'Improve prompt'}
+              title="Improve prompt"
+              className="style-pill"
+            >
+              {improving ? <Loader2 size={14} className="animate-spin" /> : <WandSparkles size={14} />}
+              <span className="hidden sm:inline">Improve prompt</span>
+            </button>
+
+            <button type="button" className="style-pill"
+              aria-label={`Model, ${modelLabel}`} aria-expanded={dropup?.kind === 'model'}
+              onClick={event => toggleDropup(event, 'model')}>
+              <Cpu size={14} />
+              {modelLabel}
+              <ChevronUp size={12} />
+            </button>
+
             {/* Send button */}
             <button
               id="send-design-btn"
               className="send-btn"
               onClick={handleSubmit}
-              disabled={!prompt.trim() || loading || disabled}
+              disabled={!prompt.trim() || loading || disabled || improving}
               title={loading ? 'Generating…' : 'Generate (Enter)'}
               type="button"
             >
@@ -140,6 +218,36 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
           </button>
         </div>
       </div>
+      {improveError && <p role="alert" className="mt-2 text-xs text-red-400">{improveError}</p>}
+      {dropup && createPortal(
+        <div ref={dropupRef} className="composer-dropup" role="group"
+          aria-label={dropup.kind === 'style' ? 'Design styles' : 'Generation models'}
+          style={{ left: dropup.left, bottom: dropup.bottom, maxHeight: dropup.maxHeight }}
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)
+              && event.relatedTarget !== dropup.trigger) setDropup(null)
+          }}>
+          {dropup.kind === 'style' ? STYLE_CATEGORIES.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={style === id} onClick={() => selectStyle(id)}>
+              <Icon size={16} /> <span>{label}</span> {style === id && <Check size={15} />}
+            </button>
+          )) : <>
+            {[
+              { id: 'gemini', label: 'Gemini', icon: Sparkles },
+              { id: 'deepseek', label: 'DeepSeek', icon: Cpu },
+            ].map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" aria-pressed={provider === id} onClick={() => {
+                setProvider(id)
+                setDropup(null)
+                dropup.trigger.focus()
+              }}>
+                <Icon size={16} /> <span>{label}</span> {provider === id && <Check size={15} />}
+              </button>
+            ))}
+          </>}
+        </div>,
+        document.body,
+      )}
     </div>
     </div>
   )

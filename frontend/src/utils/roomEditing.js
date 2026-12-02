@@ -1,6 +1,7 @@
 import { clone, containsPoint, distance, EPS, roomBox, round, uid } from './cadGeometry.js';
 import { hostOpening, roomEdges } from './wallOpenings.js';
 export function rebuildWalls(floor, thickness = .2) {
+  const outdoorRooms = new Set((floor.rooms || []).filter(room => room.open_air).map(room => room.id));
   const edges = (floor.rooms || []).flatMap(room => roomEdges(room).map(e => ({
       ...e,
       room
@@ -29,6 +30,7 @@ export function rebuildWalls(floor, thickness = .2) {
           id: previous?.id || `${floor.id}_wall_${key}`,
           start,
           end,
+          side: edge.side,
           room_ids: [],
           connected_rooms: [],
           thickness: previous?.thickness || thickness,
@@ -38,13 +40,19 @@ export function rebuildWalls(floor, thickness = .2) {
       segments.get(key).room_ids.push(edge.room.id);
     }
   }
-  floor.walls = [...segments.values()].map(w => ({
-    ...w,
-    type: w.room_ids.length > 1 ? 'interior' : 'exterior',
-    load_bearing: w.load_bearing ?? w.room_ids.length === 1,
-    connected_rooms: [...w.room_ids],
-    thickness: w.type === 'interior' ? w.thickness : w.room_ids.length > 1 ? .12 : w.thickness
-  }));
+  floor.walls = [...segments.values()].map(w => {
+    const guard = w.room_ids.every(id => outdoorRooms.has(id));
+    const {role, ...wall} = w;
+    return {
+      ...wall,
+      ...(guard ? {role: 'balcony_guard', height: 1.10} : role === 'balcony_guard'
+        ? {height: floor.floor_height || 3} : role ? {role} : {}),
+      type: w.room_ids.length > 1 ? 'interior' : 'exterior',
+      load_bearing: guard ? false : w.load_bearing ?? w.room_ids.length === 1,
+      connected_rooms: [...w.room_ids],
+      thickness: w.type === 'interior' ? w.thickness : w.room_ids.length > 1 ? .12 : w.thickness
+    };
+  });
   return floor;
 }
 export function rehostOpenings(floor) {

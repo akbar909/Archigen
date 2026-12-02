@@ -28,7 +28,7 @@ from generate_house_runtime import (
     place_furniture,
 )
 
-from generate_house_materials import clear_scene
+from generate_house_materials import apply_structure_finishes, clear_scene
 from generate_house_opening_models import _select_door_model_path
 from generate_house_openings import apply_openings
 from generate_house_structure import (
@@ -41,6 +41,7 @@ from generate_house_structure import (
 )
 from generate_house_validation import validate_generated_scene
 from generate_house_vertical import (
+    build_architectural_envelope,
     build_exterior_features,
     build_intermediate_slab,
     build_roof_structure,
@@ -79,6 +80,7 @@ def generate_house_from_layout(
     openings = layout_data.get("openings", {})
     floors = layout_data.get("floors", [])
     roof_data = layout_data.get("roof", {})
+    architecture = layout_data.get("architecture", {})
     exterior_data = layout_data.get("exterior", {})
     site_data = layout_data.get("site", {})
 
@@ -98,7 +100,8 @@ def generate_house_from_layout(
     # 3. Foundation Podium & Patio Deck
     print("[ARCHGEN] Building architectural foundation & outdoor patio deck...")
     ground_rooms = [r for r in rooms if int(r.get("floor_level", 0)) == 0]
-    build_foundation_and_patio(ground_rooms or rooms)
+    ground_volumes = next((f["volumes"] for f in architecture.get("floors", []) if f["level"] == 0), None)
+    build_foundation_and_patio(ground_rooms or rooms, ground_volumes)
 
     # 4. Room Floor Slabs with PBR Materials
     print("[ARCHGEN] Building room floor slabs with PBR shaders...")
@@ -117,6 +120,7 @@ def generate_house_from_layout(
         wall_objs = build_walls_from_network(
             wall_network, rooms, wall_height=wall_h, default_thickness=wall_t,
             default_wall_config=default_wall_config,
+            facade=architecture.get("facade"),
         )
         auto_doors = []
     else:
@@ -174,7 +178,9 @@ def generate_house_from_layout(
     print(f"[ARCHGEN] Verified furniture inventory: {total_furniture}/{len(expected_ids)} pieces.")
 
     # 9. Roof Generation
-    if roof_data:
+    if "roof_sections" in architecture and not dollhouse_mode:
+        build_architectural_envelope(architecture)
+    elif roof_data:
         top_elev = max(
             (float(r.get("bounds", {}).get("z", 0.0)) + float(r.get("height", wall_h)) for r in rooms),
             default=wall_h,
@@ -187,8 +193,10 @@ def generate_house_from_layout(
         print("[ARCHGEN] Generating exterior features (gate, boundary, driveway)...")
         build_exterior_features(site_data, exterior_data, bldg_w, bldg_d, cx, cy)
 
+    apply_structure_finishes(layout_data.get("surface_finish_overrides"))
+
     # Validate transformed meshes, not merely the input JSON or Blender exit code.
-    validate_generated_scene(layout_data, rooms, expected_ids)
+    validate_generated_scene(layout_data, rooms, expected_ids, validate_envelope=not dollhouse_mode)
 
     # 11. Physical Lighting
     setup_lighting()
