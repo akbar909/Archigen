@@ -182,6 +182,16 @@ class PromptValidationRouteTests(unittest.TestCase):
                     self.assertTrue(response.get_json().get("error"))
                     self.assert_no_generation_or_writes()
 
+    def test_both_generation_routes_forward_the_selected_provider(self):
+        for endpoint in self.endpoints:
+            with self.subTest(endpoint=endpoint):
+                response = self.client.post(endpoint, json={
+                    "prompt": "Design a one-bedroom house with a kitchen.",
+                    "provider": "deepseek",
+                }, headers=self.headers)
+                self.assertEqual(503, response.status_code, response.get_json())
+                self.assertEqual("deepseek", self.generation.call_args.kwargs["provider"])
+
     def test_both_generation_routes_handle_empty_or_non_string_prompt(self):
         for endpoint in self.endpoints:
             for payload in (

@@ -43,7 +43,8 @@ class WallMountTests(unittest.TestCase):
     def test_every_wall_catalog_entry_has_reviewed_axes(self):
         entries = [_entry(key, 'test') for key in _local_keys()]
         wall = [entry for entry in entries if entry and entry['group'] in ('wall_decor', 'wall_panel', 'curtain')]
-        self.assertEqual(19, len(wall))
+        self.assertEqual(18, len(wall))
+        self.assertIsNone(_entry('assets/decorations/wall_art/wall_art_01.glb', 'test'))
         self.assertTrue(all(entry['mounting']['orientation_verified'] for entry in wall))
 
     def test_standing_mirror_and_desk_clock_are_not_wall_options(self):

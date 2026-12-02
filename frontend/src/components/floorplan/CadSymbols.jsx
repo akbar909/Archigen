@@ -275,7 +275,7 @@ export function CadDoorItem({ door, scale, mapX, mapY, rooms = [] }) {
     const color = isMain ? '#fbbf24' : '#38bdf8'
     return <g>
       <rect x={vertical ? cx - 5 : cx - dw / 2} y={vertical ? cy - dw / 2 : cy - 5} width={vertical ? 10 : dw} height={vertical ? dw : 10} fill="#0d1117" />
-      {sliding ? <g transform={`translate(${cx} ${cy}) rotate(${vertical ? -90 : 0})`}>
+      {door.type === 'open_passage' ? null : sliding ? <g transform={`translate(${cx} ${cy}) rotate(${vertical ? -90 : 0})`}>
         <path d={`M ${-dw / 2} -2 H 0 V 2 H ${dw / 2} M ${-dw / 2} -5 V 5 M ${dw / 2} -5 V 5`} fill="none" stroke={color} strokeWidth="2" />
         <path d={`M ${-dw / 4} -8 H ${dw / 4} l -5 -3 m 5 3 l -5 3`} fill="none" stroke={color} strokeWidth="1" />
       </g> : doorSectors({ ...door, hinge_side:door.hinge_side || (hingeOnRight ? 'right' : 'left'), swing_direction:door.swing_direction || (opensOutward ? 'outward' : 'inward') }).map((sector,index) => {

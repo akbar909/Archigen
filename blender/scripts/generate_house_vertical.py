@@ -346,6 +346,102 @@ def build_roof_structure(
     return created
 
 
+def build_architectural_envelope(architecture):
+    """Build roofs and facade relief directly from canonical envelope dimensions."""
+    if bpy is None:
+        return
+    supports = architecture.get("projection_supports", [])
+    if supports:
+        concrete = create_pbr_material("mat_projection_support", "solid", [.48, .45, .41], roughness=.82)
+        for index, support in enumerate(supports):
+            p, d = support["position"], support["dimensions"]
+            obj = _envelope_box(f"Projection_{support['kind']}_{index}", (p["x"], p["y"], p["z"]),
+                                (d["width"], d["depth"], d["height"]), concrete)
+            obj["archgen_projection_support"] = index
+            obj["archgen_floor_level"] = support["level"]
+    for index, section in enumerate(architecture.get("roof_sections", [])):
+        p, d = section["position"], section["dimensions"]
+        overhang = section["overhang"]
+        x0, y0, z = p["x"]-overhang, p["y"]-overhang, p["z"]
+        w, depth = d["width"]+2*overhang, d["depth"]+2*overhang
+        roof_type = section["type"]
+        name = f"Roof_{section['level']}_{index}"
+        material = section["material"]
+        concrete = create_pbr_material("mat_roof_concrete", "concrete")
+        covering = create_pbr_material(
+            f"mat_roof_{material}", "solid", [.53, .22, .12] if material == "terracotta" else [.21, .23, .25],
+            roughness=.8,
+        )
+        thickness = d["height"] if roof_type == "flat" else .19
+        slab = _envelope_box(name+"_Deck", (x0, y0, z-.02), (w, depth, thickness+.02), concrete)
+        slab["archgen_roof_section"] = index
+        slab["archgen_floor_level"] = section["level"]
+        if roof_type == "parapet":
+            # One footprint rectangle can have a parapet on its full perimeter.
+            # Roofs made of several touching panels keep their drainage open.
+            if len([s for s in architecture["roof_sections"] if s["level"] == section["level"]]) == 1:
+                for j, (dx, dy, sx, sy) in enumerate(((0,0,w,.13), (0,depth-.13,w,.13),
+                                                       (0,.13,.13,depth-.26), (w-.13,.13,.13,depth-.26))):
+                    if min(sx, sy) > 0:
+                        part = _envelope_box(f"{name}_Parapet_{j}", (x0+dx,y0+dy,z+thickness), (sx,sy,d["height"]), covering)
+                        part["archgen_floor_level"] = section["level"]
+        elif roof_type in {"gable", "hip", "shed"}:
+            pitch = _pitched_roof(name, roof_type, x0, y0, z+thickness, w, depth, d["height"], covering)
+            pitch["archgen_roof_pitch"] = index
+            pitch["archgen_floor_level"] = section["level"]
+
+    facade = architecture.get("facade", {})
+    if facade:
+        trim = create_pbr_material("mat_facade_trim", facade["material"], [.33, .28, .22])
+        for index, detail in enumerate(facade.get("details", [])):
+            p, d = detail["position"], detail["dimensions"]
+            obj = _envelope_box(f"Facade_{detail['kind']}_{index}", (p["x"],p["y"],p["z"]),
+                                (d["width"],d["depth"],d["height"]), trim)
+            obj["archgen_facade_detail"] = index
+            obj["archgen_floor_level"] = detail["level"]
+
+
+def _envelope_box(name, origin, size, material):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=tuple(a+b/2 for a, b in zip(origin, size)))
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.scale = size
+    if material:
+        obj.data.materials.append(material)
+    apply_box_uv_mapping(obj, tile_meters=1.5)
+    return obj
+
+
+def _pitched_roof(name, kind, x, y, z, width, depth, height, material):
+    import bmesh
+
+    swapped = depth > width
+    run, span = (depth, width) if swapped else (width, depth)
+    rise = min(height, span*.65)
+    points = [(0,0,0), (run,0,0), (run,span,0), (0,span,0)]
+    end = min(span*.45, run*.42) if kind == "hip" else 0
+    if kind == "shed":
+        points.extend([(0,span,rise), (run,span,rise)])
+        sides = [(0,1,5,4), (1,2,5), (2,3,4,5), (3,0,4)]
+    else:
+        points.extend([(end,span/2,rise), (run-end,span/2,rise)])
+        sides = [(0,1,5,4), (1,2,5), (2,3,4,5), (3,0,4)]
+    mesh = bpy.data.meshes.new(name+"_Mesh")
+    mesh.from_pydata([(v,u,h) if swapped else (u,v,h) for u,v,h in points], [], [(3,2,1,0), *sides])
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name+"_"+kind.title(), mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = (x, y, z)
+    if material:
+        obj.data.materials.append(material)
+    apply_box_uv_mapping(obj, tile_meters=1.5)
+    return obj
+
+
 def clip_path_start_after_driveway(
     start_x: float, start_y: float, end_x: float, end_y: float,
     drive_x0: float, drive_y0: float, drive_width: float, drive_depth: float,

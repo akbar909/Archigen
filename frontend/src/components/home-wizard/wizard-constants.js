@@ -74,14 +74,21 @@ export const ARCHITECTURAL_STYLES = [
   { id: 'modern', label: 'Modern', desc: 'Clean lines, open spaces, large windows' },
   { id: 'minimalist', label: 'Minimalist', desc: 'Simple forms, neutral colors, less is more' },
   { id: 'contemporary', label: 'Contemporary', desc: 'Current trends, mixed materials' },
+  { id: 'modern_minimalist', label: 'Modern Minimalist', desc: 'Flat roofs and restrained facade relief' },
+  { id: 'scandinavian', label: 'Scandinavian', desc: 'Gable roofs and timber details' },
+  { id: 'brutalist', label: 'Brutalist', desc: 'Concrete volumes and deep facade fins' },
+  { id: 'tropical', label: 'Tropical', desc: 'Shaded entrances and generous glazing' },
   { id: 'traditional', label: 'Traditional', desc: 'Classic aesthetics, ornamental details' },
   { id: 'mediterranean', label: 'Mediterranean', desc: 'Warm tones, arches, terracotta' },
   { id: 'luxury', label: 'Luxury', desc: 'Premium finishes, grand proportions' },
 ]
 
 export const ROOF_TYPES = [
+  { id: 'style_default', label: 'Match Style' },
   { id: 'flat', label: 'Flat Roof' },
   { id: 'pitched', label: 'Pitched Roof' },
+  { id: 'hip', label: 'Hip Roof' },
+  { id: 'shed', label: 'Shed Roof' },
 ]
 
 export const EXTERIOR_COLORS = [
@@ -185,7 +192,7 @@ export const DEFAULT_WIZARD_STATE = {
   // Step 3 - Design
   design: {
     architecturalStyle: 'modern',
-    roofType: 'flat',
+    roofType: 'style_default',
     exteriorColor: 'white',
     wallMaterial: 'plaster',
     interiorStyle: 'contemporary',

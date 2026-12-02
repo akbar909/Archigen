@@ -321,6 +321,10 @@ def download_assets(
     unchanged_count = 0
     failed_count = 0
     remote_runtime_files = set()
+    retired_assets = {
+        "decorations/wall_art/wall_art_01.glb": ("assets", "decorations", "wall_art", "wall_art_01.glb"),
+        "metadata/wall_art_01.json": ("metadata", "wall_art_01.json"),
+    }
     try:
         paginator = s3_client.get_paginator("list_objects_v2")
         pages = paginator.paginate(Bucket=bucket_name, Prefix=s3_prefix)
@@ -332,6 +336,8 @@ def download_assets(
                     continue
 
                 rel_key = s3_key[len(s3_prefix):]
+                if rel_key in retired_assets:
+                    continue
                 remote_runtime_files.add(rel_key)
                 if rel_key == "worker_server.py":
                     local_path = os.path.join(blender_dir, "worker_server.py")
@@ -362,6 +368,18 @@ def download_assets(
     except (ClientError, NoCredentialsError) as err:
         print(f"[ERROR] S3 operation failed: {err}")
         failed_count += 1
+
+    if not dry_run:
+        for relative_path in retired_assets.values():
+            local_path = os.path.join(blender_dir, *relative_path)
+            try:
+                os.remove(local_path)
+                print(f"[REMOVED] retired asset: {local_path}")
+            except FileNotFoundError:
+                pass
+            except OSError as err:
+                failed_count += 1
+                print(f"[ERROR] Could not remove retired asset {local_path}: {err}")
 
     missing_remote = [
         remote_rel

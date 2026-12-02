@@ -119,7 +119,8 @@ export const useProjectStore = create((set, get) => ({
       return currentDesign
     }
 
-    ++modelPollToken
+    const token = ++modelPollToken
+    const isCurrent = () => token === modelPollToken && get().activeProjectId === projectId && get().activeVersionId === versionId
     set({
       activeProjectId: projectId,
       activeVersionId: versionId,
@@ -133,6 +134,7 @@ export const useProjectStore = create((set, get) => ({
     })
     try {
       const data = await apiFetchVersion(versionId)
+      if (!isCurrent()) return null
       const ver = data.version
       const designData = ver?.design
         ? { ...ver.design, glb_url: ver.glb_url || ver.design.glb_url }
@@ -152,6 +154,7 @@ export const useProjectStore = create((set, get) => ({
       }
       return data.version
     } catch (err) {
+      if (!isCurrent()) return null
       set({ activeVersionId: null, design: null, persistedDesign: null, isDirty: false, isVersionLoading: false })
       if (get().projectAction?.type !== 'deleting') {
         if (err?.response?.status === 404) {
@@ -320,7 +323,7 @@ export const useProjectStore = create((set, get) => ({
     }
   },
 
-  generate: async ({ prompt, style, timeout = 120, wizard }) => {
+  generate: async ({ prompt, style, timeout = 120, wizard, provider }) => {
     if (get().isDirty) {
       toast.error('Save or discard your draft changes before generating a new version')
       return null
@@ -339,6 +342,7 @@ export const useProjectStore = create((set, get) => ({
           style,
           timeout,
           wizard,
+          provider,
           base_version_id: activeVersionId || undefined,
         })
         resultVersionId = data.version.id
@@ -353,7 +357,7 @@ export const useProjectStore = create((set, get) => ({
         })
         toast.success(`Version ${data.version.version_num} generated! ✨`)
       } else {
-        data = await apiGenerateDesign({ prompt, style, timeout, wizard })
+        data = await apiGenerateDesign({ prompt, style, timeout, wizard, provider })
         resultProjectId = data.project_id
         resultVersionId = data.design_id
         const designData = data.design

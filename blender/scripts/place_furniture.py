@@ -647,6 +647,9 @@ def populate_room_furniture(
     for req in reqs:
         category = req.get("category")
         preferred_id = req.get("preferred_id")
+        legacy_office_chair = room_type == "home_office" and preferred_id in {"chair_001", "chair_office_01"}
+        if legacy_office_chair:
+            preferred_id = "office_chair_01"
         pos = list(req.get("position", [0.0, 0.0, 0.0]))
         rot = float(req.get("rotation_deg", 0.0))
 
@@ -659,6 +662,8 @@ def populate_room_furniture(
             print(f"[ERROR] Missing asset mapping for furniture '{req.get('id')}' category '{category}' in room '{room_type}'.")
             meta = {"id": category or "unsupported", "model_file": ""}
         requested_dimensions = req.get("dimensions", {})
+        if legacy_office_chair and req.get("placement_hint") != "user_exact":
+            requested_dimensions = {}
         if req.get('canonical_yaw_offset_deg') is not None:
             meta['canonical_yaw_offset_deg'] = float(req['canonical_yaw_offset_deg'])
         if req.get('canonical_pitch_offset_deg') is not None:

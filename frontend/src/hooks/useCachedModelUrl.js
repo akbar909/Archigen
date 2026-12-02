@@ -31,14 +31,10 @@ export function useCachedModelUrl(rawUrl) {
     }
 
     getCachedModelUrl(rawUrl)
-      .then((cachedBlobUrl) => {
+      .then(async (cachedBlobUrl) => {
         if (cancelled) return
-        if (cachedBlobUrl) {
-          setResolved({ source: rawUrl, url: cachedBlobUrl })
-        } else {
-          setResolved({ source: rawUrl, url: rawUrl })
-          cacheModelFromUrl(rawUrl)
-        }
+        const url = cachedBlobUrl || (await cacheModelFromUrl(rawUrl) ? await getCachedModelUrl(rawUrl) : null)
+        if (!cancelled) setResolved({ source: rawUrl, url: url || rawUrl })
       })
       .catch(() => {
         if (!cancelled) {

@@ -2,6 +2,19 @@ import * as THREE from 'three'
 
 const raycasts = new WeakMap()
 const noRaycast = () => {}
+const editableParts = [
+  [/^facade_canopy_/i, 'Entrance canopy'],
+  [/^facade_fin_/i, 'Façade fin'],
+  [/^projection_column_/i, 'Projection column'],
+  [/^projection_beam_/i, 'Projection beam'],
+  [/^architectural_foundation_/i, 'Foundation'],
+  [/^exterior_driveway_paving/i, 'Driveway'],
+  [/^exterior_main_entrance_path/i, 'Entrance path'],
+]
+
+export function surfaceFinishId(object) {
+  return object?.userData?.archgen_finish_surface || object?.name
+}
 
 export function editorViewportOffset(canvas, drawer) {
   if (!drawer || !canvas.width || !canvas.height) return { x: 0, y: 0 }
@@ -53,6 +66,8 @@ export function findEditableSurface(hitObject, sceneRoot) {
     // Prefer its stable metadata root over a similarly named child mesh.
     if (wallId) return { type: 'wall', id: String(wallId), object: node }
     if (roomId && name.startsWith('floor')) return { type: 'floor', id: String(roomId), roomId: String(roomId), object: node }
+    const part = editableParts.find(([pattern]) => pattern.test(name))
+    if (part) return { type: 'surface', id: surfaceFinishId(node), label: part[1], object: node }
     if (name.startsWith('window_')) fallback = { type: 'window', id: node.name, object: node }
     else if (/^door(?:_|frame_)/.test(name)) fallback = { type: 'door', id: node.name, object: node }
     else if (name.startsWith('wall_')) fallback = { type: 'wall', id: node.name, object: node }
@@ -79,7 +94,7 @@ export function mapSurfaceUVs(mesh, tileSize) {
     point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld)
     normal.fromBufferAttribute(normals, i).applyNormalMatrix(normalMatrix)
     const ax = Math.abs(normal.x), ay = Math.abs(normal.y), az = Math.abs(normal.z)
-    uv[i * 2] = (ay >= ax && ay >= az ? point.x : ax >= az ? point.z : point.x) / tileSize
+    uv[i * 2] = (ay >= ax && ay >= az ? point.x : ax >= az ? -point.z : point.x) / tileSize
     uv[i * 2 + 1] = (ay >= ax && ay >= az ? -point.z : point.y) / tileSize
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
@@ -100,6 +115,30 @@ export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal 
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.repeat.set(1, 1)
   texture.needsUpdate = true
+  const faceKey = faceNormal && surfaceFaceKey(faceNormal)
+  const exteriorFace = root.userData.archgen_wall_exterior_face
+  const cornerFaces = new Set(
+    exteriorFace && faceKey === exteriorFace
+      ? String(root.userData.archgen_wall_exterior_returns || '').split(',')
+      : [],
+  )
+  // Older exports group the exposed corner returns with the façade material.
+  let legacyFacade = false
+  if (faceKey && !exteriorFace && root.userData.archgen_wall_id && faceKey[1] !== 'y') {
+    root.traverse((mesh) => {
+      const normals = mesh.geometry?.attributes.normal
+      if (legacyFacade || !mesh.isMesh || !normals || Array.isArray(mesh.material)
+        || !mesh.material?.name.startsWith('mat_facade_exterior')) return
+      const matrix = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld)
+      const normal = new THREE.Vector3()
+      for (let i = 0; i < normals.count; i++) {
+        if (surfaceFaceKey(normal.fromBufferAttribute(normals, i).applyNormalMatrix(matrix)) === faceKey) {
+          legacyFacade = true
+          break
+        }
+      }
+    })
+  }
   let count = 0
   root.traverse((mesh) => {
     if (!mesh.isMesh || !mesh.material || !mesh.geometry?.attributes.position) return
@@ -136,7 +175,10 @@ export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal 
         normal.fromBufferAttribute(geometry.attributes.normal, i).applyNormalMatrix(normalMatrix)
         const originalIndex = groups.find((group) => i >= group.start && i < group.start + group.count)?.materialIndex || 0
         const previous = originalIndex < originals.length ? originalIndex : 0
-        geometry.addGroup(i, 3, normal.dot(desired) > 0.75 ? index : previous)
+        const direction = surfaceFaceKey(normal)
+        const legacyReturn = legacyFacade && direction[1] !== 'y' && direction[1] !== key[1]
+          && originals[previous].name.startsWith('mat_facade_exterior')
+        geometry.addGroup(i, 3, normal.dot(desired) > 0.75 || cornerFaces.has(direction) || legacyReturn ? index : previous)
       }
       mesh.material = materials
     } else {
@@ -159,9 +201,13 @@ export async function applySurfaceTexture(root, url, tileSize = 1.8, faceNormal 
   if (applied[key] === `${url}:${tileSize}`) return 1
   let texture = textureCache.get(url)
   if (!texture) {
-    texture = await new THREE.TextureLoader().loadAsync(url)
+    texture = new THREE.TextureLoader().loadAsync(url).catch((error) => {
+      textureCache.delete(url)
+      throw error
+    })
     textureCache.set(url, texture)
   }
+  texture = await texture
   if (requests[key] !== url) return 0
   const count = installSurfaceTexture(root, texture, tileSize, faceNormal)
   applied[key] = `${url}:${tileSize}`

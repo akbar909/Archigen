@@ -56,6 +56,7 @@ export default function InteriorEditorDrawer({
   onFloorFinish,
   onGroundFinish,
   onWallFinish,
+  onStructureFinish,
   onAddWallDecor,
   canFinalize3D,
   onFinalize3D,
@@ -117,7 +118,8 @@ export default function InteriorEditorDrawer({
   const floorFinishes = assets.filter((entry) => entry.group === (isGround ? 'ground_finish' : 'floor_finish'))
   const floorModels = assets.filter((entry) => entry.group === 'floor_overlay')
   const groundModels = assets.filter((entry) => entry.group === 'ground_decor')
-  const wallFinishes = assets.filter((entry) => entry.group === 'wall_finish')
+  const wallFinishes = assets.filter((entry) => entry.group === 'wall_finish'
+    || (entry.group === 'ground_finish' && entry.s3_key?.endsWith('/concrete_pavers_diff_2k.jpg')))
   const wallPanels = assets.filter((entry) => entry.group === 'wall_panel')
   const wallDecor = assets.filter((entry) => entry.group === 'wall_decor')
   const curtains = assets.filter((entry) => entry.group === 'curtain')
@@ -141,6 +143,7 @@ export default function InteriorEditorDrawer({
       : selection.exterior ? 'Boundary wall'
       : selection.type === 'roof' ? 'Exterior roof'
       : selection.type === 'ceiling' ? 'Interior ceiling'
+      : selection.type === 'surface' ? selection.label
         : `${room?.name || room?.type || 'Room'} ${['window', 'door'].includes(selection.type) ? selection.type : selection.wallSide || 'wall'}`
 
   const catalogStatus = catalogState === 'loading'
@@ -494,6 +497,12 @@ export default function InteriorEditorDrawer({
           <p className="editor-helper-copy">Places the fixture on this selected wall.</p>
           {modelGrid(assets.filter(entry=>entry.category==='shower' && entry.mounting?.surface==='wall'),onAddModelAsNew)}
         </section>}
+        {['roof', 'ceiling', 'surface'].includes(selection.type) && (
+          <section className="interior-editor-section">
+            <SectionTitle icon={<Paintbrush size={15} />}>Surface finishes</SectionTitle>
+            {textureGrid(assets.filter(entry => entry.kind === 'texture'), onStructureFinish)}
+          </section>
+        )}
         {(selection.type === 'roof' || selection.type === 'ceiling') && (
           <section className="interior-editor-section">
             <SectionTitle icon={<Layers3 size={15} />}>{selection.type === 'roof' ? 'Exterior roof assets' : 'Ceiling fixtures'}</SectionTitle>

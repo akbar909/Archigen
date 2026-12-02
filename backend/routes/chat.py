@@ -22,6 +22,7 @@ from utils.gemini import (
     GeminiTemporaryUnavailableError,
     build_generation_prompt,
     generate_home_design,
+    improve_design_prompt,
     validate_architectural_prompt,
 )
 from utils.gemini_layout import infer_layout_constraints
@@ -31,7 +32,7 @@ from utils.architectural_preflight import validate_and_repair_design
 from utils.architectural_refinement import apply_targeted_refinement, apply_layout_refinement, is_explicit_full_redesign
 from utils.architectural_schema_v3 import validate_schema_v3
 from utils.versioning import summarize_design_changes
-from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets
+from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets, remove_retired_furniture
 from utils.wizard_constraints import build_prompt_layout_constraints, build_wizard_layout_constraints
 
 
@@ -57,9 +58,11 @@ def _serialize_version(doc, resolve_glb: bool = True):
     raw_glb = doc.get("glb_url") or (doc.get("design") or {}).get("glb_url")
     resolved_glb = resolve_s3_url_to_presigned(raw_glb) if resolve_glb else None
     design = doc.get("design")
-    if isinstance(design, dict) and resolved_glb:
-        design = dict(design)
-        design["glb_url"] = resolved_glb
+    if isinstance(design, dict):
+        design = copy.deepcopy(design)
+        remove_retired_furniture(design)
+        if resolved_glb:
+            design["glb_url"] = resolved_glb
 
     return {
         "id":          str(doc["_id"]),
@@ -202,6 +205,19 @@ def uploaded_asset_content(asset_path: str):
 
     return send_from_directory(str(ASSET_ROOT), normalized, conditional=True, max_age=300)
 
+@chat_bp.post("/chat/improve-prompt")
+@require_auth
+def improve_prompt():
+    data = request.get_json(silent=True)
+    draft = data.get("prompt") if isinstance(data, dict) else None
+    if not isinstance(draft, str) or not draft.strip() or len(draft) > 8000:
+        return jsonify({"error": "Enter a prompt between 1 and 8,000 characters."}), 400
+    try:
+        return jsonify({"prompt": improve_design_prompt(draft.strip())})
+    except (OSError, ValueError):
+        return jsonify({"error": "Prompt improvement is temporarily unavailable. Try again shortly."}), 503
+
+
 @chat_bp.post("/projects/<project_id>/generate")
 @require_auth
 def generate_version(project_id: str):
@@ -225,6 +241,9 @@ def generate_version(project_id: str):
         return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
     prompt = prompt.strip()
     style  = data.get("style", project.get("style", "modern"))
+    provider = data.get("provider", "gemini")
+    if provider not in ("gemini", "deepseek"):
+        return jsonify({"error": "Choose Gemini or DeepSeek."}), 400
     base_version_id = data.get("base_version_id")
 
     try:
@@ -309,6 +328,11 @@ def generate_version(project_id: str):
     # A recognized small edit is applied directly to the approved canonical
     # layout.  Only broader redesign prompts are delegated to Gemini.
     if design is None:
+        if base_version and base_version.get("design"):
+            effective_layout_constraints = {
+                **(effective_layout_constraints or {}),
+                "reference_design": base_version["design"],
+            }
         if base_version and base_version.get("design") and not replace_room_program:
             base_design_json = json.dumps(base_version["design"], ensure_ascii=True)
             generation_prompt = build_generation_prompt(
@@ -325,6 +349,7 @@ def generate_version(project_id: str):
                 timeout=120,
                 constraints_prompt=prompt,
                 layout_constraints=effective_layout_constraints,
+                provider=provider,
             )
         except GeminiTemporaryUnavailableError as exc:
             return jsonify({"success": False, "error": str(exc)}), 503
@@ -404,6 +429,9 @@ def generate_design_legacy():
         return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
     prompt = prompt.strip()
     style  = data.get("style", "modern")
+    provider = data.get("provider", "gemini")
+    if provider not in ("gemini", "deepseek"):
+        return jsonify({"error": "Choose Gemini or DeepSeek."}), 400
     timeout = data.get("timeout", 120)
 
     try:
@@ -431,6 +459,7 @@ def generate_design_legacy():
             timeout=timeout,
             constraints_prompt=prompt,
             layout_constraints=wizard_constraints or structured_prompt_constraints,
+            provider=provider,
         )
     except GeminiTemporaryUnavailableError as exc:
         return jsonify({"success": False, "error": str(exc)}), 503

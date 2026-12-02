@@ -48,10 +48,26 @@ CRITICAL: Keep the JSON compact. Do NOT generate geometry, vertices, furniture p
 cushion offsets, leg dimensions, or detailed 3D coordinates. You are making ARCHITECTURAL
 DESIGN DECISIONS, not constructing 3D geometry.
 
+Choose a concept before listing rooms. Use linear on long narrow sites, central
+for compact circulation, open_plan for shared social spaces, l_shaped for two
+perpendicular wings, u_shaped for a sheltered outdoor court, courtyard for an
+enclosed open-air court, or mixed when different room groups need distinct wings.
+Consider the road orientation, daylight, privacy, kitchen/dining adjacency and
+aligned stairs and wet rooms. Put preferred_location (front, center, back) and
+preferred_size (small, medium, large) on rooms when the brief supports them.
+An outdoor court or balcony must stay open to the sky or outdoors and connect
+to habitable space. Infer modern_minimalist, contemporary, mediterranean,
+scandinavian, brutalist or tropical when the user has not chosen a style.
+
 ## JSON Structure
 
 {
   "version": "2.0",
+  "architecture": {
+    "layout_strategy": "one of l_shaped, u_shaped, courtyard, central, open_plan, linear, mixed",
+    "adjacency_preferences": [["living_room", "dining_room"]],
+    "roof_type": "one of flat, parapet, gable, hip, shed"
+  },
   "house": {
     "width": <total house width in meters>,
     "length": <total house length in meters>,
@@ -189,8 +205,8 @@ HOME_DESIGN_SCHEMA: dict[str, Any] = {
                 "properties": {
                     "id": {"type": "string"},
                     "type": {"type": "string"},
-                    "width": {"type": "number", "minimum": 1.5},
-                    "length": {"type": "number", "minimum": 1.5},
+                    "width": {"type": "number", "minimum": 1.0},
+                    "length": {"type": "number", "minimum": 1.0},
                     "height": {"type": "number", "minimum": 2, "maximum": 6},
                     "floor": {"type": "integer", "minimum": 0, "maximum": 3},
                     "position": {

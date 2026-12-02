@@ -15,9 +15,21 @@ from generate_house import (  # noqa: E402
     _select_house_wall_config,
     _wall_specific_override,
 )
+from generate_house_structure import _wall_segments_at_junctions  # noqa: E402
 
 
 class BlenderStyleDefaultsTests(unittest.TestCase):
+    def test_wall_joints_fill_the_outside_corner_and_butt_internal_partitions(self):
+        walls = [
+            {"type":"exterior", "side":"south", "start":{"x":0, "y":0}, "end":{"x":4, "y":0}},
+            {"type":"exterior", "side":"east", "start":{"x":4, "y":0}, "end":{"x":4, "y":3}},
+            {"type":"interior", "start":{"x":2, "y":0}, "end":{"x":2, "y":3}},
+        ]
+        joined = _wall_segments_at_junctions(walls, .2)
+        self.assertEqual((0, 4.1, {(0, 1)}), joined[0])
+        self.assertEqual((.1, 3, set()), joined[1])
+        self.assertEqual((.1, 3, set()), joined[2])
+
     def test_one_dominant_wall_style_is_used_for_the_house(self):
         rooms = [
             {"walls": {"pattern": "brick", "color": [0.4, 0.2, 0.1]}},

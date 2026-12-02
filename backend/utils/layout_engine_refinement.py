@@ -116,6 +116,7 @@ class RefinementMixin:
         produces a mathematically validated, contiguous architectural CAD model.
         """
         from utils.gemini_layout import infer_layout_constraints
+        from utils.upper_floor_projection import projection_from_prompt
 
         constraints = infer_layout_constraints(prompt)
         if constraints_override:
@@ -150,7 +151,13 @@ class RefinementMixin:
             strict_room_program = True
         elif strict_room_program:
             raw_rooms = self._rooms_for_explicit_program(raw_rooms, constraints)
-        style = constraints.get("style") or design_data.get("style") or house_info.get("style") or "modern"
+        style = constraints.get("style") or constraints.get("preferred_style") or design_data.get("style") or house_info.get("style") or "modern"
+        concept = design_data.get("architecture")
+        concept = concept if isinstance(concept, dict) else {}
+        adjacency = concept.get("adjacency_preferences")
+        adjacency = adjacency if isinstance(adjacency, list) else []
+        strategy = constraints.get("layout_strategy") or concept.get("layout_strategy")
+        roof = constraints.get("roof_type") or concept.get("roof_type")
 
         requirements = {
             "project_name": design_data.get("project_name", "ArchiGen Residential Home"),
@@ -159,11 +166,17 @@ class RefinementMixin:
             "plot": {"width": pw, "depth": pd},
             "floors": floors_cnt,
             "rooms": raw_rooms if raw_rooms else [],
-            "connection_preferences": constraints.get("connections", []),
+            "connection_preferences": constraints.get("connections", []) + [
+                pair for pair in adjacency if isinstance(pair, list) and len(pair) == 2 and all(isinstance(item, str) for item in pair)
+            ],
+            "room_dimensions": constraints.get("room_dimensions", []),
             "strict_room_program": strict_room_program,
             "strict_floor_program": bool(constraints.get("floor_room_counts")),
-            "compact_layout": bool(constraints.get("compact_layout")) and not constraints.get("attached_baths") and constraints.get("source") not in {"home_wizard", "structured_prompt"},
-            "roof_type": constraints.get("roof_type"),
+            "compact_layout": bool(constraints.get("compact_layout")) and strategy in (None, "open_plan") and not constraints.get("attached_baths") and constraints.get("source") not in {"home_wizard", "structured_prompt"},
+            "layout_strategy": strategy,
+            "upper_projection": projection_from_prompt(prompt) or projection_from_prompt(constraints.get("special_requirements")),
+            "reference_design": constraints.get("reference_design"),
+            "roof_type": roof if roof in ("flat", "parapet", "gable", "hip", "shed") else None,
             "setbacks": copy.deepcopy(constraints.get("setbacks") or {}),
             "max_coverage": constraints.get("max_coverage"),
         }

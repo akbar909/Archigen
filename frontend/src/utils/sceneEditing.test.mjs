@@ -1,8 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
-import { editorViewportOffset, findEditableSurface, installSurfaceTexture, isVisibleInHierarchy, setSubtreePickable } from './sceneEditing.js'
+import { editorViewportOffset, findEditableSurface, installSurfaceTexture, isVisibleInHierarchy, setSubtreePickable, surfaceFinishId } from './sceneEditing.js'
 import { canApplyAccentColor, prepareAssetModel } from './assetModel.js'
+
+test('projection columns and entrance canopies keep individual editable finishes', () => {
+  const scene = new THREE.Group()
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
+  const column = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
+  canopy.name = 'Facade_canopy_0'
+  column.name = 'Projection_column_1'
+  scene.add(canopy, column)
+  const { type, label, object } = findEditableSurface(canopy, scene)
+  assert.equal(type, 'surface')
+  assert.equal(label, 'Entrance canopy')
+  assert.notEqual(surfaceFinishId(column), surfaceFinishId(object))
+  const texture = new THREE.Texture()
+  assert.equal(installSurfaceTexture(object, texture), 1)
+  assert.equal(canopy.material.map, texture)
+  assert.equal(column.material.map, null)
+})
 
 test('wall faces keep separate finishes, including after another edit and rotation', () => {
   const wall = new THREE.Group()
@@ -20,6 +37,18 @@ test('wall faces keep separate finishes, including after another edit and rotati
     assert.equal(map, normal.x > 0.75 ? revised : normal.x < -0.75 ? bathroom : null)
   }
   assert.equal(mesh.material.length, 3, 'repeated finishes reuse the face material slot')
+})
+
+test('an exterior finish wraps the exposed return and preserves the opposite wall face', () => {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 0.2), new THREE.MeshStandardMaterial())
+  wall.userData.archgen_wall_exterior_face = 'pz'
+  wall.userData.archgen_wall_exterior_returns = 'px'
+  const brick = new THREE.Texture()
+  installSurfaceTexture(wall, brick, 1.8, { x: 0, y: 0, z: 1 })
+  for (const group of wall.geometry.groups) {
+    const normal = new THREE.Vector3().fromBufferAttribute(wall.geometry.attributes.normal, group.start)
+    assert.equal(wall.material[group.materialIndex].map, normal.x > 0.9 || normal.z > 0.9 ? brick : null)
+  }
 })
 
 test('accent color is available only for models whose visible materials support recoloring', () => {

@@ -47,8 +47,93 @@ def doorways_overlapping_height(doors, min_z, max_z):
     return place_furniture.doorways_overlapping_height(doors, min_z, max_z)
 
 
+def _validate_envelope(layout_data, errors):
+    architecture = layout_data.get("architecture", {})
+    if "roof_sections" not in architecture:
+        return
+    objects = list(bpy.context.scene.objects)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    walls = {obj.get("archgen_wall_id"): obj for obj in objects if obj.get("archgen_wall_id")}
+    blockers = [obj for obj in walls.values() if not obj.get("archgen_balcony_guard")]
+    blockers.extend(obj for obj in objects if obj.get("archgen_facade_detail") is not None)
+    supports = {obj.get("archgen_projection_support"): obj for obj in objects
+                if obj.get("archgen_projection_support") is not None}
+    for index, support in enumerate(architecture.get("projection_supports", [])):
+        obj = supports.get(index)
+        if obj is None:
+            errors.append(f"Projection support {index} is missing.")
+            continue
+        p, d = support["position"], support["dimensions"]
+        size = (d["width"], d["depth"], d["height"])
+        center = tuple(p[axis]+span/2 for axis, span in zip(("x", "y", "z"), size))
+        if any(abs(a-b) > .015 for a,b in zip(obj.dimensions, size)) or (obj.location-mathutils.Vector(center)).length > .015:
+            errors.append(f"Projection support {index} does not match its canonical geometry.")
+        blockers.append(obj)
+    evaluated = [(obj.evaluated_get(depsgraph), obj.matrix_world.inverted()) for obj in blockers]
+
+    def obstructed(start, end):
+        for obj, inverse in evaluated:
+            origin = inverse @ mathutils.Vector(start)
+            delta = inverse @ mathutils.Vector(end) - origin
+            if delta.length > .001 and obj.ray_cast(origin, delta.normalized(), distance=delta.length)[0]:
+                return True
+        return False
+
+    for opening in [*layout_data["openings"]["doors"], *layout_data["openings"]["windows"]]:
+        host = walls.get(opening.get("wall_id"))
+        if host is None or host.get("archgen_balcony_guard"):
+            errors.append(f"Opening '{opening['id']}' is missing its structural wall host.")
+            continue
+        x, y, z = opening["position"]
+        vertical = host.get("archgen_wall_vertical")
+        offset = min(.25, opening["width"]*.22)
+        for step in (-offset, 0, offset):
+            px, py = (x, y+step) if vertical else (x+step, y)
+            h = z+opening["height"]*.55
+            a, b = ((px-.28, py, h), (px+.28, py, h)) if vertical else ((px, py-.28, h), (px, py+.28, h))
+            if obstructed(a, b):
+                errors.append(f"Wall or facade geometry blocks opening '{opening['id']}'.")
+                break
+    decks = {obj.get("archgen_roof_section"): obj for obj in objects if obj.get("archgen_roof_section") is not None}
+    pitched = {obj.get("archgen_roof_pitch"): obj for obj in objects if obj.get("archgen_roof_pitch") is not None}
+    for index, section in enumerate(architecture["roof_sections"]):
+        deck, peak = decks.get(index), pitched.get(index)
+        p, d = section["position"], section["dimensions"]
+        if deck is None or abs(deck.location.z-deck.dimensions.z/2 - (p["z"]-.02)) > .016:
+            errors.append(f"Roof section {index} lacks an aligned roof deck.")
+            continue
+        overhang = section["overhang"]
+        if any(abs(span-(d[axis]+2*overhang)) > .016
+               for span, axis in zip(deck.dimensions, ("width", "depth"))):
+            errors.append(f"Roof section {index} does not match its footprint.")
+        if section["type"] in {"gable", "hip", "shed"} and (
+            peak is None or abs(peak.dimensions.z-d["height"]) > .016
+            or abs(peak.location.z-(deck.location.z+deck.dimensions.z/2)) > .016
+        ):
+            errors.append(f"Roof section {index} is missing a seated pitched mesh.")
+
+    for balcony in architecture.get("balconies", []):
+        p, d = balcony["position"], balcony["dimensions"]
+        x, y, z = p["x"]+d["width"]/2, p["y"]+d["depth"]/2, p["z"]
+        open_view = False
+        for wall_id in balcony["guard_wall_ids"]:
+            guard = walls.get(wall_id)
+            if guard is None or not guard.get("archgen_balcony_guard") or abs(guard.dimensions.z-1.10) > .02:
+                errors.append(f"Balcony '{balcony['room_id']}' has a missing or invalid guard '{wall_id}'.")
+                continue
+            gx, gy = guard.location.x, guard.location.y
+            if guard.get("archgen_wall_vertical"):
+                gx += .45 if gx > x else -.45
+            else:
+                gy += .45 if gy > y else -.45
+            if not obstructed((x, y, z+1.3), (gx, gy, z+1.3)):
+                open_view = True
+        if not open_view:
+            errors.append(f"Balcony '{balcony['room_id']}' has no clear outward view.")
+
+
 def validate_generated_scene(
-    layout_data: Dict[str, Any], rooms: List[Dict[str, Any]], expected_ids: List[str]
+    layout_data: Dict[str, Any], rooms: List[Dict[str, Any]], expected_ids: List[str], validate_envelope=True,
 ) -> Dict[str, Any]:
     """Validate the actual Blender scene, including transformed asset bounds."""
     if bpy is None or mathutils is None:
@@ -281,6 +366,8 @@ def validate_generated_scene(
             errors.append(f"Floor '{room_id}' bounds/elevation do not match its canonical room polygon.")
 
     plot = layout_data.get("site", {}).get("plot", {})
+    if validate_envelope:
+        _validate_envelope(layout_data, errors)
     plot_w, plot_d = float(plot.get("width", 0.0)), float(plot.get("depth", 0.0))
     top = max((float(room.get("bounds", {}).get("z", 0.0)) + float(room.get("height", 3.0)) for room in rooms), default=3.0)
     for obj in bpy.context.scene.objects:

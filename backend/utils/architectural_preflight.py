@@ -105,6 +105,8 @@ def _resolve_wall_id(
     rid = room.get("id")
     best: Tuple[float, str] | None = None
     for wall in walls:
+        if wall.get("role") == "balcony_guard":
+            continue
         connected = wall.get("connected_rooms") or wall.get("room_ids") or []
         if exterior and (len(connected) != 1 or rid not in connected):
             continue
@@ -882,6 +884,10 @@ def validate_and_repair_design(design: Dict[str, Any], repair: bool = True) -> T
     """Return a canonical design and a generation-gating validation report."""
     doc = copy.deepcopy(design) if repair else design
     report: Dict[str, Any] = {"critical_errors": [], "warnings": [], "repairs": []}
+    from utils.asset_catalog import remove_retired_furniture
+    removed = remove_retired_furniture(doc)
+    if removed:
+        report["repairs"].append(f"Removed {len(removed)} retired Wall Art 01 instance(s).")
     floors = doc.get("floors") if isinstance(doc.get("floors"), list) else []
     if not floors:
         report["critical_errors"].append("The design has no canonical floors.")
@@ -979,6 +985,9 @@ def validate_and_repair_design(design: Dict[str, Any], repair: bool = True) -> T
     doc["windows"] = all_windows
     doc["furniture"] = all_furniture
     repair_exterior_access(doc, all_doors, report)
+    if "architecture" in doc:
+        from utils.architectural_envelope import refresh_architectural_envelope
+        refresh_architectural_envelope(doc, report)
     report["inventory"] = {
         "rooms": len(all_rooms), "doors": len(all_doors), "windows": len(all_windows),
         "furniture_expected": len(all_furniture),

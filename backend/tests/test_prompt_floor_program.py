@@ -28,6 +28,83 @@ Use practical room sizes, minimal corridors, exterior windows, and appropriately
 
 
 class PromptFloorProgramTests(unittest.TestCase):
+    def test_upper_projection_requires_prompt_intent_and_models_requested_columns(self):
+        from utils.upper_floor_projection import projection_from_prompt
+
+        engine = ArchitecturalLayoutEngine(unit="meters")
+        program = [
+            ("living_room", "dining_room", "kitchen", "home_office", "bathroom"),
+            ("bedroom", "bedroom"),
+        ]
+        requirements = {
+            "plot": {"width": 18, "depth": 20}, "floors": 2, "orientation": "south",
+            "style": "brutalist", "layout_strategy": "l_shaped", "strict_room_program": True,
+            "rooms": [{"id": f"projection_{level}_{i}", "type": kind, "floor": level}
+                      for level, kinds in enumerate(program) for i, kind in enumerate(kinds)],
+        }
+        ordinary = engine.generate_layout(requirements)
+        self.assertEqual([], ordinary["architecture"]["floors"][1]["projections"])
+        self.assertIsNone(projection_from_prompt("Build an upper floor without any cantilever."))
+        self.assertIsNone(projection_from_prompt("Provide a flat roof and a projecting entrance canopy."))
+        self.assertIsNone(projection_from_prompt("Use a cantilevered canopy over the entrance."))
+
+        for phrase, reach, parts in (
+            ("Use a small cantilever.", .45, []),
+            ("Use a 1.2 m upper-floor projection on columns.", 1.2, ["beam", "column", "column"]),
+        ):
+            with self.subTest(phrase=phrase):
+                intent = projection_from_prompt(phrase)
+                design, report = validate_and_repair_design(engine.generate_layout({
+                    **requirements, "upper_projection": intent,
+                }))
+                self.assertEqual([], report["critical_errors"])
+                architecture = design["architecture"]
+                self.assertEqual(reach, architecture["upper_projection"]["reach"])
+                self.assertTrue(any(abs(box["dimensions"]["depth"] - reach) < .02
+                                    for box in architecture["floors"][1]["projections"]))
+                self.assertEqual(parts, sorted(s["kind"] for s in architecture["projection_supports"]))
+
+        # A CAD move that places the bedroom past the lower footprint must
+        # fail preflight even on the fallback layout strategy.
+        upper_bed = next(r for r in ordinary["floors"][1]["rooms"] if r["type"] == "bedroom")
+        upper_bed["position"]["x"] = 14.5
+        ordinary["architecture"]["layout_strategy"] = "existing"
+        _, report = validate_and_repair_design(ordinary)
+        self.assertTrue(any("unsupported projection" in error for error in report["critical_errors"]))
+
+    def test_room_sizes_and_upper_circulation_on_a_large_two_storey_plot(self):
+        engine = ArchitecturalLayoutEngine(unit="meters")
+        program = [
+            ("living_room", "dining_room", "kitchen", "home_office", "bathroom"),
+            ("bedroom", "bedroom"),
+        ]
+        requirements = {
+            "plot": {"width": 18, "depth": 20}, "floors": 2, "orientation": "south",
+            "strict_room_program": True,
+            "rooms": [{"id": f"room_{level}_{i}", "type": kind, "floor": level}
+                      for level, kinds in enumerate(program) for i, kind in enumerate(kinds)],
+        }
+        design, report = validate_and_repair_design(engine.generate_layout(requirements))
+        self.assertFalse(report["critical_errors"], report["critical_errors"])
+        lower, upper = design["floors"]
+        bathroom = next(room for room in lower["rooms"] if room["type"] == "bathroom")
+        self.assertLessEqual(bathroom["width"] * bathroom["length"], 7)
+        stairs = lower["stairs"][0]
+        self.assertGreaterEqual(stairs["access_depth"], 1.35)
+        entry = next(door for door in lower["doors"] if door["type"] == "main_entrance")
+        self.assertLess(abs(entry["position"]["x"] - stairs["position"]["x"]), 3.5)
+        hall = next(room for room in upper["rooms"] if room["type"] == "hallway")
+        bedrooms = sorted((r for r in upper["rooms"] if r["type"] == "bedroom"), key=lambda r: r["position"]["x"])
+        self.assertAlmostEqual(bedrooms[0]["position"]["x"]+bedrooms[0]["width"], bedrooms[1]["position"]["x"])
+        for bedroom in bedrooms:
+            self.assertLessEqual(bedroom["width"] * bedroom["length"], 22)
+            self.assertTrue(any({hall["id"], bedroom["id"]}.issubset(door["connected_room_ids"])
+                                for door in upper["doors"]))
+        constraints = infer_layout_constraints("Use a 4 x 4 m bathroom on an 18 x 20 m plot.")
+        explicit = engine.generate_layout({**requirements, "room_dimensions": constraints["room_dimensions"]})
+        sized = next(room for room in explicit["rooms"] if room["type"] == "bathroom")
+        self.assertEqual((4, 4), (sized["width"], sized["length"]))
+
     def test_double_storey_request_retains_plot_orientation_and_all_rooms(self):
         constraints = infer_layout_constraints(DOUBLE_STOREY_PROMPT)
         self.assertEqual({"width": 7.62, "depth": 12.192}, constraints["plot"])

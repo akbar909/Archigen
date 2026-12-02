@@ -15,24 +15,102 @@ from utils.architectural_schema_v3 import (
 )
 from utils.stair_geometry import minimum_stair_dimensions
 from utils.compact_home_layout import plan_compact_home
+from utils.architectural_concepts import STRATEGIES, STYLE_PROFILES, design_similarity, normalize_style
+from utils.layout_concept_packing import pack_concept
+from utils.residential_room_sizing import add_upper_gallery, size_rooms
+from utils.upper_floor_projection import normalize_projection, project_upper_floor
 
 class LayoutGenerationMixin:
     def generate_layout(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
+        """Prefer validated concept candidates and retain the proven compact solver."""
+        style = normalize_style(requirements.get("style", "modern"))
+        profile = STYLE_PROFILES.get(style)
+        wanted = requirements.get("layout_strategy")
+        if wanted not in STRATEGIES:
+            wanted = profile[1] if profile else None
+        projection = requirements.get("upper_projection")
+        if isinstance(projection, dict) and projection.get("mode") != "none" and not wanted:
+            wanted = "central"
+        if not wanted or requirements.get("compact_layout"):
+            return self._generate_sized_layout(requirements)
+
+        from utils.architectural_preflight import validate_and_repair_design
+
+        previous = requirements.get("reference_design")
+        previous = previous if isinstance(previous, dict) and previous.get("architecture") else None
+        alternatives = list(dict.fromkeys((wanted, "central", "mixed")))
+        for strategy in alternatives:
+            candidates = []
+            variants = (1, 0) if style in {"brutalist", "contemporary"} and int(requirements.get("floors", 1)) > 1 else (0, 1)
+            for variant in variants:
+                try:
+                    draft = self._generate_sized_layout(requirements, strategy, variant)
+                    draft, report = validate_and_repair_design(draft)
+                    if not report["critical_errors"]:
+                        candidates.append(draft)
+                except ValueError:
+                    continue
+            if candidates:
+                def score(candidate):
+                    architecture = candidate["architecture"]
+                    missed = len(architecture["adjacency_preferences"]) - architecture["adjacency_matched"]
+                    return (
+                        missed,
+                        1-architecture["wet_core_alignment"],
+                        design_similarity(previous, candidate) if previous else 0,
+                    )
+
+                chosen = min(candidates, key=score)
+                chosen["architecture"]["requested_strategy"] = wanted
+                if previous:
+                    chosen["architecture"]["similarity_to_reference"] = round(design_similarity(previous, chosen), 3)
+                return chosen
+        fallback = self._generate_sized_layout(requirements)
+        fallback["architecture"]["requested_strategy"] = wanted
+        return fallback
+
+    def _generate_sized_layout(self, requirements, strategy=None, variant=0):
+        from utils.architectural_preflight import validate_and_repair_design
+
+        explicit_dimensions = requirements.get("room_dimensions")
+        if explicit_dimensions or not requirements.get("compact_layout"):
+            try:
+                sized = self._generate_layout(requirements, strategy, variant, size_residential_rooms=True)
+                sized, report = validate_and_repair_design(sized)
+                if not report["critical_errors"]:
+                    return sized
+            except ValueError:
+                if explicit_dimensions:
+                    raise
+            if explicit_dimensions:
+                raise ValueError("The requested room dimensions could not be fitted with clear access and floor support.")
+        fallback = self._generate_layout(requirements, strategy, variant)
+        fallback, report = validate_and_repair_design(fallback)
+        requested_projection = fallback["architecture"]["upper_projection"]["mode"] != "none"
+        projection_errors = [message for message in report["critical_errors"]
+                             if requested_projection or "projection" in message.lower()]
+        if projection_errors:
+            raise ValueError(projection_errors[0])
+        return fallback
+
+    def _generate_layout(self, requirements, strategy=None, variant=0, size_residential_rooms=False):
         """
         Generates a complete Architectural JSON v3.0 document from high-level requirements.
         """
         proj_name = requirements.get("project_name", "ArchiGen Residential Home")
-        style = str(requirements.get("style", "modern")).lower()
-        if style == "minimal":
-            style = "minimalist"
+        style = normalize_style(requirements.get("style", "modern"))
         if style not in VALID_STYLES:
             style = "modern"
+        profile = STYLE_PROFILES.get(style)
 
         orientation = str(requirements.get("orientation", "south")).lower()
         if orientation not in VALID_ORIENTATIONS:
             orientation = "south"
+        projection = normalize_projection(requirements.get("upper_projection"), orientation)
 
         floors_count = int(requirements.get("floors", 1))
+        if projection["mode"] != "none" and floors_count < 2:
+            raise ValueError("An upper-floor projection requires at least two storeys.")
         if floors_count < 1 or floors_count > 4:
             raise ValueError(
                 f"Requested {floors_count} floors, but this residential generator supports 1 to 4 floors."
@@ -98,26 +176,40 @@ class LayoutGenerationMixin:
                         "raw": {"id": f"stair_lobby_l{level}", "floor": level,
                                 "notes": "Reserved vertical circulation"},
                     })
-        compact_plan = plan_compact_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation) if requirements.get("compact_layout") else None
+        compact_plan = plan_compact_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation) if requirements.get("compact_layout") and not requirements.get("room_dimensions") else None
         rooms_by_level: List[List[Dict[str, Any]]] = compact_plan[0] if compact_plan else []
         for level, room_group in enumerate([] if compact_plan else room_groups):
-            level_rooms, _ = self._layout_floor_rooms(
-                room_types=room_group,
-                bldg_w=bldg_w,
-                bldg_d=bldg_d,
-                sb_left=sb_left,
-                sb_front=sb_front,
-                floor_idx=level,
-                has_stairs=False,
-                style=style,
-                wall_t=wall_t,
-            )
+            if strategy:
+                level_rooms = pack_concept(
+                    self, room_group, strategy, bldg_w, bldg_d, sb_left, sb_front,
+                    level, variant, orientation,
+                )
+            else:
+                level_rooms, _ = self._layout_floor_rooms(
+                    room_types=room_group, bldg_w=bldg_w, bldg_d=bldg_d,
+                    sb_left=sb_left, sb_front=sb_front, floor_idx=level,
+                    has_stairs=False, style=style, wall_t=wall_t,
+                )
+            if not compact_plan:
+                for room in level_rooms:
+                    if room["type"] in {"balcony", "terrace"}:
+                        room["open_air"] = True
             self._namespace_floor_room_ids(level_rooms, level)
             rooms_by_level.append(level_rooms)
 
+        if projection["mode"] != "none":
+            project_upper_floor(rooms_by_level[0], rooms_by_level[1], projection)
+
         stair_core = compact_plan[1] if compact_plan else self._find_aligned_stair_core(
             rooms_by_level, sb_left, sb_front, bldg_w, bldg_d, floor_h,
+            access_depth=1.35 if size_residential_rooms else 1.0,
         ) if floors_count > 1 else None
+        if size_residential_rooms and not compact_plan:
+            if stair_core:
+                for level, rooms in enumerate(rooms_by_level[1:], 1):
+                    add_upper_gallery(self, rooms, stair_core, level)
+            size_rooms(rooms_by_level, stair_core, orientation, conservative=floors_count == 1 and not strategy,
+                       requested=requirements.get("room_dimensions") or ())
         connection_preferences = requirements.get("connection_preferences", [])
         floors_data = []
         for level, level_rooms in enumerate(rooms_by_level):
@@ -125,6 +217,7 @@ class LayoutGenerationMixin:
             elevation = round(level * floor_h, 3)
             walls = self._compute_floor_walls(
                 level_rooms, wall_t, sb_left, sb_front, bldg_w, bldg_d,
+                use_footprint=bool(strategy) or size_residential_rooms,
             )
             self._namespace_floor_wall_ids(walls, level)
             doors = self._generate_doors(
@@ -132,8 +225,11 @@ class LayoutGenerationMixin:
                 connection_preferences=connection_preferences,
                 stair_zones=[{**stair_core, "dimensions": stair_core["opening_dimensions"] if level > 0 else stair_core["dimensions"]}] if stair_core else None,
                 entrance_side=orientation,
+                open_plan=strategy == "open_plan",
+                check_exterior_path=bool(strategy) or size_residential_rooms,
+                prefer_stair_entry=size_residential_rooms,
             )
-            windows = self._generate_windows(
+            windows = self._generate_concept_windows(level_rooms, walls, orientation, profile[-1] if profile else 1) if strategy or (size_residential_rooms and floors_count > 1) else self._generate_windows(
                 level_rooms, walls, bldg_w, bldg_d, sb_left, sb_front,
             )
             self._namespace_floor_opening_ids(doors, windows, level)
@@ -187,14 +283,14 @@ class LayoutGenerationMixin:
         ground_doors = floors_data[0]["doors"]
 
         # 5. Roof Structure
-        roof_type = requirements.get("roof_type") or ("parapet" if style in ["modern", "minimalist"] else "gable")
+        roof_type = requirements.get("roof_type") or (profile[0] if profile else "parapet" if style in ["modern", "minimalist"] else "gable")
         top_elevation = floor_h * floors_count
         roof_data = {
             "type": roof_type,
             "elevation": top_elevation,
-            "height": 0.9 if roof_type == "parapet" else 1.8,
-            "overhang": 0.35,
-            "material": "concrete_slab" if roof_type == "parapet" else "dark_shingle",
+            "height": {"flat": .22, "parapet": .90, "gable": 1.55, "hip": 1.30, "shed": 1.05}.get(roof_type, .22),
+            "overhang": .48 if style in {"tropical", "scandinavian"} else .20,
+            "material": "concrete_slab" if roof_type in {"flat", "parapet"} else "terracotta" if style == "mediterranean" else "dark_shingle",
         }
 
         # 6. Exterior Features
@@ -321,6 +417,12 @@ class LayoutGenerationMixin:
             "furniture": top_furniture,
             "roof": roof_data,
             "exterior": exterior_data,
+            "architecture": {
+                "layout_strategy": strategy or "existing",
+                "upper_projection": projection,
+                "circulation": {"courtyard": "ring", "linear": "gallery"}.get(strategy, "spine" if strategy else "existing"),
+                "adjacency_preferences": [list(pair) for pair in connection_preferences if isinstance(pair, (tuple, list)) and len(pair) == 2],
+            },
             "validation": {
                 "status": "valid",
                 "errors": [],
@@ -584,12 +686,13 @@ class LayoutGenerationMixin:
         bldg_w: float,
         bldg_d: float,
         floor_height: float,
+        access_depth: float = 1.0,
     ) -> Dict[str, Any]:
         """Find one clear vertical core contained inside a room on every floor."""
         minimum = minimum_stair_dimensions("u_shaped", rise=floor_height, clear_width=1.0)
         stair_w = max(2.20, minimum["width"])
         stair_d = round(minimum["depth"] + .10, 2)
-        margin, access_depth = .20, minimum["clear_width"]
+        margin = .20
         candidates: List[Tuple[float, float, float]] = []
         x = sb_left + margin
         while x + stair_w + margin <= sb_left + bldg_w + 0.001:

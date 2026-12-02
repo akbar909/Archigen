@@ -24,7 +24,8 @@ class OpeningsMixin:
         sb_left: float,
         sb_front: float,
         bldg_w: float,
-        bldg_d: float
+        bldg_d: float,
+        use_footprint: bool = False,
     ) -> List[Dict[str, Any]]:
         """
         Extracts unique, clean shared architectural walls.
@@ -80,7 +81,7 @@ class OpeningsMixin:
                     (axis == "h" and (abs(fixed - sb_front) < 0.05 or abs(fixed - (sb_front + bldg_d)) < 0.05)) or
                     (axis == "v" and (abs(fixed - sb_left) < 0.05 or abs(fixed - (sb_left + bldg_w)) < 0.05))
                 )
-                is_ext = len(connected) == 1 and on_boundary
+                is_ext = len(connected) == 1 and (use_footprint or on_boundary)
                 signature = (axis, fixed, z, tuple(connected), is_ext, side)
                 if atomic and atomic[-1]["signature"] == signature and abs(atomic[-1]["end"] - start) < 0.01:
                     atomic[-1]["end"] = end
@@ -112,9 +113,9 @@ class OpeningsMixin:
                 "height": 3.0,
                 "connected_rooms": item["connected"],
             })
-        open_balconies = {room["id"] for room in rooms if room.get("open_air") and room.get("type") == "balcony"}
+        open_balconies = {room["id"] for room in rooms if room.get("open_air")}
         for wall in walls:
-            if wall["type"] == "exterior" and set(wall["connected_rooms"]).issubset(open_balconies):
+            if set(wall["connected_rooms"]).issubset(open_balconies):
                 wall["height"] = wall["dimensions"]["height"] = 1.10
                 wall["role"] = "balcony_guard"
         return walls
@@ -129,6 +130,9 @@ class OpeningsMixin:
         connection_preferences: Optional[List[List[str]]] = None,
         stair_zones: Optional[List[Dict[str, Any]]] = None,
         entrance_side: str = "south",
+        open_plan: bool = False,
+        check_exterior_path: bool = False,
+        prefer_stair_entry: bool = False,
     ) -> List[Dict[str, Any]]:
         """Create openings only on real shared wall segments.
 
@@ -163,6 +167,8 @@ class OpeningsMixin:
         shared: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
         exterior: Dict[str, List[Dict[str, Any]]] = {}
         for wall in walls:
+            if wall.get("role") == "balcony_guard":
+                continue
             connected = [str(value) for value in wall.get("connected_rooms", []) if str(value) in room_map]
             if len(connected) >= 2:
                 # A narrow incidental contact is not a usable doorway. Treating
@@ -253,6 +259,25 @@ class OpeningsMixin:
         # Build the circulation tree from usable doorways. A long shared wall
         # at the back of a compact stair lobby is not a usable connection when
         # the stair landing occupies the whole approach to it.
+        def reaches_road(wall, room, side):
+            if not check_exterior_path:
+                return True
+            horizontal = side in {"south", "north"}
+            fixed, along = ("y", "x") if horizontal else ("x", "y")
+            fixed_span, along_span = ("depth", "width") if horizontal else ("width", "depth")
+            edge = wall["start"][fixed]
+            center = (wall["start"][along]+wall["end"][along])/2
+            for other in rooms:
+                if other is room or other.get("open_air"):
+                    continue
+                p, d = other["position"], other["dimensions"]
+                if not p[along]-.22 < center < p[along]+d[along_span]+.22:
+                    continue
+                if ((side in {"north", "east"} and p[fixed]+d[fixed_span] > edge+.02)
+                        or (side in {"south", "west"} and p[fixed] < edge-.02)):
+                    return False
+            return True
+
         if stair_zones:
             for pair, pair_walls in list(shared.items()):
                 room = door_room(pair)
@@ -284,6 +309,7 @@ class OpeningsMixin:
                     or (not has_public_entry_room and type_group(room) in {"bedroom", "home_office"}))
                 for wall in exterior.get(str(room["id"]), [])
                 if side_for(room, wall) == entrance_side and wall_length(wall) >= 1.20
+                and reaches_road(wall, room, entrance_side)
                 and clears_stairs(
                     wall, opening_on_wall(wall, room, min(1.10, wall_length(wall) - 0.40), near_corner=False)[1],
                     min(1.10, wall_length(wall) - 0.40), room,
@@ -295,7 +321,16 @@ class OpeningsMixin:
                     "a living room, foyer, or circulation space. Move a public room to that "
                     "frontage or revise the room layout."
                 )
-            _, _, _, entry, host = min(candidates, key=lambda value: value[:3])
+            def entrance_score(value):
+                priority, _, _, room, wall = value
+                if not (prefer_stair_entry and stair_zones):
+                    return value[:3]
+                position = opening_on_wall(wall, room, min(1.10, wall_length(wall) - .40), near_corner=False)[1]
+                a = stair_approach_box(stair_zones[0])
+                distance = math.hypot(position["x"]-(a[0]+a[2])/2, position["y"]-(a[1]+a[3])/2)
+                return distance + priority*.2, *value[:3]
+
+            _, _, _, entry, host = min(candidates, key=entrance_score)
             width = min(1.10, wall_length(host) - 0.40)
             side, position = opening_on_wall(host, entry, width, near_corner=False)
             doors.append({
@@ -375,6 +410,14 @@ class OpeningsMixin:
                 if match:
                     select_pair(str(first["id"]), str(match["id"]))
 
+        open_pairs = set()
+        if open_plan:
+            for pair, hosts in shared.items():
+                types = {type_group(room_map[rid]) for rid in pair}
+                if len(types) == 2 and types <= {"living_room", "dining_room", "kitchen"} and max(map(wall_length, hosts)) >= 2.7:
+                    select_pair(*pair)
+                    open_pairs.add(pair)
+
         # Build one intentional circulation tree instead of selecting a door
         # independently for every room. Independent selection produced cycles
         # and placed two or three doors in compact bedrooms/garages, leaving no
@@ -447,8 +490,9 @@ class OpeningsMixin:
             # One public door per bedroom, in addition to its private ensuite.
             # Connecting the graph through a bedroom is not public circulation.
             terminal_types.add("bedroom")
-        if any(room.get("layout_profile") == "compact_residential" for room in rooms):
+        if any(room.get("layout_profile") == "compact_residential" or room.get("open_air") for room in rooms):
             terminal_types.add("balcony")
+            terminal_types.update({"terrace", "garden"})
         public_degree = {rid: 0 for rid in room_map}
         for first, second in selected:
             if private_ensuite_owner(first) == second or private_ensuite_owner(second) == first:
@@ -485,17 +529,46 @@ class OpeningsMixin:
             primary = str(room["id"])
             width = min(0.85 if type_group(room) == "bathroom" or type_group(room_map[second]) == "bathroom" else 0.90,
                         max(0.65, wall_length(host) - 0.40))
-            side, position = opening_on_wall(host, room, width)
+            passage = (first, second) in open_pairs
+            if passage:
+                width = min(3.20, round(wall_length(host)-.55, 2))
+            side, position = opening_on_wall(host, room, width, near_corner=not passage)
             doors.append({
                 "id": f"door_{first}_{second}", "roomId": primary, "room_id": primary,
                 "connected_room_ids": [first, second], "wall_id": host["id"],
                 "wall": {"south": "front", "north": "back", "west": "left", "east": "right"}[side],
-                "wall_side": side, "type": "interior_door", "position": position,
-                "width": width, "height": 2.10, "swing": "inward_right",
+                "wall_side": side, "type": "open_passage" if passage else "interior_door", "position": position,
+                "width": width, "height": 2.40 if passage else 2.10, "swing": "inward_right",
                 "stair_clearance_positioned": bool(stair_zones),
             })
 
         return doors
+
+    def _generate_concept_windows(self, rooms, walls, orientation, scale):
+        window_specs = []
+        by_id = {room["id"]: room for room in rooms}
+        for wall in walls:
+            if wall.get("role") == "balcony_guard" or wall["type"] != "exterior":
+                continue
+            room = by_id[wall["connected_rooms"][0]]
+            if room.get("open_air") or room["type"] in {"garage", "hallway", "stair_lobby", "corridor", "closet", "storage_room"}:
+                continue
+            a, b = wall["start"], wall["end"]
+            span = math.hypot(b["x"]-a["x"], b["y"]-a["y"])
+            if span < 1.45:
+                continue
+            bath = "bath" in room["type"]
+            principal = room["type"] in {"living_room", "dining_room"} and wall["side"] == orientation
+            sill = 1.4 if bath else .65 if principal else .9
+            width = min(span-.55, (.8 if bath else 2.45 if principal else 1.55)*scale)
+            height = .65 if bath else 1.85 if principal else 1.25
+            window_specs.append({
+                "id": f"win_{wall['id']}", "wall_id": wall["id"], "wall_side": wall["side"],
+                "room_id": room["id"], "roomId": room["id"],
+                "position": {"x": round((a["x"]+b["x"])/2, 2), "y": round((a["y"]+b["y"])/2, 2), "z": round(a["z"]+sill, 2)},
+                "width": round(width, 2), "height": height, "sill_height": sill,
+            })
+        return window_specs
 
     def _generate_windows(
         self,
