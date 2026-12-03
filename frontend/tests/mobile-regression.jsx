@@ -20,7 +20,7 @@ window.mobileAuth = useAuthStore
 window.mobileFlashes = []
 new MutationObserver(() => {
   const viewer = document.querySelector('.viewer-container')
-  if (viewer?.getAttribute('aria-busy') === 'true' && viewer.querySelector('.viewer-editor-actions, .room-navigator, .walkthrough-touch-controls')) window.mobileFlashes.push('controls before readiness')
+  if (viewer?.querySelector('[aria-busy="true"]') && viewer.querySelector('.viewer-editor-actions, .room-navigator, .walkthrough-touch-controls')) window.mobileFlashes.push('controls before readiness')
 }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-busy'] })
 createRoot(document.getElementById('root')).render(<MemoryRouter initialEntries={['/app/projects/mobile/versions/v1']}>
   <Routes><Route path="/app/projects/:projectId/versions/:versionId" element={<DashboardPage />} /></Routes>

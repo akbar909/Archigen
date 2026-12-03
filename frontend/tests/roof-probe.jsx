@@ -65,7 +65,7 @@ export default function RoofProbe({ controlsRef, targetPos, targetCamPos, select
       }
       return { position: camera.position.toArray(), fov: camera.fov, direction: camera.getWorldDirection(new THREE.Vector3()).toArray(),
         target: controlsRef.current.target.toArray(), selectionType: selection?.type, roomId: selection?.roomId,
-        selectedPrimitive: Boolean(selection?.surfaceObject), points, reference }
+        selectedPrimitive: Boolean(selection?.surfaceObject), selectedObjectPosition: selection?.object?.position.toArray(), points, reference }
     }
   }, [camera, gl, controlsRef, selection])
   useFrame(() => {

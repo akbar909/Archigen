@@ -1,12 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { mountWallFixture } from './fixtureMounting.js'
+import { furnitureCatalogAsset, mountWallFixture } from './fixtureMounting.js'
 import { replacementPlacement } from './replacementPlacement.js'
 import { createAssetPlacement } from './assetPlacement.js'
 
 const room={id:'bathroom',position:{x:0,y:0,z:0},dimensions:{width:3,depth:3,height:3}}
 const shower={id:'shower_set_02',category:'shower',mounting:{surface:'wall',default_height:.95,orientation_version:1},dimensions:{width:.527,depth:.827,height:1.35}}
+test('a saved white shower resolves to the catalog default while an explicit swap is kept', () => {
+  const defaultShower = { ...shower, id: 'shower_high_poly_01', model_path: '/assets/shower_high_poly_01.glb' }
+  const item = { id: 'shower', asset_id: 'shower_001', category: 'shower', anchor_wall: 'south',
+    position: { x: 1.5, y: .5, z: 0 }, dimensions: { width: .9, depth: .9, height: 2 } }
+  const assets = [shower, defaultShower]
+  const mounted = mountWallFixture(item, room, furnitureCatalogAsset(item, assets))
+  assert.equal(mounted.asset_id, defaultShower.id)
+  assert.equal(mounted.model_path, defaultShower.model_path)
+  assert.equal(mounted.wall_side, 'back')
+  assert.equal(mounted.mount_height, .95)
+  assert.equal(furnitureCatalogAsset({ ...item, asset_id: shower.id }, assets), shower)
+})
 test('legacy floor shower becomes a wall fixture with a sensible height and preserves saved height nudges',()=>{
   const item={id:'shower',asset_id:shower.id,category:'shower',anchor_wall:'north',position:{x:1.5,y:2.5,z:0},dimensions:{width:1,depth:1,height:2.1}}
   const mounted=mountWallFixture(item,room,shower)

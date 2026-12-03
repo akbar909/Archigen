@@ -59,6 +59,7 @@ const buffer = await new GLTFExporter().parseAsync(scene, { binary: true })
 const design = { rooms, furniture: [], floors: [{ id: 'floor_0', level: 0, rooms }], layout_approved: true,
   glb_url: URL.createObjectURL(new Blob([buffer], { type: 'model/gltf-binary' })) }
 useProjectStore.setState({ design, persistedDesign: structuredClone(design), activeProjectId: 'roof_test', activeVersionId: 'v1', isDirty: false })
+window.roofAssets = () => useProjectStore.getState().design.exterior?.assets || []
 function App() {
   const current = useProjectStore((state) => state.design)
   return <div style={{ width: '100vw', height: '100vh' }}><Viewer3D design={current} /></div>

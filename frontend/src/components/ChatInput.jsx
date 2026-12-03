@@ -5,6 +5,7 @@ import {
   Check,
   ChevronUp,
   Cpu,
+  Monitor,
   Factory,
   Landmark,
   Leaf,
@@ -34,6 +35,12 @@ const QUICK_PROMPTS = [
   'Mediterranean villa with inner courtyard',
 ]
 
+const GENERATION_MODELS = [
+  { id: 'gemini', label: 'Gemini', icon: Sparkles },
+  { id: 'deepseek', label: 'DeepSeek', icon: Cpu },
+  { id: 'ollama', label: 'Ollama Local', icon: Monitor },
+]
+
 export default function ChatInput({ onSend, onOpenWizard, loading, disabled, showQuickPrompts = true }) {
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState('modern')
@@ -45,7 +52,7 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
   const dropupRef = useRef(null)
   const selectedStyle = STYLE_CATEGORIES.find(category => category.id === style)
   const StyleIcon = selectedStyle.icon
-  const modelLabel = provider === 'deepseek' ? 'DeepSeek' : 'Gemini'
+  const modelLabel = GENERATION_MODELS.find(model => model.id === provider).label
 
   useEffect(() => {
     if (!dropup) return
@@ -96,10 +103,11 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
     ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'
   }, [prompt])
 
-  const handleSubmit = () => {
-    if (!prompt.trim() || loading || disabled || improving) return
-    onSend({ prompt: prompt.trim(), style, provider, timeout: 120 })
-    setPrompt('')
+  const handleSubmit = async () => {
+    const draft = prompt
+    if (!draft.trim() || loading || disabled || improving) return
+    const result = await onSend({ prompt: draft.trim(), style, provider, timeout: 120 })
+    if (result?.versionId) setPrompt(current => current === draft ? '' : current)
   }
 
   const handleImprove = async () => {
@@ -232,10 +240,7 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
               <Icon size={16} /> <span>{label}</span> {style === id && <Check size={15} />}
             </button>
           )) : <>
-            {[
-              { id: 'gemini', label: 'Gemini', icon: Sparkles },
-              { id: 'deepseek', label: 'DeepSeek', icon: Cpu },
-            ].map(({ id, label, icon: Icon }) => (
+            {GENERATION_MODELS.map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" aria-pressed={provider === id} onClick={() => {
                 setProvider(id)
                 setDropup(null)

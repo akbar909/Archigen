@@ -18,6 +18,8 @@ from utils.blender_service import generate_3d_house_model, BlenderGenerationErro
 from config import AWS_S3_BUCKET, BLENDER_TIMEOUT_SECONDS
 from utils.s3_storage import get_s3_client, resolve_s3_url_to_presigned
 from utils.gemini import (
+    DESIGN_PROVIDERS,
+    DESIGN_PROVIDER_ERROR,
     GeminiSchemaValidationError,
     GeminiTemporaryUnavailableError,
     build_generation_prompt,
@@ -242,8 +244,8 @@ def generate_version(project_id: str):
     prompt = prompt.strip()
     style  = data.get("style", project.get("style", "modern"))
     provider = data.get("provider", "gemini")
-    if provider not in ("gemini", "deepseek"):
-        return jsonify({"error": "Choose Gemini or DeepSeek."}), 400
+    if provider not in DESIGN_PROVIDERS:
+        return jsonify({"error": DESIGN_PROVIDER_ERROR}), 400
     base_version_id = data.get("base_version_id")
 
     try:
@@ -430,8 +432,8 @@ def generate_design_legacy():
     prompt = prompt.strip()
     style  = data.get("style", "modern")
     provider = data.get("provider", "gemini")
-    if provider not in ("gemini", "deepseek"):
-        return jsonify({"error": "Choose Gemini or DeepSeek."}), 400
+    if provider not in DESIGN_PROVIDERS:
+        return jsonify({"error": DESIGN_PROVIDER_ERROR}), 400
     timeout = data.get("timeout", 120)
 
     try:

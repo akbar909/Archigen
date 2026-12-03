@@ -1,12 +1,12 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import * as THREE from 'three'
 import { Environment, Html, OrbitControls, TransformControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { Check, Loader2, Pencil, Sparkles } from 'lucide-react'
+import { Check, CircleAlert, Loader2, Pencil, Sparkles } from 'lucide-react'
 
 import { CharacterAvatar, CameraController } from './CharacterAvatar'
-import { BlenderErrorBoundary, BlenderHouseModel, BlenderLoadingFallback } from './BlenderModel'
+import { BlenderErrorBoundary, BlenderHouseModel } from './BlenderModel'
 import RoomVolume from './RoomVolume'
 import ViewerOverlay from './ViewerOverlay'
 import FloorPlanVectorViewer from '../FloorPlanVectorViewer'
@@ -29,9 +29,44 @@ try {
   // Ignore if preload is not available or offline
 }
 
+function SavedModelStatus({ failed, onRetry }) {
+  const [showRetry, setShowRetry] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowRetry(true), 15000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div className="absolute inset-0 z-10 grid place-items-center bg-[#0b0f17] p-4">
+      <div className="viewer-loading-card w-full max-w-xs rounded-2xl border border-white/10 bg-[#121923] px-5 py-6 text-center text-slate-100 shadow-xl">
+        <div role={failed ? 'alert' : 'status'}>
+          {failed ? (
+            <CircleAlert aria-hidden="true" size={28} className="mx-auto mb-3 text-rose-400" />
+          ) : (
+            <Loader2 aria-hidden="true" size={28} className="mx-auto mb-3 text-emerald-400 motion-safe:animate-spin" />
+          )}
+          <p className="text-sm font-semibold">{failed ? 'Couldn’t open the 3D model' : 'Opening 3D model…'}</p>
+          {failed && <p className="mt-1 text-xs leading-relaxed text-slate-400">Reload the saved model to request a fresh download link.</p>}
+        </div>
+        {(failed || showRetry) && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-4 rounded-lg border border-emerald-400/30 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+          >
+            Reload saved model
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function ViewerStage({ state }) {
   const [isCameraDragging, setIsCameraDragging] = useState(false)
   const [previewObject, setPreviewObject] = useState(null)
+  const [failedModelKey, setFailedModelKey] = useState(null)
   const {
     containerRef, touchMoveRef, controlsBlocked,
     isFullscreen,
@@ -131,6 +166,9 @@ export default function ViewerStage({ state }) {
 
   const is3DReady = Boolean(glbUrl && isModelRendered && !isGenerating3D)
   const isVector = viewMode === 'plan' && planSubMode === 'vector'
+  const modelKey = JSON.stringify([activeVersionId, glbUrl, modelReloadKey])
+  const modelFailed = failedModelKey === modelKey
+  const showModelStatus = !isVector && Boolean(rawGlbUrl) && viewSource !== 'threejs' && !isGenerating3D && !is3DReady
   const editorOpen = is3DReady && isEditing3D && Boolean(selectedEntity)
   const roofEditing = is3DReady && isEditing3D && !pendingPlacement && ['roof', 'ceiling'].includes(selectedEntity?.type)
 
@@ -138,7 +176,6 @@ export default function ViewerStage({ state }) {
     <div
       ref={containerRef}
       className={`viewer-container ${isVector ? 'cad-vector-active' : ''} ${editorOpen ? 'editor-open' : ''} ${viewMode === 'walkthrough' ? 'walkthrough-active' : ''}`}
-      aria-busy={!isVector && Boolean(rawGlbUrl) && !is3DReady}
       style={{
         position: 'relative',
         width: '100%',
@@ -150,10 +187,12 @@ export default function ViewerStage({ state }) {
         boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
       }}
     >
-      {!isVector && rawGlbUrl && !glbUrl && (
-        <div role="status" className="absolute inset-0 z-10 grid place-items-center bg-[#0b0f17] text-sm text-slate-200">
-          Loading saved 3D model…
-        </div>
+      {showModelStatus && (
+        <SavedModelStatus
+          key={`${activeVersionId}:${modelReloadKey}`}
+          failed={modelFailed}
+          onRetry={handleReloadSavedModel}
+        />
       )}
       {/* 2D Vector CAD Floor Plan View */}
       {viewMode === 'plan' && planSubMode === 'vector' ? (
@@ -172,6 +211,7 @@ export default function ViewerStage({ state }) {
         </div>
       ) : (
         <Canvas
+          aria-busy={showModelStatus && !modelFailed}
           shadows
           dpr={[1, 1.25]}
           camera={{ position: [22, 22, 28], fov: 44, near: 0.05, far: 350 }}
@@ -215,11 +255,13 @@ export default function ViewerStage({ state }) {
           {/* ── Photorealistic Architectural House Model: Cloud Blender GLB ── */}
           {glbUrl && viewSource !== 'threejs' ? (
             <BlenderErrorBoundary
-              key={`${glbUrl}:${modelReloadKey}`}
-              onError={handleBlenderError}
-              onRetry={handleReloadSavedModel}
+              key={modelKey}
+              onError={(error) => {
+                setFailedModelKey(modelKey)
+                handleBlenderError(error)
+              }}
             >
-              <Suspense fallback={<BlenderLoadingFallback onRetry={handleReloadSavedModel} />}>
+              <Suspense fallback={null}>
                 <BlenderHouseModel
                   url={glbUrl}
                   onRoomsDetected={setDetectedRooms}

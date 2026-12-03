@@ -1,8 +1,7 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { Html, useGLTF, useProgress } from '@react-three/drei'
-import { Sparkles, RotateCw } from 'lucide-react'
+import { useGLTF } from '@react-three/drei'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { canApplyAccentColor, prepareAssetModel } from '../../utils/assetModel'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -197,10 +196,10 @@ function LoadedBlenderReplacementAsset({ item, modelUrl, visible, isSelected, on
 export class BlenderErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { hasError: false, error: null }
+    this.state = { hasError: false }
   }
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error }
+  static getDerivedStateFromError() {
+    return { hasError: true }
   }
   componentDidCatch(error) {
     console.warn('[Viewer3D] Error loading Blender GLB model:', error)
@@ -209,147 +208,8 @@ export class BlenderErrorBoundary extends Component {
     }
   }
   render() {
-    if (this.state.hasError) {
-      return (
-        <Html center style={{ pointerEvents: 'auto', transform: 'translate3d(-50%, -80px, 0)' }}>
-          <div
-            style={{
-              background: 'rgba(18, 18, 18, 0.95)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(239, 68, 68, 0.4)',
-              borderRadius: 14,
-              padding: '20px 26px',
-              textAlign: 'center',
-              color: '#f87171',
-              maxWidth: 320,
-              boxShadow: '0 16px 48px rgba(0,0,0,0.8)',
-            }}
-          >
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 6 }}>
-              3D Model Loading Error
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.45, marginBottom: 14 }}>
-              The saved 3D model could not be loaded. Click below to request a fresh download link without regenerating it.
-            </div>
-            {this.props.onRetry && (
-              <button
-                type="button"
-                onClick={this.props.onRetry}
-                style={{
-                  background: '#10a37f',
-                  border: 'none',
-                  borderRadius: 8,
-                  color: 'white',
-                  padding: '8px 16px',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                }}
-              >
-                Reload Saved 3D Model
-              </button>
-            )}
-          </div>
-        </Html>
-      )
-    }
-    return this.props.children
+    return this.state.hasError ? null : this.props.children
   }
-}
-
-// ── Loading Fallback with Real-time Progress Bar ──────────────────────
-export function BlenderLoadingFallback({ onRetry }) {
-  // Loader notifications can fire synchronously during a Suspense render.
-  // Poll after commit so they cannot update a different rendering component.
-  const [progress, setProgress] = useState(0)
-  const [elapsed, setElapsed] = useState(0)
-
-  useEffect(() => {
-    const update = () => setProgress(useProgress.getState().progress || 0)
-    update()
-    const timer = setInterval(update, 150)
-    return () => clearInterval(timer)
-  }, [])
-
-  useEffect(() => {
-    const timer = setInterval(() => setElapsed((prev) => prev + 1), 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  const percent = Math.min(Math.round(progress || 0), 100)
-
-  return (
-    <Html center wrapperClass="viewer-loading-anchor" className="viewer-loading-content" style={{ pointerEvents: 'auto' }}>
-      <div
-        className="viewer-loading-card"
-        style={{
-          background: 'rgba(18, 18, 18, 0.96)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(16, 163, 127, 0.4)',
-          borderRadius: 16,
-          padding: '20px 28px',
-          color: '#10a37f',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 25px rgba(16, 163, 127, 0.2)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 12,
-          minWidth: 290,
-          zIndex: 100,
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: '0.92rem', color: '#f8fafc' }}>
-          <Sparkles size={18} className="animate-spin text-emerald-400" />
-          <span>{percent > 0 ? `Loading 3D Model (${percent}%)` : 'Initializing 3D Model…'}</span>
-        </div>
-
-        {/* Real-time download progress bar */}
-        <div style={{ width: '100%', height: 6, background: 'rgba(255,255,255,0.12)', borderRadius: 999, overflow: 'hidden' }}>
-          <div
-            style={{
-              width: `${Math.max(percent, 4)}%`,
-              height: '100%',
-              background: 'linear-gradient(90deg, #10a37f, #34d399)',
-              transition: 'width 0.2s ease',
-            }}
-          />
-        </div>
-
-        <div style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.72)', lineHeight: 1.4 }}>
-          {percent < 100
-            ? 'Downloading architecture, textures, and assets…'
-            : 'Rendering 3D architecture into viewport…'}
-        </div>
-
-        {/* Retry option if taking more than 15 seconds */}
-        {elapsed >= 15 && onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            style={{
-              marginTop: 4,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'rgba(16, 163, 127, 0.2)',
-              border: '1px solid rgba(16, 163, 127, 0.5)',
-              borderRadius: 8,
-              padding: '6px 14px',
-              fontSize: '0.75rem',
-              color: '#34d399',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            <RotateCw size={13} />
-            <span>Taking longer than expected? Reload</span>
-          </button>
-        )}
-      </div>
-    </Html>
-  )
 }
 
 export function BlenderHouseModel({
@@ -784,11 +644,12 @@ export function BlenderHouseModel({
     const hidden = new Set(hiddenFurnitureIds.map(String))
     const activeIds = new Set(furnitureItems.map((item) => String(item.id)))
     furnitureItems.forEach((item) => (item.suppressed_furniture_ids || []).forEach((id) => hidden.add(String(id))))
+    if (!showRoof) furnitureItems.filter((item) => item.roof_placed).forEach((item) => hidden.add(String(item.id)))
     cloneBundle.furnitureRoots.forEach((root, id) => {
       root.visible = Boolean(root.userData.__archgenEditorBaseVisible) && activeIds.has(String(id)) && !replacements.has(id) && !hidden.has(String(id))
       setSubtreePickable(root, root.visible)
     })
-  }, [cloneBundle, hiddenFurnitureIds, replacementItems, replacementKey, furnitureItems, replacementReady])
+  }, [cloneBundle, hiddenFurnitureIds, replacementItems, replacementKey, furnitureItems, replacementReady, showRoof])
 
   useEffect(() => {
     if (!cloneBundle) return
@@ -834,7 +695,6 @@ export function BlenderHouseModel({
   const preparing = !initialContentReady
   return (
     <>
-    {preparing && <BlenderLoadingFallback />}
     <group visible={!preparing}>
       <primitive
         object={cloneBundle.scene}
@@ -892,6 +752,7 @@ export function BlenderHouseModel({
             boundaryBounds: boundaryBox ? { minX: boundaryBox.min.x, maxX: boundaryBox.max.x, minY: -boundaryBox.max.z, maxY: -boundaryBox.min.z, base: boundaryBox.min.y, height: boundaryBox.max.y - boundaryBox.min.y } : null,
             opening: openingFromObject(surface.object),
             roomId: surface.type === 'ceiling' ? room?.id || null
+              : surface.type === 'roof' ? null
               : surface.type === 'ground' ? 'exterior_ground' : (surface.roomId || room?.id || null),
             wallId: wallSurface ? (surface.type === 'wall' ? surface.id : null) : null,
             wallSide,
@@ -929,9 +790,7 @@ export function BlenderHouseModel({
       {replacementItems.map((item) => {
         const key = `${item.id}:${item.model_path}`
         const original = cloneBundle.furnitureRoots.get(item.id)
-        const visible = original
-          ? Boolean(original.userData.__archgenEditorBaseVisible)
-          : true
+        const visible = (!item.roof_placed || showRoof) && (!original || Boolean(original.userData.__archgenEditorBaseVisible))
         return (
           <AssetLoadBoundary key={key} onError={() => setReplacementReady((current) => ({ ...current, [key]: false }))}>
           <Suspense fallback={null}>

@@ -21,6 +21,7 @@ from config import (
     GEMINI_MODEL,
     GEMINI_PROMPT_MODEL,
     GATEWAY_API_KEY,
+    OLLAMA_MODEL,
 )
 from utils.gemini_schema import SYSTEM_PROMPT
 from utils.gemini_layout import (
@@ -269,15 +270,24 @@ def _generate_gemini_text(generation_prompt: str, timeout: int) -> str:
         ) from exc
 
 
-def _generate_deepseek_text(prompt: str, timeout: int) -> str:
-    if not GATEWAY_API_KEY:
-        raise GeminiTemporaryUnavailableError("DeepSeek is missing its gateway key on the backend.")
+DESIGN_PROVIDERS = ("gemini", "deepseek", "ollama")
+DESIGN_PROVIDER_ERROR = "Choose Gemini, DeepSeek, or Ollama Local."
+
+
+def _generate_chat_text(
+    prompt: str, timeout: int, *, endpoint: str, api_key: str | None, model: str, provider_name: str,
+) -> str:
+    if api_key == "":
+        raise GeminiTemporaryUnavailableError(f"{provider_name} is missing its API key on the backend.")
+    headers = {"Accept": "application/json"}
+    if api_key is not None:
+        headers["Authorization"] = f"Bearer {api_key}"
     try:
         response = requests.post(
-            "https://100milionseek.top/v1/chat/completions",
-            headers={"Authorization": f"Bearer {GATEWAY_API_KEY}", "Accept": "application/json"},
+            endpoint,
+            headers=headers,
             json={
-                "model": "deepseek-v4.1-flash-free",
+                "model": model,
                 "messages": [
                     {"role": "system", "content": (
                         "Plan a residential design from the user's brief. Return only a JSON object with "
@@ -297,15 +307,15 @@ def _generate_deepseek_text(prompt: str, timeout: int) -> str:
             allow_redirects=False,
         )
     except requests.RequestException as exc:
-        raise GeminiTemporaryUnavailableError("Could not reach the DeepSeek gateway. Try again shortly.") from exc
+        raise GeminiTemporaryUnavailableError(f"Could not reach {provider_name}. Try again shortly.") from exc
     if not response.ok or response.is_redirect:
-        raise GeminiTemporaryUnavailableError(f"DeepSeek gateway returned HTTP {response.status_code}.")
+        raise GeminiTemporaryUnavailableError(f"{provider_name} returned HTTP {response.status_code}.")
     try:
         content = response.json()["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
-        raise GeminiTemporaryUnavailableError("DeepSeek returned an unexpected response.") from exc
+        raise GeminiTemporaryUnavailableError(f"{provider_name} returned an unexpected response.") from exc
     if not isinstance(content, str) or not content.strip():
-        raise GeminiTemporaryUnavailableError("DeepSeek returned an empty response.")
+        raise GeminiTemporaryUnavailableError(f"{provider_name} returned an empty response.")
     return content
 
 
@@ -316,8 +326,8 @@ def generate_home_design(
     layout_constraints: dict[str, Any] | None = None,
     provider: str = "gemini",
 ) -> dict[str, Any]:
-    if provider not in ("gemini", "deepseek"):
-        raise ValueError("Choose Gemini or DeepSeek.")
+    if provider not in DESIGN_PROVIDERS:
+        raise ValueError(DESIGN_PROVIDER_ERROR)
     authoritative_prompt = constraints_prompt or user_prompt
     if layout_constraints is None:
         layout_constraints = build_prompt_layout_constraints(authoritative_prompt)
@@ -330,7 +340,15 @@ def generate_home_design(
 
     if provider == "deepseek":
         # The compact brief keeps the gateway response focused on fields the solver consumes.
-        response_text = _generate_deepseek_text(user_prompt, timeout)
+        response_text = _generate_chat_text(
+            user_prompt, timeout, endpoint="https://100milionseek.top/v1/chat/completions",
+            api_key=GATEWAY_API_KEY, model="deepseek-v4.1-flash-free", provider_name="DeepSeek gateway",
+        )
+    elif provider == "ollama":
+        response_text = _generate_chat_text(
+            user_prompt, timeout, endpoint="http://127.0.0.1:11434/v1/chat/completions",
+            api_key=None, model=OLLAMA_MODEL, provider_name="Ollama Local",
+        )
     else:
         generation_prompt = user_prompt if "[DESIGN SPECIFICATION]" in user_prompt else build_generation_prompt(user_prompt)
         response_text = _generate_gemini_text(generation_prompt, timeout)

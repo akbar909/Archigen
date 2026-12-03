@@ -45,6 +45,7 @@ ROOM_ALIASES = {
     "office": "home_office",
     "study": "home_office",
     "garage": "garage",
+    "covered parking": "garage",
     "foyer": "foyer",
     "corridor": "corridor",
     "hallway": "corridor",
@@ -101,12 +102,12 @@ def _section_room_program(text: str) -> Dict[int, dict]:
     """
     headings = list(re.finditer(
         rf"\b(?P<floor>{FLOOR_TOKEN})\s*"
-        rf"(?:[:\u2014\u2013]\s*|(?:contains?|includes?|has|have)\s+)",
+        rf"(?:[:\u2014\u2013]\s*(?:\*{{1,2}}\s*)?(?:include\s+)?|(?:contains?|includes?|has|have)\s+)",
         text,
         re.IGNORECASE,
     ))
     result: Dict[int, dict] = {}
-    modifiers = r"small|compact|shared|family|front|rear|large|main|common|guest|attached|private|en[ -]?suite"
+    modifiers = r"small|compact|shared|family|front|rear|large|main|common|guest|full|attached|private|en[ -]?suite"
     room_pattern = re.compile(
         rf"^\s*(?:the\s+)?(?:(?P<count>{COUNT_TOKEN})\s+)?"
         rf"(?P<modifiers>(?:(?:{modifiers})\s+)*)"

@@ -8,10 +8,57 @@ sys.path.insert(0, os.path.join(ROOT, 'backend'))
 sys.path.insert(0, os.path.join(ROOT, 'blender', 'scripts'))
 from utils.asset_catalog import _entry, _local_keys
 from utils.blender_service import _aligned_wall_item, _canonical_blender_layout
+from utils.facade_assets import refresh_facade_assets
 from place_furniture import wall_mount_rotation
 
 
 class WallMountTests(unittest.TestCase):
+    def test_generated_facade_assets_mount_outward_and_clear_the_entrance(self):
+        for road, axis, cross, outward in [('south', 'x', 'y', -1), ('north', 'x', 'y', 1),
+                                            ('west', 'y', 'x', -1), ('east', 'y', 'x', 1)]:
+            with self.subTest(road=road):
+                face = 2 if outward < 0 else 10
+                wall = {'id': 'front_wall', 'type': 'exterior', 'side': road, 'thickness': .24,
+                        'start': {axis: 2, cross: face}, 'end': {axis: 10, cross: face}}
+                door = {'type': 'main_entrance', 'wall_id': wall['id'], 'width': 1.2, 'height': 2.2,
+                        'position': {axis: 5, cross: face, 'z': 0}}
+                window = {'wall_id': wall['id'], 'width': 1.2, 'height': 1.2,
+                          'position': {axis: 8, cross: face, 'z': 1}}
+                floor = {'level': 0, 'elevation': 0, 'floor_height': 3, 'walls': [wall],
+                         'doors': [door], 'windows': [window], 'furniture': [], 'rooms': [{'id': 'room'}]}
+                design = {'site': {'plot': {'width': 12, 'depth': 12}, 'road': {'side': road}},
+                          'project': {'style': 'mediterranean'}, 'floors': [floor]}
+                refresh_facade_assets(design)
+                assets = design['exterior']['assets']
+                self.assertCountEqual(['stylized_gothic_wall_torch_01'] * 2 + ['wall_panel_01'],
+                                      [item['asset_id'] for item in assets])
+                exported = _canonical_blender_layout(design, 'test', 'mediterranean')
+                requirements = exported['rooms'][0]['furniture_requirements']
+                self.assertCountEqual([item['id'] for item in assets], exported['expected_inventory']['furniture_ids'])
+                for item, requirement in zip(assets, requirements):
+                    self.assertEqual('wall_exact', requirement['placement_hint'])
+                    self.assertEqual('exterior_ground', requirement['room_id'])
+                    self.assertAlmostEqual(face + outward * .12, requirement['wall_anchor'][cross])
+                    normal = requirement['wall_normal']
+                    self.assertEqual(outward, normal['x'] if cross == 'x' else -normal['z'])
+                    self.assertGreater((item['position'][cross] - item['wall_anchor'][cross]) * outward, 0)
+                    for opening in (door, window):
+                        self.assertGreaterEqual(abs(item['position'][axis] - opening['position'][axis]),
+                                                (item['dimensions']['width'] + opening['width']) / 2)
+
+                snapshot = copy.deepcopy(assets)
+                refresh_facade_assets(design)
+                self.assertEqual(snapshot, design['exterior']['assets'])
+                floor['windows'] = [{**window, 'width': 8, 'position': {axis: 6, cross: face, 'z': .3}}]
+                refresh_facade_assets(design)
+                self.assertEqual([], design['exterior']['assets'])
+                design['exterior']['assets'] = [{**snapshot[0], 'client_edited_3d': True}]
+                design['deleted_furniture_ids'] = [snapshot[1]['id']]
+                floor['windows'] = []
+                refresh_facade_assets(design)
+                self.assertEqual({**snapshot[0], 'client_edited_3d': True}, design['exterior']['assets'][0])
+                self.assertNotIn(snapshot[1]['id'], [item['id'] for item in design['exterior']['assets']])
+
     def test_exterior_facade_panels_keep_outside_face_when_rebuilt(self):
         room = {'id': 'room', 'position': {'x': 0, 'y': 0, 'z': 3}, 'dimensions': {'width': 5, 'depth': 4}}
         for side, normal, anchor in [('back', {'x': 0, 'z': 1}, {'x': 2, 'y': -.1}),

@@ -242,8 +242,17 @@ class RoomPlacementMixin:
         has_private_rooms = any("bed" in room["type"] or "bath" in room["type"] for room in room_types)
         has_public_bypass = any(room["type"] in {"living_room", "drawing_room", "dining_room", "home_office", "prayer_room", "foyer"}
                                 for room in room_types)
+        shared_upper_bathrooms = sum(
+            room["type"] == "bathroom" and not room.get("raw", {}).get("ensuite_for_room_id")
+            for room in room_types
+        ) if floor_idx else 0
+        needs_upper_bathroom_hall = len(rows) == 2 and has_stair_lobby and shared_upper_bathrooms >= 2
         hall_depth = 1.50 if (len(rows) >= 3 or
-                            (len(rows) == 2 and has_stair_lobby and has_private_rooms and has_public_bypass)) else 0.0
+                            (len(rows) == 2 and has_stair_lobby and has_private_rooms and has_public_bypass)
+                            or needs_upper_bathroom_hall) else 0.0
+        if needs_upper_bathroom_hall:
+            # Keep the lobby-to-hall doorway approach beyond the stair opening.
+            minimum_depths[0] += .40
         required_depth = sum(minimum_depths) + hall_depth
         if required_depth > bldg_d + 1e-6:
             raise ValueError(

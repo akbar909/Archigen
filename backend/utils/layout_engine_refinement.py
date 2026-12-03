@@ -168,6 +168,7 @@ class RefinementMixin:
             "rooms": raw_rooms if raw_rooms else [],
             "connection_preferences": constraints.get("connections", []) + [
                 pair for pair in adjacency if isinstance(pair, list) and len(pair) == 2 and all(isinstance(item, str) for item in pair)
+                and "garage" not in pair
             ],
             "room_dimensions": constraints.get("room_dimensions", []),
             "strict_room_program": strict_room_program,

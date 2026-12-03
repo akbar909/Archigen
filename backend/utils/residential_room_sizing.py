@@ -18,6 +18,31 @@ TARGET_SPANS = {
 }
 
 
+def shared_bathrooms(rooms):
+    return [room for room in rooms if room["type"] == "bathroom" and not room.get("ensuite_for_room_id")]
+
+
+def upper_bathroom_layout_error(design, *, requested=()):
+    """Check generated floors with multiple shared bathrooms before accepting a plan."""
+    custom_sizes = {tuple(sorted((round(w, 2), round(d, 2)))) for kind, w, d in requested if kind == "bathroom"}
+    for floor in design["floors"][1:]:
+        bathrooms = shared_bathrooms(floor["rooms"])
+        if len(bathrooms) < 2:
+            continue
+        common_rooms = {room["id"] for room in floor["rooms"] if room["type"] in {
+            "hallway", "corridor", "stair_lobby", "living_room", "foyer",
+        }}
+        for bath in bathrooms:
+            if not any(bath["id"] in (connected := set(door.get("connected_room_ids", [])))
+                       and connected & common_rooms for door in floor["doors"]):
+                return f"{bath['name']} needs a door from the upstairs hall or another shared space."
+            dims = bath["dimensions"]
+            spans = tuple(sorted((dims["width"], dims["depth"])))
+            if spans[1] > 3.5 and spans not in custom_sizes:
+                return f"{bath['name']} could not be fitted within the automatic bathroom sizing limit."
+    return None
+
+
 def _overlap(a, b):
     return min(a[2], b[2])-max(a[0], b[0]), min(a[3], b[3])-max(a[1], b[1])
 
@@ -129,6 +154,8 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
         rooms = rooms_by_level[level]
         boxes = boxes_by_level[level]
         original = boxes.copy()
+        bathrooms_with_shared_access = shared_bathrooms(rooms) if level else []
+        halls = [i for i, room in enumerate(rooms) if room["type"] in {"hallway", "corridor", "stair_lobby"}]
         above = boxes_by_level[level+1] if level+1 < len(boxes_by_level) else []
         unsupported = _area(rectangle_cover(above, boxes))
         for index, room in enumerate(rooms):
@@ -156,6 +183,9 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
             neighbors = [i for i, other in enumerate(rooms) if i != index and (
                 room.get("ensuite_id") == other["id"] or room.get("ensuite_for_room_id") == other["id"]
             )]
+            public_hosts = [i for i in halls if _share_door_edge(box, boxes[i])] if (
+                len(bathrooms_with_shared_access) >= 2 and room in bathrooms_with_shared_access
+            ) else []
             valid = []
             sizes = (specified, specified[::-1]) if specified else ((w, d),)
             proposals = {candidate for sw, sd in sizes if sw <= width+.005 and sd <= depth+.005
@@ -167,6 +197,8 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
                                  or candidate[2] < required[2] or candidate[3] < required[3]):
                     continue
                 if any(not _share_door_edge(candidate, boxes[i]) for i in neighbors):
+                    continue
+                if public_hosts and not any(_share_door_edge(candidate, boxes[i]) for i in public_hosts):
                     continue
                 updated = boxes[:index] + [candidate] + boxes[index+1:]
                 if not _connected(updated) or _area(rectangle_cover(above, updated)) > unsupported+.012:

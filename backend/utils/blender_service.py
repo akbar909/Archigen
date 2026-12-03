@@ -20,6 +20,7 @@ from config import (
 )
 from utils.s3_storage import resolve_s3_url_to_presigned
 from utils.blender_failures import worker_failure_reason
+from utils.furniture_mounting import mount_wall_fixture
 
 logger = logging.getLogger(__name__)
 
@@ -188,7 +189,7 @@ def _canonical_blender_layout(
                 if fid in seen_furniture:
                     continue
                 seen_furniture.add(fid)
-                item = _aligned_wall_item(floor_items[fid], room)
+                item = _aligned_wall_item(mount_wall_fixture(floor_items[fid], room), room)
                 fpos, fdim = item.get("position", {}), item.get("dimensions", {})
                 category = str(item.get("category") or item.get("asset") or item.get("type") or "furniture").lower()
                 furniture_reqs.append({
@@ -241,10 +242,9 @@ def _canonical_blender_layout(
                 "furniture_requirements": furniture_reqs,
             })
 
-    # Layered outdoor assets are kept outside the architectural furniture
-    # inventory so ordinary saves never repack them. An explicit Finalize GLB
-    # merges them through the first ground-floor room's export collection.
+    # Blender uses room_id to place these requirements in the site's bounds.
     exterior_assets = design_data.get("exterior", {}).get("assets", [])
+    deleted_furniture = set(map(str, design_data.get("deleted_furniture_ids", [])))
     ground_export_room = next(
         (room for room in adapted_rooms if int(room.get("floor_level", 0)) == 0),
         adapted_rooms[0] if adapted_rooms else None,
@@ -254,7 +254,7 @@ def _canonical_blender_layout(
             if not isinstance(item, dict) or not item.get("id"):
                 continue
             fid = str(item["id"])
-            if fid in seen_furniture:
+            if fid in seen_furniture or fid in deleted_furniture:
                 continue
             seen_furniture.add(fid)
             position = item.get("position", {})
@@ -416,10 +416,17 @@ def adapt_gemini_to_blender_layout(
             if target_z < 0.20:
                 target_z = 0.22
 
+            if cat == 'shower':
+                f = mount_wall_fixture({**f, 'category': cat, 'position': {'x': abs_x, 'y': abs_y, 'z': target_z}}, {
+                    'position': {'x': bx, 'y': by}, 'dimensions': {'width': bw, 'depth': bd, 'height': 2.8},
+                })
+                abs_x, abs_y = f['position']['x'], f['position']['y']
+                rot = f['rotation']
+
             furniture_reqs.append({
                 "category": cat,
                 "preferred_id": f.get("asset_id") or f.get("preferred_id") or f.get("id"),
-                "placement_hint": "center",
+                "placement_hint": "wall_exact" if cat == "shower" and f.get("wall_mounted") else "center",
                 "anchor_wall": f.get("anchor_wall"),
                 "wall_mounted": bool(f.get("wall_mounted", False)),
                 "wall_side": f.get("wall_side"),

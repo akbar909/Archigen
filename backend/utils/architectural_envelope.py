@@ -1,6 +1,7 @@
 """Derive exterior geometry from the same floor polygons, walls and openings as CAD."""
 
 from utils.architectural_concepts import STYLE_PROFILES, rectangle_cover, room_rect
+from utils.facade_assets import refresh_facade_assets
 from utils.upper_floor_projection import EDGE, column_supports, normalize_projection, unsupported_projections
 
 PUBLIC_ROOMS = {"living_room", "dining_room", "drawing_room", "home_office"}
@@ -211,3 +212,5 @@ def refresh_architectural_envelope(doc, report):
                 **_box(rect, elevation, .22),
             })
     architecture["wet_core_alignment"] = round(wet_aligned / wet_count, 3) if wet_count else 1
+    if not report["critical_errors"]:
+        refresh_facade_assets(doc)

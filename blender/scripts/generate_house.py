@@ -49,6 +49,25 @@ from generate_house_vertical import (
     setup_lighting,
 )
 
+def _furniture_placement_rooms(layout_data, rooms, height):
+    """Give exterior assets site bounds without building an extra floor slab."""
+    placement_rooms, exterior = [], []
+    for room in rooms:
+        interior = []
+        for item in room.get("furniture_requirements", []):
+            (exterior if item.get("room_id") == "exterior_ground" else interior).append(item)
+        placement_rooms.append({**room, "furniture_requirements": interior})
+    if exterior:
+        plot = layout_data.get("site", {}).get("plot", {})
+        placement_rooms.append({
+            "id": "exterior_ground", "type": "outdoor", "floor_level": 0, "height": height,
+            "bounds": {"x": 0, "y": 0, "z": 0, "width": plot.get("width", math.inf),
+                       "depth": plot.get("depth", math.inf)},
+            "furniture_requirements": exterior,
+        })
+    return placement_rooms
+
+
 def generate_house_from_layout(
     layout_data: Dict[str, Any],
     output_glb_path: str,
@@ -156,8 +175,9 @@ def generate_house_from_layout(
     print("[ARCHGEN] Populating rooms with catalogued 3D furniture models...")
     catalog = place_furniture.FurnitureCatalog(base_path=blender_root)
     furniture_doors = list(layout_data.get("openings", {}).get("doors", []) or layout_data.get("doors", []))
+    placement_rooms = _furniture_placement_rooms(layout_data, rooms, float(bldg.get("wall_height", 2.8)))
     total_furniture = 0
-    for room in rooms:
+    for room in placement_rooms:
         placed = place_furniture.populate_room_furniture(
             room,
             catalog,
@@ -196,7 +216,9 @@ def generate_house_from_layout(
     apply_structure_finishes(layout_data.get("surface_finish_overrides"))
 
     # Validate transformed meshes, not merely the input JSON or Blender exit code.
-    validate_generated_scene(layout_data, rooms, expected_ids, validate_envelope=not dollhouse_mode)
+    exterior_room = placement_rooms[-1] if placement_rooms and placement_rooms[-1].get("id") == "exterior_ground" else None
+    validate_generated_scene(layout_data, rooms, expected_ids, validate_envelope=not dollhouse_mode,
+                             exterior_room=exterior_room)
 
     # 11. Physical Lighting
     setup_lighting()
