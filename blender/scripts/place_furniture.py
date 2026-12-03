@@ -368,6 +368,11 @@ class FurnitureCatalog:
 
     def find_asset(self, category: str, room: Optional[str] = None, preferred_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """Finds matching furniture metadata based on query criteria with synonym normalization."""
+        if category == 'shower':
+            shower_ids = ('shower_high_poly_01', 'shower_set_02')
+            if preferred_id in shower_ids and preferred_id in self.catalog:
+                return self.catalog[preferred_id]
+            return next((self.catalog[asset_id] for asset_id in shower_ids if asset_id in self.catalog), None)
         if preferred_id and preferred_id in self.catalog:
             return self.catalog[preferred_id]
 
@@ -483,7 +488,7 @@ def place_furniture_item(
             abs_model_path = downloaded
 
     procedural_category = str(asset_meta.get("category") or asset_meta.get("id", "")).lower()
-    if not os.path.isfile(abs_model_path) and procedural_category in ("shower", "vehicle", "sofa"):
+    if not os.path.isfile(abs_model_path) and procedural_category in ("vehicle", "sofa"):
         width = float(asset_meta.get("width", 0.9))
         depth = float(asset_meta.get("depth", 0.9))
         height = float(asset_meta.get("height", 2.0))
@@ -492,22 +497,7 @@ def place_furniture_item(
         root.location = (position[0], position[1], position[2])
         root.rotation_euler = (0.0, 0.0, math.radians(rotation_deg))
 
-        if procedural_category == "shower":
-            glass = bpy.data.materials.get("mat_procedural_shower_glass") or bpy.data.materials.new("mat_procedural_shower_glass")
-            glass.diffuse_color = (0.65, 0.85, 0.95, 0.24)
-            glass.use_nodes = True
-            if hasattr(glass, "surface_render_method"):
-                glass.surface_render_method = 'DITHERED'
-            elif hasattr(glass, "blend_method"):
-                glass.blend_method = 'BLEND'
-            base = bpy.data.materials.get("mat_procedural_shower_base") or bpy.data.materials.new("mat_procedural_shower_base")
-            base.diffuse_color = (0.9, 0.9, 0.88, 1.0)
-            parts = [
-                ("tray", (0, 0, 0.05), (width, depth, 0.10), base),
-                ("back", (0, depth / 2.0, height / 2.0), (width, 0.025, height), glass),
-                ("side", (width / 2.0, 0, height / 2.0), (0.025, depth, height), glass),
-            ]
-        elif procedural_category == "vehicle":
+        if procedural_category == "vehicle":
             body = bpy.data.materials.get("mat_procedural_vehicle_body") or bpy.data.materials.new("mat_procedural_vehicle_body")
             body.diffuse_color = (0.12, 0.18, 0.24, 1.0)
             window = bpy.data.materials.get("mat_procedural_vehicle_window") or bpy.data.materials.new("mat_procedural_vehicle_window")
@@ -761,7 +751,8 @@ def populate_room_furniture(
             footprint = _reconcile_evaluated_placement(obj, req, room_data, door_openings, occupied_footprints)
             obj["archgen_room_id"] = req.get("room_id") or room_data.get("id", "")
             obj["archgen_entity_type"] = "furniture"
-            obj["archgen_model_id"] = str(preferred_id or meta.get("id") or category or "furniture")
+            model_id = meta.get("id") if category == "shower" else preferred_id
+            obj["archgen_model_id"] = str(model_id or meta.get("id") or category or "furniture")
             obj["archgen_semantic_rotation_deg"] = float(rot)
             obj["archgen_door_clearance_checked"] = True
             obj.name = f"Furniture_L{room_data.get('floor_level', 0)}_{instance_id}"

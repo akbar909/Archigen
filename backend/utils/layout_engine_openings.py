@@ -482,9 +482,9 @@ class OpeningsMixin:
                          and any(type_group(value) == "corridor" or value.get("layout_profile") == "compact_residential" for value in rooms)))
             )
 
-        # Powder rooms and stores are destinations, never corridors. Their one
-        # public door is enough; private ensuite links are handled separately.
-        terminal_types = {"bathroom", "storage_room"}
+        # Garages, powder rooms, and stores are destinations. An extra garage
+        # door can consume the clearance needed for the parked car.
+        terminal_types = {"bathroom", "storage_room", "garage"}
         if any(room.get("ensuite_id") or type_group(room) in {"corridor", "hallway"}
                or room.get("layout_profile") == "compact_residential" for room in rooms):
             # One public door per bedroom, in addition to its private ensuite.
@@ -518,9 +518,13 @@ class OpeningsMixin:
 
         disconnected = {find(room_id) for room_id in room_map}
         if len(disconnected) > 1:
+            blocked_passages = (
+                "a bathroom, storage room, or garage" if any(type_group(room) == "garage" for room in rooms)
+                else "a bathroom or storage room"
+            )
             raise ValueError(
                 "The packed floor cannot provide direct circulation to every room "
-                "without using a bathroom or storage room as a passage."
+                f"without using {blocked_passages} as a passage."
             )
 
         for index, (first, second) in enumerate(selected, 1):

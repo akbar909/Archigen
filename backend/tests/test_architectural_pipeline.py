@@ -4,6 +4,7 @@ import math
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 
 BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +36,39 @@ def footprint(item):
 
 
 class ArchitecturalPipelineTests(unittest.TestCase):
+    def test_two_upper_bathrooms_share_hall_access_in_sizing_and_fallback(self):
+        prompt = (
+            "Design a modern two-storey house on a 12 m × 20 m plot with a south-facing road. Flat roof.\n"
+            "Ground Floor: 1 living room, 1 dining room, 1 kitchen, 1 bedroom, 1 bathroom, 1 garage, 1 laundry.\n"
+            "First Floor: 3 bedrooms, 2 bathrooms."
+        )
+        generate = ArchitecturalLayoutEngine._generate_layout
+        for force_fallback in (False, True):
+            with self.subTest(force_fallback=force_fallback):
+                attempts = []
+
+                def generate_candidate(engine, *args, **kwargs):
+                    sized = kwargs.get("size_residential_rooms", False)
+                    attempts.append(sized)
+                    if sized and force_fallback:
+                        raise ValueError("Exercise the fallback layout.")
+                    return generate(engine, *args, **kwargs)
+
+                with patch.object(ArchitecturalLayoutEngine, "_generate_layout", generate_candidate):
+                    design = _normalize_design({"style": "modern", "rooms": []}, prompt)
+                self.assertEqual([True, False] if force_fallback else [True], attempts)
+                floor = design["floors"][1]
+                bathrooms = [room for room in floor["rooms"] if room["type"] == "bathroom"]
+                halls = {room["id"] for room in floor["rooms"] if room["type"] == "hallway"}
+                self.assertEqual(2, len(bathrooms))
+                for bathroom in bathrooms:
+                    spans = bathroom["dimensions"]
+                    self.assertLessEqual(max(spans["width"], spans["depth"]), 2.75)
+                    connections = [set(door["connected_room_ids"]) - {bathroom["id"]} for door in floor["doors"]
+                                   if bathroom["id"] in door["connected_room_ids"]]
+                    self.assertEqual(1, len(connections))
+                    self.assertTrue(connections[0] <= halls)
+
     def make_design(self, rooms, plot=(14, 18), floors=1):
         requirements = {
             "project_name": "Pipeline Test",
@@ -66,6 +100,7 @@ class ArchitecturalPipelineTests(unittest.TestCase):
                 self.assertGreaterEqual(item["position"]["y"] - depth / 2, y0 - 1e-6)
                 self.assertLessEqual(item["position"]["y"] + depth / 2, y1 + 1e-6)
 
+        expected_ids.extend(item["id"] for item in canonical.get("exterior", {}).get("assets", []))
         adapted = adapt_gemini_to_blender_layout(canonical, project_id="test", version_num=1)
         actual_ids = [
             item["instance_id"]
@@ -409,6 +444,9 @@ class ArchitecturalPipelineTests(unittest.TestCase):
         self.assertTrue(wizard_wording["floors_explicit"])
         self.assertEqual(2, wizard_wording["floors_count"])
 
+        partial_room_list = infer_layout_constraints("Design a two-storey house. Ground floor: one kitchen.")
+        self.assertEqual(2, partial_room_list["floors_count"])
+
         inferred = infer_layout_constraints("A spacious family house with many rooms")
         self.assertFalse(inferred["floors_explicit"])
 
@@ -418,6 +456,29 @@ class ArchitecturalPipelineTests(unittest.TestCase):
                 "floors": 5,
                 "rooms": [{"type": "bedroom"}] * 5,
             })
+
+    def test_two_storey_prompt_keeps_garage_parking_clear(self):
+        prompt = (
+            "Design a **modern two-storey family house** on a **12 m × 20 m plot**.\n"
+            "**Ground floor:** Include one guest bedroom, one full bathroom, an open-plan living "
+            "and dining area, a kitchen with a pantry, a laundry room, and covered parking for one car.\n"
+            "**First floor:** Include three bedrooms. Give the primary bedroom an ensuite. "
+            "Connect both floors with one central staircase and use a flat roof."
+        )
+        intent = {
+            "house": {"floors": 2},
+            "architecture": {"adjacency_preferences": [["garage", "kitchen"], ["garage", "living_room"]]},
+        }
+        design = _normalize_design(intent, prompt)
+        self.assertEqual((True, []), _validate_home_design_schema(design, prompt))
+        ground, upper = design["floors"]
+        self.assertEqual(1, sum(room["type"] == "bedroom" for room in ground["rooms"]))
+        self.assertEqual(3, sum(room["type"] == "bedroom" for room in upper["rooms"]))
+        garage = next(room for room in ground["rooms"] if room["type"] == "garage")
+        garage_doors = [door for door in ground["doors"] if garage["id"] in door.get("connected_room_ids", [])]
+        self.assertCountEqual(["garage_door", "interior_door"], [door["type"] for door in garage_doors])
+        self.assertTrue(any(item["category"] == "vehicle" and item["room_id"] == garage["id"] for item in ground["furniture"]))
+        self.assert_pipeline_valid(design)
 
     def test_narrow_bedroom_is_repaired_before_schema_validation(self):
         engine = ArchitecturalLayoutEngine(unit="meters")

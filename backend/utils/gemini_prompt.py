@@ -251,15 +251,15 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
 
     # Multi-floor / Story detection
     floor_match = re.search(r"\b(one|two|three|four|\d+)\s*[- ]?(story|storey|floor|level)s?\b", prompt_lower)
-    if floor_room_counts:
-        constraints["floors_count"] = max(floor_room_counts) + 1
-        constraints["floors_explicit"] = True
-    elif floor_match:
+    if floor_match:
         fval = floor_match.group(1)
         constraints["floors_count"] = num_map.get(fval, int(fval) if fval.isdigit() else 1)
         constraints["floors_explicit"] = True
     elif any(kw in prompt_lower for kw in ["duplex", "double story", "double storey", "two-story", "two story"]):
         constraints["floors_count"] = 2
+        constraints["floors_explicit"] = True
+    elif floor_room_counts:
+        constraints["floors_count"] = max(floor_room_counts) + 1
         constraints["floors_explicit"] = True
     else:
         # If total bedrooms >= 3 or total rooms >= 6 and not explicitly single floor, default to 2 floors for proper spacious zoning
@@ -268,6 +268,8 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
             constraints["floors_count"] = 2
         else:
             constraints["floors_count"] = 1
+    if floor_room_counts:
+        constraints["floors_count"] = max(constraints["floors_count"], max(floor_room_counts) + 1)
 
     # Detect single room intent: STRICTLY when exactly 1 room category is requested and no secondary spaces
     total_distinct_rooms = sum(constraints["room_counts"].values())

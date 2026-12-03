@@ -17,7 +17,7 @@ from utils.stair_geometry import minimum_stair_dimensions
 from utils.compact_home_layout import plan_compact_home
 from utils.architectural_concepts import STRATEGIES, STYLE_PROFILES, design_similarity, normalize_style
 from utils.layout_concept_packing import pack_concept
-from utils.residential_room_sizing import add_upper_gallery, size_rooms
+from utils.residential_room_sizing import add_upper_gallery, shared_bathrooms, size_rooms, upper_bathroom_layout_error
 from utils.upper_floor_projection import normalize_projection, project_upper_floor
 
 class LayoutGenerationMixin:
@@ -77,7 +77,9 @@ class LayoutGenerationMixin:
             try:
                 sized = self._generate_layout(requirements, strategy, variant, size_residential_rooms=True)
                 sized, report = validate_and_repair_design(sized)
-                if not report["critical_errors"]:
+                if not report["critical_errors"] and not upper_bathroom_layout_error(
+                    sized, requested=explicit_dimensions or (),
+                ):
                     return sized
             except ValueError:
                 if explicit_dimensions:
@@ -86,6 +88,9 @@ class LayoutGenerationMixin:
                 raise ValueError("The requested room dimensions could not be fitted with clear access and floor support.")
         fallback = self._generate_layout(requirements, strategy, variant)
         fallback, report = validate_and_repair_design(fallback)
+        bathroom_error = upper_bathroom_layout_error(fallback)
+        if bathroom_error:
+            raise ValueError(bathroom_error)
         requested_projection = fallback["architecture"]["upper_projection"]["mode"] != "none"
         projection_errors = [message for message in report["critical_errors"]
                              if requested_projection or "projection" in message.lower()]
@@ -210,6 +215,10 @@ class LayoutGenerationMixin:
                     add_upper_gallery(self, rooms, stair_core, level)
             size_rooms(rooms_by_level, stair_core, orientation, conservative=floors_count == 1 and not strategy,
                        requested=requirements.get("room_dimensions") or ())
+        elif not compact_plan and any(len(shared_bathrooms(rooms)) >= 2 for rooms in rooms_by_level[1:]):
+            # Retain automatic sizing on the fallback for floors whose shared
+            # bathrooms would otherwise span a whole packing band.
+            size_rooms(rooms_by_level, stair_core, orientation)
         connection_preferences = requirements.get("connection_preferences", [])
         floors_data = []
         for level, level_rooms in enumerate(rooms_by_level):

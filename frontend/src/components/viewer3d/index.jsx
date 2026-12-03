@@ -9,11 +9,11 @@ import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { fetchUploadedAssetCatalog, refreshUploadedAsset } from '../../services'
 import { canApplyAccentColor, objectDimensions } from '../../utils/assetModel'
 import { applySurfaceTexture, surfaceFaceKey, surfaceFinishId } from '../../utils/sceneEditing'
-import { createBoundaryDecor } from '../../utils/exteriorEditing'
+import { createBoundaryDecor, createRoofDecor } from '../../utils/exteriorEditing'
 import { assetSurface, compatibleOpening, placeOnSupport, tabletopSupports } from '../../utils/assetCompatibility'
 import { adjustAssetPlacement, createAssetPlacement, placementCameraView, placementRoom } from '../../utils/assetPlacement'
 import { wallMountNormal, wallMountRotation, interiorWallMountNormal } from '../../utils/wallMount'
-import { mountWallFixture } from '../../utils/fixtureMounting'
+import { furnitureCatalogAsset, mountWallFixture } from '../../utils/fixtureMounting'
 import { setOpeningOverride } from '../../utils/openingEditing'
 import ViewerStage from './ViewerStage'
 import { createNavigationModel, moveWithElevation, nearestWalkablePosition, normalizeNavigationDoors, WALK_SPEED, LOOK_SENSITIVITY } from '../../utils/navigation'
@@ -282,7 +282,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       if (selectedEntity?.type !== 'furniture') return null
       const item=findFurnitureById(design, selectedEntity.id)
       if (!item) return null
-      const asset=uploadedAssets.find(a=>a.s3_key===item.s3_key || a.id===(item.asset_id||item.model_id))
+      const asset = furnitureCatalogAsset(item, uploadedAssets)
       return mountWallFixture(item,findRoomById(design,item.room_id||item.roomId),asset)
     },
     [design, selectedEntity, uploadedAssets],
@@ -960,7 +960,21 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   }
 
   const addSelectedWallDecor = (decor) => {
-    if (!selectedEditRoom || !decor) return
+    if (!decor) return
+    if (selectedEntity?.type === 'roof') {
+      const id = `${decor.id}_exterior_${Date.now()}_${++placementSequence.current}`
+      const item = createRoofDecor(decor, selectedEntity, id)
+      if (!item) {
+        toast.error('This asset needs a flat roof area large enough to support it.')
+        return
+      }
+      setDraftDesign((draft) => addExteriorAsset(draft, item))
+      setSelectedEntity({ type: 'furniture', id, roomId: item.room_id, object: null, source: 'blender' })
+      setTransformMode('translate')
+      toast.success(`Placed ${decor.name} on the roof`)
+      return
+    }
+    if (!selectedEditRoom) return
     setTransformMode('translate')
     if (decor.group === 'ceiling_asset') {
       if (!['ceiling', 'library'].includes(selectedEntity?.type)) return
@@ -1142,9 +1156,9 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         : item
     )).map((item) => {
       const room = findRoomById(design, item.room_id || item.roomId)
-      item = mountWallFixture(item,room,uploadedAssets.find(asset=>asset.s3_key===item.s3_key || asset.id===item.asset_id || asset.id===item.model_id))
-      if (item.wall_mounted) return alignWallFurniture(item, room,
-        uploadedAssets.find((asset) => asset.s3_key === item.s3_key || asset.id === item.asset_id || asset.id === item.model_id))
+      const asset = furnitureCatalogAsset(item, uploadedAssets)
+      item = mountWallFixture(item, room, asset)
+      if (item.wall_mounted) return alignWallFurniture(item, room, asset)
       return item.ceiling_mounted && room
         ? { ...item, position: ceilingMountedPosition(item, room, roomHasUpperFloor(design, room)) }
         : item

@@ -40,7 +40,7 @@ const server = await createServer({ root: frontend, configFile: false, plugins: 
           { id: 'ceiling_fan_02', name: 'Ceiling fan', kind: 'model', group: 'ceiling_asset', category: 'ceiling_light', s3_key: 'assets/architecture/ceilings/fans/ceiling_fan_02.glb' },
           { id: 'ceiling_lamp_02', name: 'Ceiling lamp', kind: 'model', group: 'ceiling_asset', category: 'ceiling_light', s3_key: 'assets/architecture/ceilings/designs/ceiling_lamp_02.glb' },
           { id: 'toilet_01', name: 'Uploaded Toilet', kind: 'model', group: 'furniture', category: 'toilet', s3_key: 'assets/toilet.glb', model_path: '/asset-test/toilet.glb' },
-          { id: 'cabinet_01', name: 'Uploaded Cabinet', kind: 'model', group: 'furniture', category: 'kitchen_cabinet', s3_key: 'assets/cabinet.glb', model_path: '/asset-test/cabinet.glb' },
+          { id: 'cabinet_01', name: 'Uploaded Cabinet', kind: 'model', group: 'furniture', category: 'kitchen_cabinet', s3_key: 'assets/furniture/kitchen/cabinet_001.glb', model_path: '/asset-test/furniture/kitchen/cabinet_001.glb' },
           { id: 'single_bed_01', name: 'Uploaded Bed', kind: 'model', group: 'furniture', category: 'bed', s3_key: 'assets/furniture/bedroom/beds/single_bed_01.glb',
             model_path: 'http://127.0.0.1:5189/asset-test/furniture/bedroom/beds/single_bed_01.glb', dimensions: { width: 1, depth: 2, height: 1 } },
         ] }))
@@ -101,21 +101,23 @@ try {
   const rect = async (selector) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom } })()`)
   await metrics(390, 844)
   await send('Page.navigate', { url: 'http://127.0.0.1:5189/tests/mobile-regression.html' }, sessionId)
-  await until(`document.querySelector('.viewer-container[aria-busy="true"]')`)
+  await until(`document.querySelector('.viewer-container [aria-busy="true"]')`)
   assert.equal(await evaluate(visible('.viewer-editor-actions')), false)
   await until("document.querySelector('.viewer-loading-card')")
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.viewer-loading-card [role="status"]'), node => node.textContent)`), ['Opening 3D model…'])
   const loader = await rect('.viewer-loading-card'), loadingViewport = await rect('.viewer-container')
   assert.ok(Math.abs(loader.x + loader.width / 2 - loadingViewport.x - loadingViewport.width / 2) < 2, JSON.stringify({loader,loadingViewport}))
   assert.ok(Math.abs(loader.y + loader.height / 2 - loadingViewport.y - loadingViewport.height / 2) < 2, JSON.stringify({loader,loadingViewport}))
   await capture('mobile-centered-loader')
   await until("document.querySelector('.viewer-edit-toggle')")
+  assert.equal(await evaluate("document.querySelector('.viewer-loading-card') === null"), true)
   assert.deepEqual(await evaluate('window.mobileFlashes'), [])
   await evaluate('window.mobileStore.setState({ isGenerating3D: true })')
   await until("!document.querySelector('.viewer-editor-actions')")
   await evaluate('window.mobileStore.setState({ isGenerating3D: false })')
   await until("document.querySelector('.viewer-editor-actions')")
   await evaluate('window.mobileStore.setState(state => ({ design: { ...state.design, glb_url: state.design.glb_url + "&reload=2" } }))')
-  await until(`document.querySelector('.viewer-container[aria-busy="true"]')`)
+  await until(`document.querySelector('.viewer-container [aria-busy="true"]')`)
   assert.equal(await evaluate(visible('.viewer-editor-actions')), false)
   await until("document.querySelector('.viewer-editor-actions')")
   assert.deepEqual(await evaluate('window.mobileFlashes'), [])
@@ -255,6 +257,39 @@ try {
   await evaluate("window.setTestViewMode('dollhouse')")
   await until('window.mobileCamera().fov === 44')
   assert.deepEqual(await evaluate('window.mobileFlashes'),[])
+  await evaluate(`window.mobileStore.setState({
+    design: null,
+    activeVersionId: null,
+    selectVersion: async () => true,
+    generate: async (submission) => {
+      window.testSubmission = submission
+      window.mobileStore.setState({ loading: true })
+      const result = await new Promise(resolve => { window.finishTestGeneration = resolve })
+      window.mobileStore.setState({ loading: false })
+      return result
+    },
+  })`)
+  const switchToPrompt = '[title="Switch to quick prompt box"]'
+  await until(visible(switchToPrompt))
+  await click(switchToPrompt)
+  await click('[aria-label="Model, Gemini"]')
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('[aria-label="Generation models"] button'), button => button.textContent.trim())`), ['Gemini', 'DeepSeek', 'Ollama Local'])
+  await evaluate(`Array.from(document.querySelectorAll('[aria-label="Generation models"] button')).find(button => button.textContent.trim() === 'Ollama Local').click()`)
+  await evaluate(`{
+    const input = document.querySelector('#design-prompt-input')
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, '  Build a rooftop garden.  ')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }`)
+  await click('#send-design-btn')
+  assert.equal(await evaluate('window.testSubmission.prompt'), 'Build a rooftop garden.')
+  assert.equal(await evaluate('window.testSubmission.provider'), 'ollama')
+  assert.equal(await evaluate("document.querySelector('#design-prompt-input').value"), '  Build a rooftop garden.  ')
+  await evaluate('window.finishTestGeneration(null)')
+  await until("!document.querySelector('#send-design-btn').disabled")
+  assert.equal(await evaluate("document.querySelector('#design-prompt-input').value"), '  Build a rooftop garden.  ')
+  await click('#send-design-btn')
+  await evaluate("window.finishTestGeneration({ projectId: 'mobile', versionId: 'v1' })")
+  await until("document.querySelector('#design-prompt-input')?.value === ''")
   assert.equal(errors.length,0,JSON.stringify(errors))
   console.log(JSON.stringify({ loading:'passed', responsiveSheets:'5 sizes passed', multitouchMovementAndLook:'passed', stopOnRelease:'passed', mobileFov:'passed', pinchAndWheelZoom:'passed with limits and unchanged camera position', loadedDesignChatHidden:'passed', navigationFooter:'passed', desktopLens:'passed', artifacts:temp },null,2))
 } finally { socket?.close(); browser?.kill(); await server.close() }

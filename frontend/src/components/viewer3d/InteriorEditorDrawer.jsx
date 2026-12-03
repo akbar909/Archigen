@@ -20,6 +20,7 @@ import { fetchUploadedAssetCatalog } from '../../services'
 import { furnitureCategory } from '../../utils/designEditing'
 import { isAssetRecommendedForRoom } from '../../utils/roomAssetLibrary'
 import { assetSurface, compatibleOpening, tabletopSupports } from '../../utils/assetCompatibility'
+import { isRoofDecorAsset } from '../../utils/exteriorEditing'
 import ModelThumbnail from './ModelThumbnail'
 
 const FURNITURE_COLORS = ['#4A6FA5', '#668475', '#9b5f4b', '#8B7355', '#3f4650', '#d9d4ca']
@@ -107,11 +108,15 @@ export default function InteriorEditorDrawer({
   const isFurniture = selection.type === 'furniture'
   const isFloor = selection.type === 'floor'
   const isGround = selection.type === 'ground'
+  const isRoof = selection.type === 'roof'
+  const addingModel = modelActionTab === 'add' && !furniture?.roof_placed
   const category = isFurniture ? furnitureCategory(furniture) : ''
   const variants = furniture?.wall_mounted && category !== 'shower'
     ? assets.filter((entry) => furniture.asset_group ? entry.group === furniture.asset_group : entry.group === 'wall_decor' || entry.group === 'wall_panel')
     : furniture?.ceiling_mounted
       ? assets.filter((entry) => entry.group === 'ceiling_asset')
+    : furniture?.roof_placed
+      ? assets.filter(isRoofDecorAsset)
     : furniture?.room_id === 'exterior_ground'
       ? assets.filter((entry) => entry.group === 'ground_decor')
       : assets.filter((entry) => entry.group === 'furniture' && entry.category === category)
@@ -124,7 +129,7 @@ export default function InteriorEditorDrawer({
   const wallDecor = assets.filter((entry) => entry.group === 'wall_decor')
   const curtains = assets.filter((entry) => entry.group === 'curtain')
   const ceilingAssets = assets.filter((entry) => entry.group === 'ceiling_asset')
-  const roofAssets = assets.filter((entry) => entry.group === 'roof_asset')
+  const roofAssets = isRoof ? assets.filter(isRoofDecorAsset) : []
   const library = assets.filter((entry) => ['furniture', 'floor_overlay', 'ceiling_asset'].includes(entry.group) && entry.model_path)
   const libraryRoom = String(room?.id) === String(selection.roomId) ? room : rooms.find((entry) => String(entry.id) === String(selection.roomId))
   const supports = tabletopSupports(libraryRoom)
@@ -185,7 +190,7 @@ export default function InteriorEditorDrawer({
         <div>
           <span className="interior-editor-kicker">3D EDITOR</span>
           <h2>{title}</h2>
-          <p>{isFurniture ? `ID: ${furniture?.id || 'unknown'}` : selection.type === 'library' ? 'Choose a room and an uploaded model.' : 'Surface finish customization'}</p>
+          <p>{isFurniture ? `ID: ${furniture?.id || 'unknown'}` : selection.type === 'library' ? 'Choose a room and an uploaded model.' : isRoof ? 'Place outdoor assets or change the roof finish.' : 'Surface finish customization'}</p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close editor"><X size={18} /></button>
       </div>
@@ -329,7 +334,7 @@ export default function InteriorEditorDrawer({
                   <button
                     type="button"
                     onClick={onDuplicate}
-                    title="Duplicate this item in the room"
+                    title={furniture.roof_placed ? 'Duplicate this item on the roof' : 'Duplicate this item in the room'}
                     style={{ width: '100%', justifyContent: 'center', gap: 6 }}
                   >
                     <Copy size={14} /> Add another / Duplicate {category ? category.replaceAll('_', ' ') : 'furniture'}
@@ -342,18 +347,18 @@ export default function InteriorEditorDrawer({
               <SectionTitle icon={<Box size={15} />}>
                 {category ? `${category.replaceAll('_', ' ')} models` : 'Furniture models'}
               </SectionTitle>
-              {variants.length > 0 && !furniture.wall_mounted && !furniture.ceiling_mounted && (
+              {variants.length > 0 && !furniture.wall_mounted && !furniture.ceiling_mounted && !furniture.roof_placed && (
                 <div className="editor-segmented-control" style={{ marginBottom: 10 }}>
                   <button
                     type="button"
-                    className={modelActionTab === 'swap' ? 'active' : ''}
+                    className={!addingModel ? 'active' : ''}
                     onClick={() => setModelActionTab('swap')}
                   >
                     Swap model
                   </button>
                   <button
                     type="button"
-                    className={modelActionTab === 'add' ? 'active' : ''}
+                    className={addingModel ? 'active' : ''}
                     onClick={() => setModelActionTab('add')}
                   >
                     + Add as new
@@ -362,7 +367,7 @@ export default function InteriorEditorDrawer({
               )}
               {variants.length > 0 && (
                 <p className="editor-helper-copy" style={{ marginBottom: 10 }}>
-                  {modelActionTab === 'add'
+                  {addingModel
                     ? `Adds an additional ${category ? category.replaceAll('_', ' ') : 'item'} to ${room?.name || 'the room'}.`
                     : `Replaces current ${category ? category.replaceAll('_', ' ') : 'item'} with the selected model.`}
                 </p>
@@ -370,24 +375,24 @@ export default function InteriorEditorDrawer({
               {variants.length > 0 ? (
                 <div className="editor-model-grid">
                   {variants.map((entry) => {
-                    const isActive = modelActionTab === 'swap' && (furniture.model_id || furniture.asset_id) === entry.id
+                    const isActive = !addingModel && (furniture.model_id || furniture.asset_id) === entry.id
                     return (
                       <button
                         type="button"
                         key={entry.s3_key}
                         className={isActive ? 'active' : ''}
                         onClick={() => {
-                          if (modelActionTab === 'add') {
+                          if (addingModel) {
                             onAddModelAsNew?.(entry)
                           } else {
                             onSwapModel(entry)
                           }
                         }}
-                        title={modelActionTab === 'add' ? `Add ${entry.name} to room` : `Swap with ${entry.name}`}
+                        title={addingModel ? `Add ${entry.name} to room` : `Swap with ${entry.name}`}
                       >
                         <ModelThumbnail entry={entry} />
                         <span>{entry.name}</span>
-                        <small>{modelActionTab === 'add' ? '+ Add to room' : '3D model'}</small>
+                        <small>{addingModel ? '+ Add to room' : '3D model'}</small>
                       </button>
                     )
                   })}
@@ -497,17 +502,27 @@ export default function InteriorEditorDrawer({
           <p className="editor-helper-copy">Places the fixture on this selected wall.</p>
           {modelGrid(assets.filter(entry=>entry.category==='shower' && entry.mounting?.surface==='wall'),onAddModelAsNew)}
         </section>}
+        {isRoof && (
+          <section className="interior-editor-section">
+            <SectionTitle icon={<Box size={15} />}>Outdoor 3D Assets</SectionTitle>
+            {selection.surfaceNormal?.y >= 0.999 ? (
+              <>
+                <p className="editor-helper-copy">Choose an asset to place it on the selected roof.</p>
+                {modelGrid(roofAssets, onAddWallDecor)}
+              </>
+            ) : <p className="editor-helper-copy">Select a flat roof face to place outdoor assets.</p>}
+          </section>
+        )}
         {['roof', 'ceiling', 'surface'].includes(selection.type) && (
           <section className="interior-editor-section">
             <SectionTitle icon={<Paintbrush size={15} />}>Surface finishes</SectionTitle>
             {textureGrid(assets.filter(entry => entry.kind === 'texture'), onStructureFinish)}
           </section>
         )}
-        {(selection.type === 'roof' || selection.type === 'ceiling') && (
+        {selection.type === 'ceiling' && (
           <section className="interior-editor-section">
-            <SectionTitle icon={<Layers3 size={15} />}>{selection.type === 'roof' ? 'Exterior roof assets' : 'Ceiling fixtures'}</SectionTitle>
-            {selection.type === 'roof' && <p className="editor-helper-copy">Fans and hanging lamps belong to the interior ceiling. Select its underside inside a room, or add them through Add assets.</p>}
-            {modelGrid(selection.type === 'roof' ? roofAssets : ceilingAssets, onAddWallDecor)}
+            <SectionTitle icon={<Layers3 size={15} />}>Ceiling fixtures</SectionTitle>
+            {modelGrid(ceilingAssets, onAddWallDecor)}
           </section>
         )}
 

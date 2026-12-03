@@ -11,12 +11,27 @@ import unittest
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'backend'))
 sys.path.insert(0,str(ROOT/'blender/scripts'))
-from utils.furniture_mounting import mount_wall_fixture
-from utils.blender_service import _aligned_wall_item
+from utils.furniture_mounting import SHOWER_MODELS, mount_wall_fixture
+from utils.blender_service import _aligned_wall_item, adapt_gemini_to_blender_layout
 from generate_house_opening_models import _select_window_model_path
 
 
 class InteriorAssetTests(unittest.TestCase):
+    def test_legacy_generated_shower_exports_catalog_model_on_the_saved_wall(self):
+        room = {'id': 'bathroom', 'type': 'bathroom', 'position': {'x': 0, 'y': 0, 'z': 0},
+                'dimensions': {'width': 4, 'depth': 4, 'height': 3}}
+        for side, rotation in [('front', 0), ('back', 180), ('left', 90), ('right', 270)]:
+            with self.subTest(side=side):
+                item = {'id': 'shower', 'room_id': room['id'], 'category': 'shower', 'asset_id': 'shower_001',
+                        'position': {'x': 2, 'y': 2, 'z': 0}, 'wall_side': side, 'mount_height': 1.05}
+                design = {'floors': [{'rooms': [room], 'furniture': [item]}]}
+                requirement = adapt_gemini_to_blender_layout(design)['rooms'][0]['furniture_requirements'][0]
+                self.assertEqual('shower_high_poly_01', requirement['preferred_id'])
+                self.assertEqual(side, requirement['wall_side'])
+                self.assertEqual(rotation, requirement['rotation_deg'])
+                self.assertEqual(1.05, requirement['mount_height'])
+                self.assertTrue(requirement['wall_mounted'])
+
     def test_arched_window_exists_but_is_only_selected_for_an_explicit_request(self):
         arched=ROOT/'blender/assets/architecture/windows/arched/arched_window_01.glb'
         standard=ROOT/'blender/assets/windows/window_standard_02.glb'
@@ -61,11 +76,16 @@ class InteriorAssetTests(unittest.TestCase):
         binary=os.environ.get('ARCHIGEN_TEST_BLENDER') or r'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe'
         if not Path(binary).is_file():self.skipTest('Local Blender unavailable')
         room={'id':'bathroom','type':'bathroom','height':3,'bounds':{'x':0,'y':0,'z':0,'width':4,'depth':4}}
-        item=mount_wall_fixture({'id':'shower','asset_id':'shower_set_02','category':'shower',
-            'position':{'x':3.5,'y':2,'z':0},'dimensions':{'width':1,'depth':1,'height':2.1}},
-            {'position':{'x':0,'y':0,'z':0},'dimensions':{'width':4,'depth':4,'height':3}})
-        req={**item,'preferred_id':item['asset_id'],'position':[item['position'][key] for key in ('x','y','z')],
-             'rotation_deg':item['rotation'],'instance_id':'shower'}
+        requirements = []
+        for model_id in SHOWER_MODELS:
+            for side, height in [('front', .95), ('back', 1.05), ('left', .95), ('right', 1.05)]:
+                item = mount_wall_fixture({
+                    'id': f'{model_id}_{side}', 'asset_id': model_id, 'category': 'shower',
+                    'wall_side': side, 'mount_height': height, 'position': {'x': 2, 'y': 2, 'z': 0},
+                }, {'position': {'x': 0, 'y': 0, 'z': 0}, 'dimensions': {'width': 4, 'depth': 4, 'height': 3}})
+                requirements.append({**item, 'preferred_id': model_id,
+                    'position': [item['position'][axis] for axis in ('x', 'y', 'z')],
+                    'rotation_deg': item['rotation'], 'instance_id': item['id']})
         code=f'''
 import bpy,sys,math
 from mathutils import Vector
@@ -85,14 +105,20 @@ for index,(vertical,swing) in enumerate([(False,'inward_left'),(False,'inward_ri
     assert max(abs(before[i][j]-after[i][j]) for i in range(4) for j in range(4))<.0001
 window=_try_import_window_model(2,0,1.6,1.4,1.2,20)
 assert window is not None and window.get('archgen_source_file')=='window_standard_02.glb'
-room={room!r};room['furniture_requirements']=[{req!r}]
+room={room!r};room['furniture_requirements']={requirements!r}
 items=populate_room_furniture(room,FurnitureCatalog({str(ROOT/'blender')!r}),{str(ROOT/'blender')!r},[])
-assert len(items)==1
-meshes=[obj for obj in items[0].children_recursive if obj.type=='MESH']
-points=[mesh.matrix_world @ Vector(corner) for mesh in meshes for corner in mesh.bound_box]
-assert min(p.z for p in points)>.94
-assert max(p.z for p in points)>2.2 and max(p.z for p in points)<2.4
-assert max(p.x for p in points)<4 and min(p.x for p in points)>0
+assert len(items)==8
+for item, requirement in zip(items, room['furniture_requirements']):
+    assert item['archgen_source_file']==requirement['preferred_id']+'.glb'
+    assert not item.get('archgen_asset_load_failed')
+    meshes=[obj for obj in item.children_recursive if obj.type=='MESH']
+    points=[mesh.matrix_world @ Vector(corner) for mesh in meshes for corner in mesh.bound_box]
+    assert abs(min(p.z for p in points)-requirement['mount_height']-.008)<.002
+    assert all(0<p.x<4 and 0<p.y<4 and p.z<3 for p in points)
+    normal = requirement['wall_normal']
+    inward = Vector((normal['x'], -normal['z'], 0))
+    model_front = (item.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+    assert model_front.dot(inward)>.999
 print('INTERIOR_ASSET_REGRESSIONS_PASS',flush=True)
 '''
         with tempfile.TemporaryDirectory(prefix='archigen-interior-test-') as folder:

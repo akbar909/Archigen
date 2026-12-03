@@ -134,6 +134,7 @@ def _validate_envelope(layout_data, errors):
 
 def validate_generated_scene(
     layout_data: Dict[str, Any], rooms: List[Dict[str, Any]], expected_ids: List[str], validate_envelope=True,
+    *, exterior_room=None,
 ) -> Dict[str, Any]:
     """Validate the actual Blender scene, including transformed asset bounds."""
     if bpy is None or mathutils is None:
@@ -141,6 +142,10 @@ def validate_generated_scene(
     bpy.context.view_layer.update()
     errors, warnings = [], []
     room_map = {str(room.get("id")): room for room in rooms}
+    exterior_requirements = {}
+    if exterior_room:
+        room_map[exterior_room["id"]] = exterior_room
+        exterior_requirements = {item["id"]: item for item in exterior_room["furniture_requirements"]}
     validation_doors = list(layout_data.get("openings", {}).get("doors", []) or layout_data.get("doors", []))
     actual_roots: Dict[str, List[Any]] = {}
     for obj in bpy.context.scene.objects:
@@ -189,7 +194,11 @@ def validate_generated_scene(
                         f"clearance={tuple(round(value, 2) for value in zone)}."
                     )
                     break
-        mount_error = furniture_mount_error(root, room, min_z, max_z)
+        mount_room = room
+        if item_id in exterior_requirements:
+            base_z = exterior_requirements[item_id]["position"][2]
+            mount_room = {**room, "bounds": {**bounds, "z": base_z}}
+        mount_error = furniture_mount_error(root, mount_room, min_z, max_z)
         if mount_error:
             errors.append(f"Furniture '{item_id}' {mount_error}")
 

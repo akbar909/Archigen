@@ -14,6 +14,7 @@ if BACKEND_ROOT not in sys.path:
     sys.path.insert(0, BACKEND_ROOT)
 
 from routes.chat import chat_bp
+from utils import gemini
 from utils.gemini import GeminiTemporaryUnavailableError
 from utils.gemini_prompt import validate_architectural_prompt
 
@@ -112,6 +113,26 @@ class ArchitecturalPromptValidationTests(unittest.TestCase):
                 )
 
 
+class OllamaGenerationTests(unittest.TestCase):
+    def test_ollama_uses_local_endpoint_and_passes_parsed_intent_to_solver(self):
+        response = Mock(ok=True, is_redirect=False)
+        response.json.return_value = {"choices": [{"message": {"content": '{"rooms": []}'}}]}
+        design = {"house": {"floors": 1}}
+        prompt = "Design a one-bedroom house with a kitchen."
+        with (
+            patch.object(gemini.requests, "post", return_value=response) as post,
+            patch.object(gemini, "_normalize_design", return_value=design) as normalize,
+            patch.object(gemini, "_validate_home_design_schema", return_value=(True, [])),
+        ):
+            self.assertEqual(design, gemini.generate_home_design(prompt, layout_constraints={}, provider="ollama"))
+        self.assertEqual(("http://127.0.0.1:11434/v1/chat/completions",), post.call_args.args)
+        request = post.call_args.kwargs
+        self.assertNotIn("Authorization", request["headers"])
+        self.assertEqual("qwen2.5:3b", request["json"]["model"])
+        self.assertEqual({"role": "user", "content": prompt}, request["json"]["messages"][-1])
+        self.assertEqual({"rooms": []}, normalize.call_args.args[0])
+
+
 class PromptValidationRouteTests(unittest.TestCase):
     def setUp(self):
         self.app = Flask(__name__)
@@ -184,13 +205,14 @@ class PromptValidationRouteTests(unittest.TestCase):
 
     def test_both_generation_routes_forward_the_selected_provider(self):
         for endpoint in self.endpoints:
-            with self.subTest(endpoint=endpoint):
-                response = self.client.post(endpoint, json={
-                    "prompt": "Design a one-bedroom house with a kitchen.",
-                    "provider": "deepseek",
-                }, headers=self.headers)
-                self.assertEqual(503, response.status_code, response.get_json())
-                self.assertEqual("deepseek", self.generation.call_args.kwargs["provider"])
+            for provider in ("deepseek", "ollama"):
+                with self.subTest(endpoint=endpoint, provider=provider):
+                    response = self.client.post(endpoint, json={
+                        "prompt": "Design a one-bedroom house with a kitchen.",
+                        "provider": provider,
+                    }, headers=self.headers)
+                    self.assertEqual(503, response.status_code, response.get_json())
+                    self.assertEqual(provider, self.generation.call_args.kwargs["provider"])
 
     def test_both_generation_routes_handle_empty_or_non_string_prompt(self):
         for endpoint in self.endpoints:

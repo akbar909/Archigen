@@ -337,7 +337,7 @@ try {
   assert.ok(Math.abs(outdoor.position.x + 4.9) < 1e-5, JSON.stringify(outdoor.position))
   assert.ok(Math.abs(outdoor.position.y + 4) < 1e-5)
   assert.ok(Math.abs(outdoor.position.z + 0.22) < 1e-5)
-  await evaluate("Array.from(document.querySelectorAll('.editor-inline-actions button')).find(b => b.textContent === '90?').click()")
+  await evaluate("Array.from(document.querySelectorAll('.editor-inline-actions button')).find(b => b.textContent.trim() === '90°').click()")
   await wait(100)
   outdoor = (await evaluate('window.exteriorDesign()')).exterior.assets[0]
   assert.ok(outdoor.position.x < 0 && outdoor.position.y < 0, 'rotation does not snap outdoor objects inside plot')
@@ -449,6 +449,19 @@ try {
     assert.ok(track.every(p => p.reduce((sum,v,i)=>sum+(v-focused.reference.target[i])*focused.reference.normal[i],0)>0), 'transition never crosses through the selected face')
     const roofScreenshot = await send('Page.captureScreenshot', { format: 'png' }, sessionId)
     fs.writeFileSync(path.join(temp, `roof-${entry.shape}-${entry.width}${entry.ceiling ? '-ceiling' : ''}.png`), Buffer.from(roofScreenshot.data, 'base64'))
+    if (entry.shape === 'flat' && !entry.ceiling) {
+      assert.equal(focused.roomId, null, 'the exterior roof is independent of the room beneath it')
+      const roofAsset = '.interior-editor-drawer button[title="Outdoor urn"]'
+      await until(`document.querySelector(${JSON.stringify(roofAsset)})`)
+      assert.ok(await evaluate("document.querySelector('.interior-editor-drawer').textContent.includes('Outdoor 3D Assets')"))
+      await evaluate(`document.querySelector(${JSON.stringify(roofAsset)}).click()`)
+      await until("window.roofAssets().length === 1 && window.roofSnapshot().selectionType === 'furniture' && window.roofSnapshot().selectedObjectPosition")
+      const [placed] = await evaluate('window.roofAssets()')
+      assert.equal(placed.roof_placed, true)
+      assert.ok(Math.abs(placed.position.z - focused.reference.bounds.max[1]) < 0.001)
+      const objectPosition = await evaluate('window.roofSnapshot().selectedObjectPosition')
+      assert.deepEqual(objectPosition, [placed.position.x, placed.position.z, -placed.position.y])
+    }
     if (entry.ceiling) {
       await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 100, y: entry.height * .35,
         deltaX: 0, deltaY: -120 }, sessionId)
