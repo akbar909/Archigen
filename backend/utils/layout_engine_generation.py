@@ -76,7 +76,7 @@ class LayoutGenerationMixin:
         if explicit_dimensions or not requirements.get("compact_layout"):
             try:
                 sized = self._generate_layout(requirements, strategy, variant, size_residential_rooms=True)
-                sized, report = validate_and_repair_design(sized)
+                sized, report = validate_and_repair_design(sized, generated_furniture=True)
                 if not report["critical_errors"] and not upper_bathroom_layout_error(
                     sized, requested=explicit_dimensions or (),
                 ):
@@ -87,7 +87,7 @@ class LayoutGenerationMixin:
             if explicit_dimensions:
                 raise ValueError("The requested room dimensions could not be fitted with clear access and floor support.")
         fallback = self._generate_layout(requirements, strategy, variant)
-        fallback, report = validate_and_repair_design(fallback)
+        fallback, report = validate_and_repair_design(fallback, generated_furniture=True)
         bathroom_error = upper_bathroom_layout_error(fallback)
         if bathroom_error:
             raise ValueError(bathroom_error)

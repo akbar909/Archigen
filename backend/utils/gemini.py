@@ -10,6 +10,7 @@ Layout/validation logic in gemini_layout.py.
 
 import json
 import os
+import re
 import requests
 from typing import Any
 from urllib import error, parse, request
@@ -161,16 +162,11 @@ def _extract_text_from_response(response_data: dict[str, Any]) -> str:
 
 # ─── Main Generation Function ────────────────────────────────────────────────
 
-def _generate_from_structured_wizard(
+def _generate_from_layout_constraints(
     constraints_prompt: str,
     layout_constraints: dict[str, Any],
 ) -> dict[str, Any]:
-    """Solve an authoritative wizard payload without an LLM round trip.
-
-    Wizard fields already contain the full room program, floors and design
-    selections. Depending on Gemini to restate that JSON introduced avoidable
-    timeouts/rejections and could contradict the user's exact selections.
-    """
+    """Solve a structured brief or use the layout engine's residential defaults."""
     seed = {
         "style": layout_constraints.get("style", "modern"),
         "site": {
@@ -272,6 +268,11 @@ def _generate_gemini_text(generation_prompt: str, timeout: int) -> str:
 
 DESIGN_PROVIDERS = ("gemini", "deepseek", "ollama")
 DESIGN_PROVIDER_ERROR = "Choose Gemini, DeepSeek, or Ollama Local."
+SINGLE_STOREY_HOME_BRIEF = re.compile(
+    r"(?:please\s+)?(?:(?:design|create|generate|plan)\s+)?(?:a\s+)?"
+    r"(?:single|one|1)[-\s]+(?:story|storey|floor|level)\s+(?:home|house)[.!]?",
+    re.IGNORECASE,
+)
 
 
 def _generate_chat_text(
@@ -325,6 +326,7 @@ def generate_home_design(
     constraints_prompt: str | None = None,
     layout_constraints: dict[str, Any] | None = None,
     provider: str = "gemini",
+    *, style: str = "modern",
 ) -> dict[str, Any]:
     if provider not in DESIGN_PROVIDERS:
         raise ValueError(DESIGN_PROVIDER_ERROR)
@@ -336,7 +338,11 @@ def generate_home_design(
         and layout_constraints.get("source") in {"home_wizard", "structured_prompt"}
         and not str(layout_constraints.get("special_requirements", "")).strip()
     ):
-        return _generate_from_structured_wizard(authoritative_prompt, layout_constraints)
+        return _generate_from_layout_constraints(authoritative_prompt, layout_constraints)
+    if not layout_constraints and SINGLE_STOREY_HOME_BRIEF.fullmatch(authoritative_prompt.strip()):
+        return _generate_from_layout_constraints(
+            authoritative_prompt, {"style": style, "floors_count": 1, "orientation": "south"},
+        )
 
     if provider == "deepseek":
         # The compact brief keeps the gateway response focused on fields the solver consumes.

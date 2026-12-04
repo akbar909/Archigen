@@ -352,6 +352,7 @@ def generate_version(project_id: str):
                 constraints_prompt=prompt,
                 layout_constraints=effective_layout_constraints,
                 provider=provider,
+                style=style,
             )
         except GeminiTemporaryUnavailableError as exc:
             return jsonify({"success": False, "error": str(exc)}), 503
@@ -462,6 +463,7 @@ def generate_design_legacy():
             constraints_prompt=prompt,
             layout_constraints=wizard_constraints or structured_prompt_constraints,
             provider=provider,
+            style=style,
         )
     except GeminiTemporaryUnavailableError as exc:
         return jsonify({"success": False, "error": str(exc)}), 503
