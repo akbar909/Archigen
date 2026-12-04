@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import math
 from collections import defaultdict
+from itertools import product
 from typing import Any, Dict, Iterable, List, Tuple
 
 from utils.architectural_vertical import repair_exterior_access, validate_vertical_circulation
@@ -547,7 +548,8 @@ def _allows_integrated_overlap(item: Dict[str, Any], other: Dict[str, Any]) -> b
 
 
 def _repair_furniture(
-    floor: Dict[str, Any], rooms: Dict[str, Dict[str, Any]], report: Dict[str, List[str]]
+    floor: Dict[str, Any], rooms: Dict[str, Dict[str, Any]], report: Dict[str, List[str]],
+    *, generated_furniture: bool = False,
 ) -> None:
     occupied: Dict[str, List[Tuple[Tuple[float, float, float, float], Dict[str, Any]]]] = defaultdict(list)
     seen: set[str] = set()
@@ -567,6 +569,9 @@ def _repair_furniture(
             if _is_optional_furniture(item):
                 return 4
             category = str(item.get("category", "")).strip().lower()
+            if generated_furniture and category == "wardrobe":
+                # Fit the bed before freestanding storage in a new bedroom.
+                return 3
             if category in {"wardrobe", "closet", "cabinet"}:
                 return 0
             if category in {"bed"}:
@@ -595,9 +600,18 @@ def _repair_furniture(
             continue
         item["room_id"] = rid
         item["roomId"] = rid
-        item.update(mount_wall_fixture(item,room))
+        item.update(mount_wall_fixture(item, room))
         item["rotation"] = _number(item.get("rotation")) % 360.0
         item["dimensions"] = _dimensions(item)
+        original_dimensions = item["dimensions"]
+        category = str(item.get("category", "")).strip().lower()
+        dimensions_options = [original_dimensions]
+        if generated_furniture and category == "bed":
+            for width in (1.60, 1.40):
+                compact = {**original_dimensions, "width": min(original_dimensions["width"], width),
+                           "depth": min(original_dimensions["depth"], 2.00)}
+                if compact not in dimensions_options:
+                    dimensions_options.append(compact)
         pos = _position(item)
         if item.get("support_id"):
             # Resolve against repaired tables after all floor furniture is placed.
@@ -617,9 +631,8 @@ def _repair_furniture(
         stair_clearances = _stair_clearance_boxes(floor, rid, rooms)
         chosen = None
         anchor_side = _wall_side(item.get("anchor_wall"))
-        lock_to_wall = str(item.get("placement_hint", "")).lower() in {
-            "wall", "wall_backed", "wall_exact",
-        }
+        placement_hint = str(item.get("placement_hint", "")).lower()
+        lock_to_wall = placement_hint in {"wall", "wall_backed", "wall_exact"}
         original_rotation = item["rotation"]
         placement_options = [(original_rotation, anchor_side)]
         window_fallback = None
@@ -628,11 +641,12 @@ def _repair_furniture(
         # so made a moved car/bed jump back to an older candidate on save.
         # Keep collision reporting, but make the user's in-room position the
         # authoritative candidate for this item.
-        client_edited = item.get("client_edited_3d") is True or ceiling_mounted or item.get('wall_mounted') is True
+        wall_mounted = item.get("wall_mounted") is True
+        fit_shower = generated_furniture and wall_mounted and category == "shower"
+        client_edited = item.get("client_edited_3d") is True or ceiling_mounted or (wall_mounted and not fit_shower)
         if client_edited:
             fw, fd = _rotated_footprint(item)
             room_x0, room_y0, room_x1, room_y1 = _room_box(room)
-            wall_mounted = item.get("wall_mounted") is True
             cx = pos["x"] if wall_mounted else min(max(pos["x"], room_x0 + fw / 2), room_x1 - fw / 2)
             cy = pos["y"] if wall_mounted else min(max(pos["y"], room_y0 + fd / 2), room_y1 - fd / 2)
             if abs(cx - pos["x"]) > 0.01 or abs(cy - pos["y"]) > 0.01:
@@ -663,7 +677,7 @@ def _repair_furniture(
         rotatable_categories = {
             "dining_table", "kitchen_island", "kitchen_counter", "desk", "table", "sofa",
         }
-        if lock_to_wall and anchor_side and str(item.get("placement_hint", "")).lower() != "wall_exact":
+        if lock_to_wall and anchor_side and (fit_shower or placement_hint != "wall_exact"):
             side_angle = {"north": 0.0, "west": 90.0, "south": 180.0, "east": 270.0}
             base_angle = side_angle[anchor_side]
             for alternate_side in ("north", "east", "south", "west"):
@@ -673,12 +687,14 @@ def _repair_furniture(
                     original_rotation + side_angle[alternate_side] - base_angle
                 ) % 360.0
                 placement_options.append((alternate_rotation, alternate_side))
-        elif not lock_to_wall and str(item.get("category", "")).lower() in rotatable_categories:
+        elif not lock_to_wall and category in rotatable_categories:
             perpendicular = (original_rotation + 90.0) % 360.0
             if perpendicular != original_rotation:
                 placement_options.append((perpendicular, anchor_side))
 
-        for rotation, candidate_side in ([] if client_edited else placement_options):
+        attempts = product(dimensions_options, placement_options) if not client_edited else ()
+        for dimensions, (rotation, candidate_side) in attempts:
+            item["dimensions"] = dimensions
             item["rotation"] = rotation
             fw, fd = _rotated_footprint(item)
             candidates = (
@@ -694,7 +710,6 @@ def _repair_furniture(
                     for other_box, other_item in occupied[rid]
                 )
                 door_collision = any(_boxes_overlap(box, other, FURNITURE_GAP) for other in door_clearances)
-                category = str(item.get("category", "")).strip().lower()
                 window_collision = (
                     category in {"bed", "wardrobe", "closet", "bookshelf"}
                     and any(_boxes_overlap(box, other, 0.02) for other in window_clearances)
@@ -705,20 +720,21 @@ def _repair_furniture(
                     and not door_collision and not stair_collision
                     and window_fallback is None
                 ):
-                    window_fallback = (cx, cy, box, rotation, candidate_side)
+                    window_fallback = (dimensions, (cx, cy, box, rotation, candidate_side))
                 if not furniture_collision and not door_collision and not window_collision and not stair_collision:
                     chosen = (cx, cy, box, rotation, candidate_side)
                     break
             if chosen is not None:
                 break
         if chosen is None and window_fallback is not None:
-            chosen = window_fallback
+            item["dimensions"], chosen = window_fallback
             report["warnings"].append(
                 f"Furniture '{fid}' overlaps a window wall because no other collision-free wall is available."
             )
         if chosen is None:
             item["rotation"] = original_rotation
-            if _is_optional_furniture(item):
+            item["dimensions"] = original_dimensions
+            if _is_optional_furniture(item) or (generated_furniture and category == "wardrobe"):
                 report["repairs"].append(
                     f"Removed optional furniture '{fid}' because it cannot fit without blocking circulation."
                 )
@@ -729,6 +745,8 @@ def _repair_furniture(
             valid_items.append(item)
             continue
         cx, cy, box, chosen_rotation, chosen_side = chosen
+        if item["dimensions"] != original_dimensions:
+            report["repairs"].append(f"Used a compact bed for '{fid}' to preserve clearance in room '{rid}'.")
         if abs(chosen_rotation - original_rotation) > 0.01:
             report["repairs"].append(
                 f"Rotated furniture '{fid}' to {chosen_rotation:.0f} degrees to fit room '{rid}'."
@@ -742,6 +760,9 @@ def _repair_furniture(
         if abs(cx - pos["x"]) > 0.01 or abs(cy - pos["y"]) > 0.01:
             report["repairs"].append(f"Moved furniture '{fid}' inside room '{rid}'.")
         item["position"] = {"x": cx, "y": cy, "z": pos["z"]}
+        if fit_shower and not client_edited:
+            # Keep the mount side, normal and rotation consistent for the 3D exporter.
+            item.update(mount_wall_fixture({**item, "wall_side": None}, room))
         if not ceiling_mounted:
             occupied[rid].append((box, item))
         valid_items.append(item)
@@ -880,7 +901,9 @@ def _validate_floor_geometry(
         )
 
 
-def validate_and_repair_design(design: Dict[str, Any], repair: bool = True) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def validate_and_repair_design(
+    design: Dict[str, Any], repair: bool = True, *, generated_furniture: bool = False,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Return a canonical design and a generation-gating validation report."""
     doc = copy.deepcopy(design) if repair else design
     report: Dict[str, Any] = {"critical_errors": [], "warnings": [], "repairs": []}
@@ -967,7 +990,7 @@ def validate_and_repair_design(design: Dict[str, Any], repair: bool = True) -> T
                             for value in item["connected_room_ids"]
                         ]
         _repair_openings(floor, rooms, report)
-        _repair_furniture(floor, rooms, report)
+        _repair_furniture(floor, rooms, report, generated_furniture=generated_furniture)
         _validate_floor_geometry(floor, rooms, doc, report)
         room_furniture: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for item in floor["furniture"]:

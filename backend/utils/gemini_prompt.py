@@ -250,10 +250,16 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
             ]
 
     # Multi-floor / Story detection
-    floor_match = re.search(r"\b(one|two|three|four|\d+)\s*[- ]?(story|storey|floor|level)s?\b", prompt_lower)
+    floor_match = re.search(
+        r"\b(single|one|two|three|four|\d+)\s*[- ]?(?:stor(?:y|eys?|ies)|floors?|levels?)\b(?!\s+plans?\b)",
+        prompt_lower,
+    )
     if floor_match:
         fval = floor_match.group(1)
         constraints["floors_count"] = num_map.get(fval, int(fval) if fval.isdigit() else 1)
+        constraints["floors_explicit"] = True
+    elif re.search(r"\bground(?:[- ]floor)?[- ]only\b", prompt_lower):
+        constraints["floors_count"] = 1
         constraints["floors_explicit"] = True
     elif any(kw in prompt_lower for kw in ["duplex", "double story", "double storey", "two-story", "two story"]):
         constraints["floors_count"] = 2
@@ -262,12 +268,8 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         constraints["floors_count"] = max(floor_room_counts) + 1
         constraints["floors_explicit"] = True
     else:
-        # If total bedrooms >= 3 or total rooms >= 6 and not explicitly single floor, default to 2 floors for proper spacious zoning
         total_rooms_hint = sum(constraints["room_counts"].values())
-        if total_rooms_hint >= 6 and "single story" not in prompt_lower and "single-story" not in prompt_lower and "ground only" not in prompt_lower:
-            constraints["floors_count"] = 2
-        else:
-            constraints["floors_count"] = 1
+        constraints["floors_count"] = 2 if total_rooms_hint >= 6 else 1
     if floor_room_counts:
         constraints["floors_count"] = max(constraints["floors_count"], max(floor_room_counts) + 1)
 

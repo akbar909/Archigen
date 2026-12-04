@@ -36,6 +36,40 @@ def footprint(item):
 
 
 class ArchitecturalPipelineTests(unittest.TestCase):
+    def test_short_single_storey_brief_builds_valid_default_home(self):
+        with patch("utils.gemini._generate_gemini_text") as provider:
+            design = generate_home_design("design a single story home", style="coastal")
+
+        provider.assert_not_called()
+        self.assertEqual(1, len(design["floors"]))
+        self.assertEqual("coastal", design["project"]["style"])
+        canonical, _ = self.assert_pipeline_valid(design)
+        self.assertTrue(any(item["category"] == "bed" for item in canonical["furniture"]))
+        self.assertTrue(any(item["category"] == "shower" and item["wall_mounted"]
+                            for item in canonical["furniture"]))
+
+    def test_single_storey_brief_fits_master_bed_on_tight_plot(self):
+        prompt = "Design a single story home on an 11 m x 11 m plot."
+        provider_design = {
+            "house": {"floors": 2},
+            "rooms": [
+                {"type": "living_room", "id": "living_room_0"},
+                {"type": "kitchen", "id": "kitchen_1"},
+                {"type": "master_bedroom", "id": "master_bed_01"},
+                {"type": "bedroom", "id": "bedroom_3"},
+                {"type": "bathroom", "id": "bathroom_4"},
+            ],
+        }
+        with patch("utils.gemini._generate_gemini_text", return_value=json.dumps(provider_design)):
+            design = generate_home_design(prompt)
+
+        canonical, adapted = self.assert_pipeline_valid(design)
+        self.assertEqual(1, len(canonical["floors"]))
+        self.assertEqual({"width": 11, "depth": 11}, canonical["site"]["plot"])
+        bed = next(item for item in canonical["furniture"] if item["id"] == "bed_master_bed_01")
+        self.assertEqual({"width": 1.60, "depth": 2.00, "height": 1.10}, bed["dimensions"])
+        self.assertIn(bed["id"], adapted["expected_inventory"]["furniture_ids"])
+
     def test_two_upper_bathrooms_share_hall_access_in_sizing_and_fallback(self):
         prompt = (
             "Design a modern two-storey house on a 12 m × 20 m plot with a south-facing road. Flat roof.\n"
