@@ -23,7 +23,9 @@ export function navigationStairs(floors, rooms, stairs = []) {
 
 function localPoint(stair, x, z, sign) {
   const px = x - Number(stair.position?.x || 0), py = z * sign - Number(stair.position?.y || 0)
-  return stair.m.acrossPlot ? { u: py, v: stair.m.width - px } : { u: px, v: py }
+  const { acrossPlot, startsOnRight, localWidth, width } = stair.m
+  const u = acrossPlot ? py : px
+  return { u: startsOnRight ? localWidth - u : u, v: acrossPlot ? width - px : py }
 }
 
 function localHeight(s, u, v) {

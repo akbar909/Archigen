@@ -28,6 +28,7 @@ export default function ViewerOverlay({
   viewSource,
   onViewSourceChange,
   glbUrl,
+  hasSavedModel = Boolean(glbUrl),
   isModelRendered = false,
   isGenerating3D,
   onRegenerate3D,
@@ -49,7 +50,7 @@ export default function ViewerOverlay({
   onSelectRoom,
   showRoof = true,
   onToggleRoof,
-  activeFloorLevel = 0,
+  activeFloorLevel = null,
   onChangeFloorLevel,
   floors = [],
   planSubMode = 'vector',
@@ -63,7 +64,7 @@ export default function ViewerOverlay({
   const is3DReady = Boolean(glbUrl && isModelRendered && !isGenerating3D)
   // The Canvas is not mounted in vector-plan mode. In that mode an existing
   // GLB is ready to open, not stuck in a false loading state.
-  const is3DLoading = Boolean(glbUrl && !isModelRendered && !isGenerating3D && !is2DVectorMode)
+  const is3DLoading = hasSavedModel && !is3DReady && !isGenerating3D && !is2DVectorMode
 
   // Navigation Camera Modes (3D modes only available or highlighted once 3D exists)
   const viewModes = [
@@ -100,7 +101,7 @@ export default function ViewerOverlay({
     if (window.confirm('Regenerate this model from the approved layout? This can take several minutes.')) onRegenerate3D?.()
   }
 
-  if (!is2DVectorMode && glbUrl && !is3DReady) return null
+  if (!is2DVectorMode && hasSavedModel && !is3DReady) return null
 
   return (
     <>
@@ -324,6 +325,7 @@ export default function ViewerOverlay({
             <button
               key="all"
               type="button"
+              aria-pressed={activeFloorLevel == null}
               onClick={() => onChangeFloorLevel(null)}
               style={{
                 padding: '4px 9px',
@@ -347,6 +349,7 @@ export default function ViewerOverlay({
                 <button
                   key={lvl}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => onChangeFloorLevel(isActive ? null : lvl)}
                   style={{
                     padding: '4px 9px',
@@ -400,7 +403,7 @@ export default function ViewerOverlay({
               type="button"
               onClick={() => {
                 if (isGenerating3D || is3DLoading) return
-                if (glbUrl) {
+                if (hasSavedModel) {
                   onViewSourceChange?.('blender')
                   onModeChange?.('dollhouse')
                 } else if (onRegenerate3D) {
@@ -415,7 +418,7 @@ export default function ViewerOverlay({
                   ? 'Blender 3D is synthesizing in cloud...'
                   : is3DLoading
                   ? 'Rendering 3D model into viewport...'
-                  : glbUrl
+                  : hasSavedModel
                   ? 'Open the previously generated cloud model'
                   : 'Generate a new Blender 3D model'
               }
@@ -475,7 +478,7 @@ export default function ViewerOverlay({
                 >
                   Loading 3D…
                 </span>
-              ) : glbUrl ? (
+              ) : hasSavedModel ? (
                 <span
                   style={{
                     fontSize: '0.65rem',

@@ -19,6 +19,7 @@ from utils.architectural_preflight import (
     validate_and_repair_design,
 )
 from utils.architectural_refinement import apply_targeted_refinement, is_explicit_full_redesign
+from utils.architectural_concepts import enclosed_voids
 from utils.blender_service import adapt_gemini_to_blender_layout
 from utils.layout_engine import ArchitecturalLayoutEngine
 from utils.gemini_layout import _normalize_design, infer_layout_constraints
@@ -36,6 +37,70 @@ def footprint(item):
 
 
 class ArchitecturalPipelineTests(unittest.TestCase):
+    def test_enclosed_void_and_open_setback_are_distinct(self):
+        rim = [(0, 0, 8, 2), (0, 6, 8, 8), (0, 2, 2, 6), (6, 2, 8, 6)]
+        self.assertEqual([(2, 2, 6, 6)], enclosed_voids(rim))
+        self.assertEqual([], enclosed_voids(rim[:-1]))
+
+    def test_preflight_repairs_labels_and_rejects_invented_room_types(self):
+        design = self.make_design(["living_room", "kitchen", "bedroom", "bathroom"])
+        rooms = design["floors"][0]["rooms"]
+        rooms[0]["name"] = " "
+        rooms[1]["type"] = "residual_space"
+        rooms[2]["dimensions"]["width"] = 0
+        result, report = validate_and_repair_design(design)
+        self.assertTrue(result["floors"][0]["rooms"][0]["name"].strip())
+        self.assertTrue(any("supported room classification" in error for error in report["critical_errors"]))
+        self.assertTrue(any("finite, positive width" in error for error in report["critical_errors"]))
+        with self.assertRaisesRegex(ValueError, "supported residential room type"):
+            self.make_design(["living_room", "unclassified_room"])
+
+    def test_setback_roof_and_lower_ceiling_share_the_upper_slab_datum(self):
+        from run_blender_integration import AUDIT_SCENARIOS, make_audit_layout
+
+        layout = make_audit_layout(*AUDIT_SCENARIOS[1])
+        lower, upper = layout["floors"]
+        slab = layout["building"]["slab_thickness"]
+        roofs = [section for section in layout["architecture"]["roof_sections"] if section["level"] == 0]
+        self.assertTrue(roofs)
+        for roof in roofs:
+            self.assertAlmostEqual(upper["elevation"]-slab, roof["position"]["z"])
+            self.assertAlmostEqual(slab, roof["dimensions"]["height"])
+        for room in lower["rooms"]:
+            self.assertAlmostEqual(upper["elevation"]-slab, room["position"]["z"]+room["ceiling_height"])
+
+    def test_aligned_facades_do_not_create_false_intermediate_roof_strips(self):
+        from utils.architectural_envelope import refresh_architectural_envelope
+
+        def floor(level, front):
+            return {
+                "level": level, "elevation": 3 * level, "floor_height": 3,
+                "rooms": [{"id": f"room_{level}", "type": "living_room",
+                           "position": {"x": 2, "y": front, "z": 3 * level},
+                           "dimensions": {"width": 5, "depth": 8 - front, "height": 3}}],
+                "walls": [], "doors": [], "windows": [],
+            }
+
+        for upper_front in (2, 3):
+            with self.subTest(upper_front=upper_front):
+                doc = {
+                    "site": {"plot": {"width": 10, "depth": 10}, "road": {"side": "south"}},
+                    "building": {"wall_thickness": .2, "slab_thickness": .22},
+                    "roof": {"type": "parapet"},
+                    "architecture": {},
+                    "floors": [floor(0, 2), floor(1, upper_front)],
+                }
+                report = {"warnings": [], "critical_errors": []}
+                refresh_architectural_envelope(doc, report)
+                roofs = [s for s in doc["architecture"]["roof_sections"] if s["level"] == 0]
+                self.assertEqual([], report["critical_errors"])
+                if upper_front == 2:
+                    self.assertEqual([], roofs)
+                else:
+                    self.assertEqual(1, len(roofs))
+                    self.assertEqual({"x": 1.9, "y": 1.9, "z": 2.78}, roofs[0]["position"])
+                    self.assertEqual({"width": 5.2, "depth": 1.0, "height": .22}, roofs[0]["dimensions"])
+
     def test_short_single_storey_brief_builds_valid_default_home(self):
         with patch("utils.gemini._generate_gemini_text") as provider:
             design = generate_home_design("design a single story home", style="coastal")

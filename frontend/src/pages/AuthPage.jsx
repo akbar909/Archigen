@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '../store'
 
 export default function AuthPage() {
-  const [isRegister, setIsRegister] = useState(false)
+  const [isRegister, setIsRegister] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'signup')
+  const [keepGuest, setKeepGuest] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -12,14 +13,15 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const redirectParam = searchParams.get('redirect')
-  const redirectTarget = redirectParam ? decodeURIComponent(redirectParam) : '/app'
-  const { isAuthed, login, register } = useAuthStore()
+  const redirectTarget = redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/app'
+  const { isAuthed, user, login, register } = useAuthStore()
+  const isGuest = user?.role === 'guest'
 
   useEffect(() => {
-    if (isAuthed) {
+    if (isAuthed && !isGuest) {
       navigate(redirectTarget, { replace: true })
     }
-  }, [isAuthed, navigate, redirectTarget])
+  }, [isAuthed, isGuest, navigate, redirectTarget])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -27,7 +29,10 @@ export default function AuthPage() {
 
     try {
       const payload = { email, password }
-      if (isRegister) payload.name = name
+      if (isRegister) {
+        payload.name = name
+        if (isGuest && keepGuest) payload.keep_guest_projects = true
+      }
 
       const result = isRegister ? await register(payload) : await login(payload)
       if (result.success) {
@@ -120,6 +125,12 @@ export default function AuthPage() {
               />
             </div>
 
+            {isGuest && isRegister && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={keepGuest} onChange={event => setKeepGuest(event.target.checked)} />
+                Keep my guest projects
+              </label>
+            )}
             <button
               id="auth-submit-btn"
               type="submit"

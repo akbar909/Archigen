@@ -137,6 +137,23 @@ def _attach_image_texture(mat, bsdf, img_rel_path: str):
         print(f"[WARN] Failed to attach texture {img_rel_path}: {e}")
 
 
+def charcoal_stair_rail_material():
+    return create_pbr_material("mat_stair_charcoal", "solid", [.055, .063, .070], roughness=.43, metalness=.46)
+
+
+def apply_ceiling_finish(obj, color):
+    """Finish the underside of a slab without adding a coplanar ceiling mesh."""
+    if not color:
+        return
+    finish = create_pbr_material(f"mat_ceiling_{color.lstrip('#')}", "solid", hex_to_rgb(color), roughness=.84)
+    if finish:
+        slot = len(obj.data.materials)
+        obj.data.materials.append(finish)
+        for polygon in obj.data.polygons:
+            if polygon.normal.z < -.9:
+                polygon.material_index = slot
+
+
 def create_pbr_material(
     name: str,
     mat_type: str = "wall",

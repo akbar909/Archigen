@@ -9,14 +9,18 @@ from pathlib import Path
 
 # pyrefly: ignore [missing-import]
 from bson import ObjectId
+from pymongo import ReturnDocument
 # pyrefly: ignore [missing-import]
 from routes.chat_project_routes import register_project_routes
-from flask import Blueprint, Response, jsonify, request, send_from_directory, url_for
+from flask import Blueprint, Response, has_request_context, jsonify, request, send_from_directory, url_for
+from routes.guest_samples import sample_model_url
 
 from utils.db import designs_collection, projects_collection, versions_collection
 from utils.blender_service import generate_3d_house_model, BlenderGenerationError
 from config import AWS_S3_BUCKET, BLENDER_TIMEOUT_SECONDS
 from utils.s3_storage import get_s3_client, resolve_s3_url_to_presigned
+from utils.guest_sessions import acquire_guest_build, release_guest_build, reserve_guest_usage
+from utils.guest_storage import guest_model_url, private_guest_bucket
 from utils.gemini import (
     DESIGN_PROVIDERS,
     DESIGN_PROVIDER_ERROR,
@@ -58,11 +62,24 @@ def _serialize_project(doc, latest_version=None):
 
 def _serialize_version(doc, resolve_glb: bool = True):
     raw_glb = doc.get("glb_url") or (doc.get("design") or {}).get("glb_url")
-    resolved_glb = resolve_s3_url_to_presigned(raw_glb) if resolve_glb else None
+    kind = str(raw_glb or "")
+    private = kind.startswith("guest-projects/")
+    sample = kind.startswith(("sample-model:", "sample-model-v2:"))
+    resolved_glb = None
+    if resolve_glb:
+        if private:
+            resolved_glb = guest_model_url(kind, doc.get("user_id"))
+        elif sample:
+            resolved_glb = sample_model_url(kind)
+        else:
+            resolved_glb = resolve_s3_url_to_presigned(raw_glb)
     design = doc.get("design")
     if isinstance(design, dict):
         design = copy.deepcopy(design)
         remove_retired_furniture(design)
+        if private or sample:
+            design.pop("glb_url", None)
+            design.pop("model_url", None)
         if resolved_glb:
             design["glb_url"] = resolved_glb
 
@@ -105,19 +122,35 @@ def _start_3d_generation(version, design, project_id):
     job = {'job_id': uuid.uuid4().hex, 'status': 'running',
            'started_at': dt.datetime.utcnow().isoformat(), 'completed_at': None,
            'timeout_seconds': BLENDER_TIMEOUT_SECONDS + 60, 'error': None}
+    principal = getattr(request, "user", {}) if has_request_context() else {}
+    guest = principal.get("kind") == "guest"
+    if guest:
+        private_guest_bucket()
+        acquire_guest_build(principal, job["job_id"])
+
+    def release():
+        if guest:
+            release_guest_build(principal["_id"], job["job_id"])
+
     previous_id = (version.get('generation_3d') or {}).get('job_id')
-    claim = collection.update_one(
-        {'_id': version['_id'], 'generation_3d.job_id': previous_id},
-        {'$set': {'design': design, 'layout_approved': bool(design.get('layout_approved')), 'generation_3d': job}})
+    try:
+        claim = collection.update_one(
+            {'_id': version['_id'], 'generation_3d.job_id': previous_id},
+            {'$set': {'design': design, 'layout_approved': bool(design.get('layout_approved')), 'generation_3d': job}})
+    except Exception:
+        release()
+        raise
     if claim.matched_count == 0:
+        release()
         return False
     version['design'], version['generation_3d'] = design, job
 
     def build():
         query = {'_id': version['_id'], 'generation_3d.job_id': job['job_id']}
         try:
+            options = {"guest_owner": str(principal["_id"])} if guest else {}
             url = generate_3d_house_model(copy.deepcopy(design), project_id=project_id,
-                                          version_num=version.get('version_num', 1), raise_on_error=True)
+                                          version_num=version.get('version_num', 1), raise_on_error=True, **options)
             if not url:
                 raise BlenderGenerationError('The Blender worker returned no model. Check its logs before retrying.')
             collection.update_one(query, {'$set': {
@@ -129,10 +162,13 @@ def _start_3d_generation(version, design, project_id):
             collection.update_one(query, {'$set': {
                 'generation_3d.status': 'failed', 'generation_3d.error': reason,
                 'generation_3d.completed_at': dt.datetime.utcnow().isoformat()}})
+        finally:
+            release()
 
     try:
         threading.Thread(target=build, daemon=True).start()
     except Exception:
+        release()
         collection.update_one({'_id':version['_id'], 'generation_3d.job_id':job['job_id']},
                               {'$set':{'generation_3d.status':'failed', 'generation_3d.error':'Could not start the 3D build. Retry Build 3D.'}})
         raise
@@ -214,6 +250,7 @@ def improve_prompt():
     draft = data.get("prompt") if isinstance(data, dict) else None
     if not isinstance(draft, str) or not draft.strip() or len(draft) > 8000:
         return jsonify({"error": "Enter a prompt between 1 and 8,000 characters."}), 400
+    reserve_guest_usage(request.user, "improvements")
     try:
         return jsonify({"prompt": improve_design_prompt(draft.strip())})
     except (OSError, ValueError):
@@ -242,6 +279,8 @@ def generate_version(project_id: str):
     if not isinstance(prompt, str) or not prompt.strip():
         return jsonify({"error": "'prompt' is required and must be a non-empty string."}), 400
     prompt = prompt.strip()
+    if request.user.get("kind") == "guest" and len(prompt) > 8000:
+        return jsonify({"error": "Guest prompts must be at most 8,000 characters."}), 400
     style  = data.get("style", project.get("style", "modern"))
     provider = data.get("provider", "gemini")
     if provider not in DESIGN_PROVIDERS:
@@ -288,8 +327,12 @@ def generate_version(project_id: str):
         return jsonify({"error": str(exc)}), 400
     prompt_constraints = structured_prompt_constraints or infer_layout_constraints(prompt)
     effective_layout_constraints = wizard_constraints or structured_prompt_constraints
+    regenerate_original_brief = bool(
+        base_version and prompt_constraints.get("infer_integrated_home_program")
+        and prompt == base_version.get("prompt")
+    )
     replace_room_program = bool(
-        wizard_constraints or prompt_constraints.get("replace_room_program")
+        wizard_constraints or prompt_constraints.get("replace_room_program") or regenerate_original_brief
     )
 
     design = None
@@ -330,7 +373,8 @@ def generate_version(project_id: str):
     # A recognized small edit is applied directly to the approved canonical
     # layout.  Only broader redesign prompts are delegated to Gemini.
     if design is None:
-        if base_version and base_version.get("design"):
+        reserve_guest_usage(request.user, "designs")
+        if base_version and base_version.get("design") and not regenerate_original_brief:
             effective_layout_constraints = {
                 **(effective_layout_constraints or {}),
                 "reference_design": base_version["design"],
@@ -365,13 +409,24 @@ def generate_version(project_id: str):
         except Exception:
             return jsonify({"success": False, "error": "Internal server error."}), 500
 
+    reserve_guest_usage(request.user, "versions")
     # Determine next version number
     last = versions_collection().find_one(
         {"project_id": proj_id},
         sort=[("version_num", -1)],
         projection={"version_num": 1}
     )
-    next_num = (last["version_num"] + 1) if last else 1
+    owner_filter = {"_id": proj_id, "user_id": request.user["_id"]}
+    guest = request.user.get("kind") == "guest"
+    if guest:
+        projects_collection().update_one(owner_filter, {"$max": {"version_count": (last or {}).get("version_num", 0)}})
+        reserved = projects_collection().find_one_and_update(owner_filter, {"$inc": {"version_count": 1}},
+                                                             return_document=ReturnDocument.AFTER)
+        if not reserved:
+            return jsonify({"error": "Project no longer exists."}), 409
+        next_num = reserved["version_count"]
+    else:
+        next_num = (last["version_num"] + 1) if last else 1
     now = dt.datetime.utcnow()
     design_project = design.get("project") if isinstance(design.get("project"), dict) else {}
     design_house = design.get("house") if isinstance(design.get("house"), dict) else {}
@@ -398,12 +453,9 @@ def generate_version(project_id: str):
 
     # Update project metadata
     projects_collection().update_one(
-        {"_id": proj_id},
-        {"$set": {
-            "style":         effective_style,
-            "version_count": next_num,
-            "updated_at":    now,
-        }}
+        owner_filter,
+        {"$set": {"style": effective_style, "updated_at": now,
+                  **({} if guest else {"version_count": next_num})}},
     )
 
     # 3D synthesis is withheld until the user reviews 2D floor plan and approves
@@ -424,6 +476,8 @@ def generate_design_legacy():
     and saves the design as Version 1 of that project.
     This keeps the old frontend working while we migrate.
     """
+    if request.user.get("kind") == "guest":
+        return jsonify({"error": "Use the project workspace to generate designs as a guest."}), 403
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "A JSON object is required"}), 400
@@ -581,16 +635,12 @@ def get_design_legacy(design_id: str):
             sort=[("version_num", -1)]
         )
         if doc:
-            design = doc.get("design")
-            resolved_glb = resolve_s3_url_to_presigned(doc.get("glb_url") or (design or {}).get("glb_url"))
-            if isinstance(design, dict) and resolved_glb:
-                design = dict(design)
-                design["glb_url"] = resolved_glb
+            serialized = _serialize_version(doc)
             return jsonify({
-                "design":      design,
+                "design":      serialized["design"],
                 "prompt":      doc.get("prompt"),
                 "version_num": doc.get("version_num", 1),
-                "glb_url":     resolved_glb,
+                "glb_url":     serialized["glb_url"],
                 "created_at":  doc["created_at"].isoformat() if doc.get("created_at") else None,
             })
 

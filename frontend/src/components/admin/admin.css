@@ -1,0 +1,220 @@
+.admin-layout {
+  display: flex;
+  height: 100dvh;
+  background: var(--bg-primary);
+}
+
+.admin-layout .admin-sidebar {
+  height: 100%;
+}
+
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  min-height: 54px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: .875rem;
+}
+
+.admin-content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: .875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-nav-link:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.admin-nav-link.active {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+@media (min-width: 769px) {
+  .admin-sidebar { transition: width .2s ease, visibility .2s; }
+  .admin-sidebar.collapsed { visibility: hidden; }
+}
+
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .admin-sidebar { visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .admin-sidebar.open { visibility: visible; border-right: 1px solid var(--border); }
+}
+
+.admin-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.admin-project-loading {
+  min-height: 100%;
+  grid-template-rows: auto 1fr;
+}
+
+.admin-project-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  color: var(--accent);
+}
+
+.admin-project-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-project-heading h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.admin-project-heading p,
+.admin-project-heading label {
+  color: var(--text-secondary);
+}
+
+.admin-project-heading select {
+  margin-left: 8px;
+  padding: 6px 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-project-card {
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.admin-project-card h2 {
+  padding: 12px 16px;
+  font-weight: 600;
+}
+
+.admin-project-card > svg {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 50vh, 480px);
+}
+
+.admin-model {
+  position: relative;
+  height: clamp(280px, 55vh, 560px);
+  background: #0a0e17;
+}
+
+.admin-model-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: #0a0e17;
+  cursor: wait;
+}
+
+.admin-model-message {
+  padding: 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.admin-model:has(.admin-model-message) .admin-model-loader {
+  display: none;
+}
+
+.admin-fill-loader {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+}
+
+.admin-table-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+}
+
+.admin-table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table-scroll tbody[aria-busy="true"] {
+  opacity: .22;
+}
+
+.admin-table-message {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.admin-table-panel:has(.admin-table-loader) {
+  min-height: 200px;
+}
+
+.admin-table-loader {
+  position: absolute;
+  inset: 42px 0 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--text-secondary);
+  font-size: .875rem;
+}
+
+.admin-pagination button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.admin-pagination button[aria-disabled="true"] {
+  cursor: default;
+  opacity: .5;
+}

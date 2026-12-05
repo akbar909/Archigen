@@ -1,6 +1,8 @@
 import { snapToWallPlane, wallMountRotation, mountedWallNormal, mountedWallFace } from './wallMount.js'
 import { placeOnSupport } from './assetCompatibility.js'
 import { clampExteriorPosition } from './exteriorEditing.js'
+import { containsPoint, boxesOverlap, roomBox, polygonBounds, rotatedRectangle } from './cadGeometry.js'
+import { doorApproachBox, itemOverlapsDoorHeight } from './doorClearance.js'
 
 const asArray = (value) => (Array.isArray(value) ? value : [])
 
@@ -72,6 +74,8 @@ function visitFurniture(design, callback) {
 
 export function updateFurnitureById(design, furnitureId, patchOrUpdater) {
   if (!design || !furnitureId) return design
+  const original = findFurnitureById(design, furnitureId)
+  const oldRoomId = original?.room_id || original?.roomId
   visitFurniture(design, (item) => {
     if (item?.id !== furnitureId) return
     const patch = typeof patchOrUpdater === 'function' ? patchOrUpdater(item) : patchOrUpdater
@@ -88,6 +92,26 @@ export function updateFurnitureById(design, furnitureId, patchOrUpdater) {
       item.client_edited_3d = true
     }
   })
+  const updated = findFurnitureById(design, furnitureId)
+  const newRoomId = updated?.room_id || updated?.roomId
+  if (newRoomId && oldRoomId && newRoomId !== oldRoomId) {
+    const moving = new Map([[furnitureId, updated]])
+    visitFurniture(design, (item) => {
+      if (item.support_id === furnitureId) moving.set(item.id, item)
+    })
+    const detach = (owner) => {
+      if (Array.isArray(owner.furniture)) owner.furniture = owner.furniture.filter(item => !moving.has(item.id))
+    }
+    detach(design)
+    asArray(design.rooms).forEach(detach)
+    asArray(design.floors).forEach((floor) => {
+      detach(floor)
+      asArray(floor.rooms).forEach(detach)
+    })
+    moving.forEach((item) => addFurnitureToRoom(design, newRoomId, {
+      ...item, room_id: newRoomId, roomId: newRoomId,
+    }))
+  }
   return design
 }
 
@@ -182,6 +206,78 @@ export function updateWallById(design, wallId, updater) {
   return design
 }
 
+export function furnitureDragTarget(design, item, source, point) {
+  if (!source || item.room_id === 'exterior_ground' || item.support_id || item.locked) return null
+  const floor = asArray(design.floors).find(entry => asArray(entry.rooms).some(room => room.id === source.id))
+  const sourceZ = Number(findRoomById(design, source.id)?.position?.z) || 0
+  const rooms = (floor?.rooms || asArray(design.rooms).filter(room => (Number(room.position?.z) || 0) === sourceZ))
+    .filter(room => room.id !== source.id)
+  const dimensions = furnitureDimensions(item)
+  if (item.wall_mounted) {
+    // A wall-mounted asset can slide between adjoining sections of the
+    // same wall plane, preserving its face. Explicit opening hosts stay fixed.
+    if (item.window_id || item.opening_id || !item.wall_side) return null
+    const horizontal = ['front', 'back'].includes(item.wall_side)
+    const along = horizontal ? 'x' : 'y'
+    const across = horizontal ? 'y' : 'x'
+    const walls = floor?.walls || asArray(design.walls)
+    const face = mountedWallFace(item, source)
+    const normal = mountedWallNormal(item, source)
+    if (!normal) return null
+    const thickness = Number(design.building?.wall_thickness) || .2
+    const roomBoundary = (room) => {
+      const box = roomBox(room)
+      return ({ front: box.top, back: box.y, left: box.x, right: box.right })[item.wall_side]
+    }
+    const boundary = roomBoundary(source)
+    const usable = walls.filter(w => w.start && w.end && w.role !== 'balcony_guard'
+      && (face !== 'exterior' || w.type === 'exterior')
+      && Math.abs(w.start[across] - w.end[across]) <= .001
+      && Math.abs((Number(w.start.z) || 0) - sourceZ) <= .02)
+    const wall = usable.find(w => String(w.id) === String(item.wall_id)) || usable.find(w =>
+      (w.connected_rooms || []).includes(source.id) && Math.abs(w.start[across] - boundary) < .01)
+    if (!wall) return null
+    const faceCoordinate = (entry) => entry.start[across] +
+      (horizontal ? -normal.z : normal.x) * (Number(entry.thickness) || thickness) / 2
+    for (const candidate of usable) {
+      if (candidate === wall
+        || Math.abs(faceCoordinate(candidate) - faceCoordinate(wall)) > .01
+        || Math.abs(point[across] - faceCoordinate(candidate)) > dimensions.depth / 2 + .22) continue
+      const margin = dimensions.width / 2 + .14
+      const lo = Math.min(candidate.start[along], candidate.end[along]) + margin
+      const hi = Math.max(candidate.start[along], candidate.end[along]) - margin
+      if (point[along] < lo || point[along] > hi) continue
+      const room = rooms.find(entry => (candidate.connected_rooms || []).includes(entry.id) && !entry.open_air
+        && Math.abs(roomBoundary(entry) - boundary) < .01
+        && dimensions.height + .1 <= (Number(entry.dimensions?.height) || 3))
+      if (!room) continue
+      return { room, wallSpan: { along, lo, hi }, mounting: {
+        wall_id: candidate.id, wall_face: face, wall_normal: normal,
+        wall_anchor: { [along]: point[along], [across]: faceCoordinate(candidate) },
+      } }
+    }
+    return null
+  }
+  const room = rooms.find(entry => (!item.ceiling_mounted || !entry.open_air) && containsPoint(roomBox(entry), point))
+  if (!room) return null
+  if (dimensions.height + .1 > (Number(room.dimensions?.height) || 3)) return null
+  const candidate = { ...item, dimensions, position: point }
+  const box = roomBox(room)
+  const padded = polygonBounds(rotatedRectangle(candidate, .14))
+  if (padded.width > box.width || padded.depth > box.depth) return null
+  const position = clampFurniturePosition(candidate, room, point)
+  const footprint = polygonBounds(rotatedRectangle({ ...candidate, position }, .03))
+  if (!item.ceiling_mounted && (floor?.doors || asArray(design.doors)).some(door => {
+    const level = floor || { elevation: sourceZ }
+    const approach = doorApproachBox(door, room, level)
+    return approach && itemOverlapsDoorHeight({ ...candidate, position }, door, room, level)
+      && boxesOverlap(footprint, approach)
+  })) return null
+  if (!item.ceiling_mounted && [...asArray(floor?.stair_openings), ...asArray(floor?.stairs)]
+    .some(stair => boxesOverlap(footprint, roomBox(stair)))) return null
+  return { room }
+}
+
 export function clampFurniturePosition(item, room, nextPosition) {
   if (item.room_id === 'exterior_ground' || room?.id === 'exterior_ground') return clampExteriorPosition(item, nextPosition)
   if (!room) return nextPosition
@@ -224,7 +320,9 @@ export function clampFurniturePosition(item, room, nextPosition) {
         const matches = item.wall_id && String(opening.wall_id) === String(item.wall_id)
         const sameSide = String(opening.room_id || opening.roomId || '') === String(room.id)
           && String(opening.wall_side) === item.wall_side
-        const sill = Number(opening.sill_height ?? opening.position?.z) || 0
+        const sill = opening.sill_height == null
+          ? (Number(opening.position?.z) || 0) - (Number(roomPosition.z) || 0)
+          : Number(opening.sill_height) || 0
         return (matches || sameSide) && bottom < sill + (Number(opening.height) || 2.1) && bottom + dimensions.height > sill
       }).map((opening) => ({ center: Number(opening.position?.[key]), half: (Number(opening.width) || 0.9) / 2 + half + 0.1 }))
         .filter((opening) => Number.isFinite(opening.center))
@@ -268,10 +366,11 @@ export function ceilingMountedPosition(item, room, hasUpperFloor = false) {
   const position = room?.position || room?.bounds || {}
   const dimensions = room?.dimensions || room?.bounds || {}
   const clearance = Number.isFinite(Number(item.ceiling_clearance)) ? Math.max(0, Number(item.ceiling_clearance)) : 0.06
-  const slabOffset = hasUpperFloor ? INTERMEDIATE_SLAB_THICKNESS : 0
+  const ceilingHeight = Number(room?.ceiling_height) ||
+    ((Number(dimensions.height) || 3) - (hasUpperFloor ? INTERMEDIATE_SLAB_THICKNESS : 0))
   return {
     ...(item.position || {}),
-    z: (Number(position.z) || 0) + (Number(dimensions.height) || 3) - slabOffset - furnitureDimensions(item).height - clearance,
+    z: (Number(position.z) || 0) + ceilingHeight - furnitureDimensions(item).height - clearance,
   }
 }
 

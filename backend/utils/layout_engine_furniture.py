@@ -104,12 +104,13 @@ class FurnitureMixin:
                 sd = float(sdim.get("depth", 0.0))
                 margin = 0.20
                 zone = (sx - margin, sy - margin, sx + sw + margin, sy + sd + margin)
-                clipped = (
-                    max(rx, zone[0]), max(ry, zone[1]),
-                    min(rx + rw, zone[2]), min(ry + rd, zone[3]),
-                )
-                if clipped[0] < clipped[2] and clipped[1] < clipped[3]:
-                    circulation_zones.append(clipped)
+                for reserved in [zone, *stair.get("approaches", [])]:
+                    clipped = (
+                        max(rx, reserved[0]), max(ry, reserved[1]),
+                        min(rx + rw, reserved[2]), min(ry + rd, reserved[3]),
+                    )
+                    if clipped[0] < clipped[2] and clipped[1] < clipped[3]:
+                        circulation_zones.append(clipped)
 
             def _add(f_dict):
                 fw = float(f_dict.get("dimensions", {}).get("width", 0.8))
@@ -154,7 +155,8 @@ class FurnitureMixin:
                 furniture.append(f_dict)
 
             if rtype in {"living_room", "drawing_room"}:
-                compact_living = rw * rd < 20.0
+                transverse_stair = r.get("layout_profile") == "transverse_stair"
+                compact_living = rw * rd < 20.0 or transverse_stair
                 living_items = [
                     {
                         "id": f"sofa_{rid}",
@@ -167,7 +169,7 @@ class FurnitureMixin:
                         "rotation": 0.0,
                         "dimensions": {
                             "width": 1.70 if r.get("layout_profile") == "compact_residential" else 1.80 if compact_living else 2.20,
-                            "depth": 0.80 if r.get("layout_profile") == "compact_residential" else 0.85 if compact_living else 0.95,
+                            "depth": 0.75 if transverse_stair else 0.80 if r.get("layout_profile") == "compact_residential" else 0.85 if compact_living else 0.95,
                             "height": 0.82,
                         },
                     },

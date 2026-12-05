@@ -59,12 +59,38 @@ export function openingSide(room, wall) {
 }
 export function hostOpening(floor, opening, point, {
   transfer = true,
-  preserveConnections = false
+  preserveConnections = false,
+  newDoor = false
 } = {}) {
   const roomIds = wall => wall.room_ids?.length ? wall.room_ids : wall.connected_rooms || [];
   const owner = opening.room_id || opening.roomId;
   const intended = openingRoomIds(opening);
   const exterior = isExteriorOpening(opening);
+  if (newDoor && !exterior) {
+    const nearby = (floor.walls || []).filter(wall => wall.role !== 'balcony_guard')
+      .map(wall => ({ wall, projection: projectToSegment(point, wall.start, wall.end) }))
+      .sort((a, b) => a.projection.distance - b.projection.distance);
+    const nearest = nearby[0];
+    if (nearest?.projection.distance <= .25) {
+      if (roomIds(nearest.wall).length === 1) {
+        const ownerId = roomIds(nearest.wall)[0];
+        const room = floor.rooms.find(item => item.id === ownerId);
+        const side = room && openingSide(room, nearest.wall);
+        const coordinate = ['north', 'south'].includes(side) ? 'y' : 'x';
+        const direction = ['north', 'east'].includes(side) ? 1 : -1;
+        const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' }[side];
+        const hasGap = side && nearby.some(({ wall, projection }) => {
+          if (roomIds(wall).length !== 1 || roomIds(wall)[0] === ownerId || projection.t <= 0 || projection.t >= 1) return false;
+          const gap = (wall.start[coordinate] - nearest.wall.start[coordinate]) * direction;
+          const neighbor = floor.rooms.find(item => item.id === roomIds(wall)[0]);
+          return gap > .0001 && gap <= .35 && neighbor && openingSide(neighbor, wall) === opposite;
+        });
+        if (hasGap) throw new Error('These rooms have a gap between their walls. Move the room until its edge snaps to the adjacent wall, then add the door.');
+      } else if (nearest.projection.length < Number(opening.width) + .2) {
+        throw new Error('This shared wall is too short for a door. Align a longer section of the two room edges.');
+      }
+    }
+  }
   const candidates = (floor.walls || []).filter(w => distance(w.start, w.end) >= Number(opening.width) + .2)
     .filter(w => w.role !== 'balcony_guard')
     .filter(w => transfer || w.id === opening.wall_id)

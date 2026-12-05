@@ -25,13 +25,13 @@ class OpeningsMixin:
         sb_front: float,
         bldg_w: float,
         bldg_d: float,
-        use_footprint: bool = False,
     ) -> List[Dict[str, Any]]:
         """
         Extracts unique, clean shared architectural walls.
         Merges coincident partition boundaries and marks exterior vs. interior walls.
         """
         raw_segments = []
+        open_air_rooms = {room["id"] for room in rooms if room.get("open_air")}
         for r in rooms:
             rid = r["id"]
             rx = r["position"]["x"]
@@ -77,11 +77,10 @@ class OpeningsMixin:
                     continue
                 connected = sorted({segment["room_id"] for segment in covering})
                 side = covering[0]["side"]
-                on_boundary = (
-                    (axis == "h" and (abs(fixed - sb_front) < 0.05 or abs(fixed - (sb_front + bldg_d)) < 0.05)) or
-                    (axis == "v" and (abs(fixed - sb_left) < 0.05 or abs(fixed - (sb_left + bldg_w)) < 0.05))
+                is_ext = len(connected) == 1 or (
+                    len(connected) == 2
+                    and len(set(connected) & open_air_rooms) == 1
                 )
-                is_ext = len(connected) == 1 and (use_footprint or on_boundary)
                 signature = (axis, fixed, z, tuple(connected), is_ext, side)
                 if atomic and atomic[-1]["signature"] == signature and abs(atomic[-1]["end"] - start) < 0.01:
                     atomic[-1]["end"] = end
@@ -113,9 +112,8 @@ class OpeningsMixin:
                 "height": 3.0,
                 "connected_rooms": item["connected"],
             })
-        open_balconies = {room["id"] for room in rooms if room.get("open_air")}
         for wall in walls:
-            if set(wall["connected_rooms"]).issubset(open_balconies):
+            if set(wall["connected_rooms"]).issubset(open_air_rooms):
                 wall["height"] = wall["dimensions"]["height"] = 1.10
                 wall["role"] = "balcony_guard"
         return walls
@@ -238,12 +236,12 @@ class OpeningsMixin:
                     return False
                 # A clear aperture is insufficient if its leaf swings into the
                 # landing. Use the same sector geometry as vertical preflight.
-                x0, y0, x1, y1 = stair_approach_box(core)
-                approach = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
                 door = {"position": position, "width": width,
                         "wall_side": side_for(room, wall)}
-                if any(_polygons_overlap(approach, sector) for sector in _door_sectors(door)):
-                    return False
+                for x0, y0, x1, y1 in core.get("approaches") or [stair_approach_box(core)]:
+                    approach = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                    if any(_polygons_overlap(approach, sector) for sector in _door_sectors(door)):
+                        return False
             return True
 
         def door_room(pair: Tuple[str, str]) -> Dict[str, Any]:
@@ -408,6 +406,10 @@ class OpeningsMixin:
             for first in left:
                 match = next((second for second in right if tuple(sorted((str(first["id"]), str(second["id"])))) in shared), None)
                 if match:
+                    if {type_group(first), type_group(match)} == {"bathroom", "bedroom"} and (
+                        first.get("access") == "shared" or match.get("access") == "shared"
+                    ):
+                        continue
                     select_pair(str(first["id"]), str(match["id"]))
 
         open_pairs = set()
@@ -467,6 +469,11 @@ class OpeningsMixin:
 
         def edge_allowed(pair: Tuple[str, str]) -> bool:
             first, second = pair
+            left, right = room_map[first], room_map[second]
+            if {type_group(left), type_group(right)} == {"bathroom", "bedroom"} and (
+                left.get("access") == "shared" or right.get("access") == "shared"
+            ):
+                return False
             first_owner = private_ensuite_owner(first)
             second_owner = private_ensuite_owner(second)
             if first_owner and second != first_owner:
@@ -554,8 +561,10 @@ class OpeningsMixin:
         for wall in walls:
             if wall.get("role") == "balcony_guard" or wall["type"] != "exterior":
                 continue
-            room = by_id[wall["connected_rooms"][0]]
-            if room.get("open_air") or room["type"] in {"garage", "hallway", "stair_lobby", "corridor", "closet", "storage_room"}:
+            room = next((by_id[room_id] for room_id in wall["connected_rooms"] if not by_id[room_id].get("open_air")), None)
+            if room is None:
+                continue
+            if room["type"] in {"garage", "hallway", "stair_lobby", "corridor", "closet", "storage_room"}:
                 continue
             a, b = wall["start"], wall["end"]
             span = math.hypot(b["x"]-a["x"], b["y"]-a["y"])

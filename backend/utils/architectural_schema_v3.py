@@ -159,6 +159,7 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
                                 "id": {"type": "string"},
                                 "name": {"type": "string"},
                                 "type": {"type": "string"},
+                                "ceiling_height": {"type": "number", "exclusiveMinimum": 0},
                                 "position": {
                                     "type": "object",
                                     "required": ["x", "y", "z"],
@@ -243,6 +244,15 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
                         "type": {"enum": VALID_ROOF_TYPES},
                         "material": {"type": "string"},
                         "overhang": {"type": "number", "minimum": 0, "maximum": 1},
+                        "pitch_bounds": {"type": "array", "minItems": 4, "maxItems": 4,
+                                         "items": {"type": "number"}},
+                    }},
+                ]}},
+                "open_areas": {"type": "array", "items": {"allOf": [
+                    {"$ref": "#/definitions/envelope_box"},
+                    {"required": ["type", "level"], "properties": {
+                        "type": {"enum": ["roof_below", "unclassified"]},
+                        "level": {"type": "integer", "minimum": 0},
                     }},
                 ]}},
                 "balconies": {"type": "array", "items": {"allOf": [
@@ -323,8 +333,14 @@ ARCHITECTURAL_SCHEMA_V3["definitions"] = {
     }},
     "editor_stair": {"type": "object", "properties": {
         "id": {"type": "string"}, "position": {"$ref": "#/definitions/editor_point"},
+        "start_side": {"type": "string", "enum": ["left", "right"]},
         "target_floor_id": {"type": ["string", "null"]}, "landing_opening_id": {"type": ["string", "null"]},
         "locked": {"type": "boolean"},
+        "guard_edges": {"type": "array", "items": {
+            "type": "object", "required": ["start", "end"], "properties": {
+                key: {"$ref": "#/definitions/editor_point"} for key in ("start", "end")
+            },
+        }},
     }},
     "editor_furniture": {"type": "object", "properties": {
         "id": {"type": "string"}, "position": {"$ref": "#/definitions/editor_point"},

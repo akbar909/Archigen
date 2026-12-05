@@ -3,12 +3,12 @@ import test from 'node:test'
 import { createNavigationModel, moveWithElevation, nearestWalkablePosition, walkableSurface } from './navigation.js'
 import { roomPlacement } from '../components/viewer3d/viewerUtils.js'
 
-function fixture(type = 'u_shaped', across = false) {
+function fixture(type = 'u_shaped', across = false, startSide) {
   const dimensions = type === 'straight' ? { width: 1.1, depth: 5.5, height: 3 }
     : type === 'l_shaped' ? { width: 3.25, depth: 3.25, height: 3 }
       : across ? { width: 3.25, depth: 2.2, height: 3 } : { width: 2.2, depth: 3.25, height: 3 }
   const stair = { id: 'stairs', type, run_axis: across ? 'x' : 'y', position: { x: 1, y: 1, z: 0 }, dimensions,
-    clear_width: 1, landing_depth: 1, steps: 18, floor_level: 0 }
+    clear_width: 1, landing_depth: 1, steps: 18, floor_level: 0, start_side: startSide }
   const rooms = [0, 1].map(level => ({ id: `lobby${level}`, x: 4, z: -4, y: level * 3, w: 8, l: 8, level }))
   const model = createNavigationModel({ rooms, stairs: [stair] })
   const world = (u, v) => ({ x: across ? 1 + dimensions.width - v : 1 + u, z: -(across ? 1 + u : 1 + v) })
@@ -16,12 +16,15 @@ function fixture(type = 'u_shaped', across = false) {
   if (type === 'straight') path = [[.55, -.5], [.55, 4.5], [.55, 6]]
   else if (type === 'l_shaped') path = [[.5, -.5], [.5, 2.75], [3.75, 2.75]]
   else path = [[.51, -.5], [.51, 2.75], [1.69, 2.75], [1.69, -.5]]
-  return { model, stair, path: path.map(([u, v]) => world(u, v)), world }
+  return { model, stair, path: path.map(([u, v]) => world(startSide === 'right' ? 2.2 - u : u, v)), world }
 }
 
-for (const [type, across] of [['u_shaped', false], ['u_shaped', true], ['straight', false], ['l_shaped', false]]) {
-  test(`${type} ${across ? 'across plot' : ''}: walk both flights and landing up and down without teleporting`, () => {
-    const { model, path } = fixture(type, across)
+for (const [type, across, side] of [
+  ['u_shaped', false], ['u_shaped', true], ['straight', false], ['l_shaped', false],
+  ['u_shaped', false, 'right'], ['u_shaped', true, 'right'],
+]) {
+  test(`${type} ${across ? 'across plot ' : ''}${side === 'right' ? 'right start' : ''}: walk up and down using the landing`, () => {
+    const { model, path } = fixture(type, across, side)
     let position = { ...path[0], y: 0, level: 0 }
     for (const destination of path.slice(1)) {
       position = moveWithElevation(model, position, destination.x - position.x, destination.z - position.z)

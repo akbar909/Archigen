@@ -64,10 +64,20 @@ Open `http://localhost:5173`. Vite forwards API requests to Flask on port `7860`
 
 ## Try it
 
-1. Register or sign in and create a project.
+1. Register, sign in, or choose **Continue as Guest** and create a project. Guests can also explore either sample house and select **Edit a copy** to start a separate project.
 2. Enter a house brief or use the home design wizard. For example, request a single-storey house on a 30 × 50 ft plot with two bedrooms, a kitchen, a living room, and one bathroom.
 3. Review the generated floor plan, make any edits, and address validation errors.
 4. Select **Build 3D** and open the viewer when the model is ready.
+
+### Enable Guest Mode
+
+Set `GUEST_JWT_SECRET` on the API to an independent random secret of at least 32 bytes. For guest 3D builds, set the same `GUEST_WORKER_TOKEN` (at least 32 random bytes) and `GUEST_S3_BUCKET` on both the API and Blender worker. Use a dedicated S3 bucket with Block Public Access enabled, outside the public asset CDN, and without object versioning. Allow `GET` and `HEAD` through the bucket’s CORS policy for the ArchGen frontend origin. Grant the API credentials access to sign reads and list/delete `guest-projects/` objects. Grant the worker write access there. Use an authenticated private network or HTTPS between API and worker.
+
+The defaults are 24 hours per session, 5 project creations, 5 layout generations, 10 prompt improvements, 5 Blender builds, and 40 version saves. Override these with `GUEST_SESSION_HOURS`, `GUEST_PROJECTS`, `GUEST_DESIGNS`, `GUEST_IMPROVEMENTS`, `GUEST_BUILDS`, and `GUEST_VERSIONS`. `GUEST_CONCURRENT_BUILDS` defaults to 2 across all guests, with one build per guest. `GUEST_SESSIONS_PER_IP_HOUR` defaults to 10. Set `GUEST_TRUSTED_PROXY_HOPS` only if the API is reachable exclusively through the configured number of trusted reverse proxies that append client addresses.
+
+Schedule `flask --app app cleanup-guests` hourly from the backend directory with the production environment. This removes expired anonymous projects, their versions, and private model files. Accounts created with **Keep my guest projects** retain their data. The sample GLBs are bundled with the API image and serve only the two approved originals.
+
+The Guest Mode sidebar previews Juniper House (double-storey) and Cedar Court (single-storey). Rebuild their paired CAD plans and GLBs with `python -B images/_tools/build_guest_samples.py --blender "<path to Blender>"` from the repository root. Their design and model files are versioned separately from the thesis evidence fixtures.
 
 ## Tests and documentation
 

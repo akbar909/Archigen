@@ -184,6 +184,8 @@ def build_wizard_layout_constraints(wizard: Any) -> Dict[str, Any] | None:
             "notes": str(source.get("notes", ""))[:300],
         }
         requested_rooms.append(requested_room)
+        if room_type == "bathroom" and source.get("sharedBathroom"):
+            requested_room["access"] = "shared"
         room_counts[room_type] = room_counts.get(room_type, 0) + 1
         level_counts = floor_room_counts.setdefault(level, {})
         level_counts[room_type] = level_counts.get(room_type, 0) + 1
@@ -315,6 +317,23 @@ def _prompt_slug(value: str | None, default: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.strip().lower()).strip("_") or default
 
 
+def single_storey_home_brief(prompt: str) -> str | None:
+    """Provide editable defaults for a bare request for a single-storey home."""
+    if not re.fullmatch(
+        r"\s*(?:please\s+)?(?:(?:design|create|plan|generate|build|draw)\s+)?"
+        r"(?:an?\s+)?(?:single|one|1)[ -]+(?:story|storey|floor|level)[ -]+(?:home|house)[.!]?\s*",
+        prompt,
+        re.IGNORECASE,
+    ):
+        return None
+    return (
+        "Design a house on a 14 x 16 m south-facing plot (assumed), with 1 floor total. "
+        "Rooms: two bedrooms on ground floor, one bathroom on ground floor (shared, with a door to the common hall), "
+        "one living room on ground floor at front, one kitchen on ground floor, "
+        "one dining room on ground floor. Architectural style: modern."
+    )
+
+
 def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
     """Parse the complete, machine-readable prompt emitted by Home Wizard.
 
@@ -325,6 +344,7 @@ def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
     into the chat input or sent by an older frontend.
     """
     text = re.sub(r"\s+", " ", str(prompt or "")).strip()
+    text = single_storey_home_brief(text) or text
     if not text or "rooms:" not in text.lower():
         return None
 
@@ -410,6 +430,8 @@ def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
         }
         if re.search(r"\b(?:with\s+)?attached\s+(?:bathroom|bath|washroom)|\ben[ -]?suite\b", details):
             room["attachedBathroom"] = True
+        if room["type"] == "bathroom" and re.search(r"\bshared\b", details):
+            room["sharedBathroom"] = True
         rooms.append(room)
 
     # Requiring several recognized clauses makes false positives in normal chat

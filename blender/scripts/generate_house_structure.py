@@ -17,7 +17,10 @@ from generate_house_runtime import (
     place_furniture,
 )
 
-from generate_house_materials import apply_box_uv_mapping, catalog_texture_material, create_pbr_material, hex_to_rgb
+from generate_house_materials import (
+    apply_box_uv_mapping, apply_ceiling_finish, catalog_texture_material, charcoal_stair_rail_material,
+    create_pbr_material, hex_to_rgb,
+)
 
 def build_foundation_and_patio(rooms: List[Dict[str, Any]], volumes=None) -> List[Any]:
     """
@@ -92,6 +95,7 @@ def build_floor_slab(
     rooms: List[Dict[str, Any]],
     slab_thickness: float = 0.2,
     stair_openings: Optional[List[Dict[str, Any]]] = None,
+    ceiling_color: Optional[str] = None,
 ) -> List[Any]:
     """Procedurally builds room floor slabs with customized PBR materials and clean UV tiling."""
     if bpy is None:
@@ -145,7 +149,15 @@ def build_floor_slab(
             )
             cutter = bpy.context.active_object
             cutter.name = f"_StairOpening_L{room_level}_{opening_index}_{room.get('id', 'room')}"
-            cutter.scale = (ix1 - ix0 + 0.04, iy1 - iy0 + 0.04, slab_thickness * 3.0)
+            # Use the approved opening. Extend only past the slab's outside
+            # edges so the boolean never cuts an extra strip of landing floor.
+            cut_x0 = ox if ox > x else x - .02
+            cut_y0 = oy if oy > y else y - .02
+            cut_x1 = ox + ow if ox + ow < x + w else x + w + .02
+            cut_y1 = oy + od if oy + od < y + d else y + d + .02
+            cutter.location.x = (cut_x0 + cut_x1) / 2
+            cutter.location.y = (cut_y0 + cut_y1) / 2
+            cutter.scale = (cut_x1 - cut_x0, cut_y1 - cut_y0, slab_thickness * 3.0)
             cutter["archgen_floor_level"] = room_level
             cutter["archgen_stair_opening"] = True
             cutter["archgen_stair_opening_id"] = str(opening.get("id") or f"stair_opening_{opening_index}")
@@ -174,6 +186,8 @@ def build_floor_slab(
         if mat:
             slab.data.materials.append(mat)
 
+        if room_level > 0:
+            apply_ceiling_finish(slab, ceiling_color)
         apply_box_uv_mapping(slab, tile_meters=tile_scale)
         floor_objects.append(slab)
 
@@ -421,7 +435,7 @@ def build_walls_from_network(
     return result
 
 
-def _build_balcony_rail(center, horizontal, length, base_z, height):
+def _build_balcony_rail(center, horizontal, length, base_z, height, *, material=None):
     """A horizontal handrail and evenly spaced balusters with clear sightlines."""
     objects = []
     count = max(2, math.ceil(length/.135)+1)
@@ -440,10 +454,25 @@ def _build_balcony_rail(center, horizontal, length, base_z, height):
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.object.join()
     rail = objects[0]
-    metal = create_pbr_material("mat_balcony_rail", "solid", [.24, .23, .22], metalness=.65)
+    metal = material or create_pbr_material("mat_balcony_rail", "solid", [.24, .23, .22], metalness=.65)
     if metal:
         rail.data.materials.append(metal)
     return rail
+
+
+def build_stair_opening_guards(openings):
+    """Guard approved slab edges while leaving the stair exit open."""
+    for opening in openings:
+        for index, edge in enumerate(opening.get("guard_edges", [])):
+            a, b = edge["start"], edge["end"]
+            center = (a["x"]+b["x"])/2, (a["y"]+b["y"])/2
+            rail = _build_balcony_rail(center, a["y"] == b["y"],
+                                       math.hypot(b["x"]-a["x"], b["y"]-a["y"]),
+                                       opening["position"]["z"], 1.10,
+                                       material=charcoal_stair_rail_material() if opening.get("finish") == "timber_charcoal" else None)
+            rail.name = f"StairOpeningGuard_{opening['id']}_{index}"
+            rail["archgen_floor_level"] = opening["floor_level"]
+            rail["archgen_stair_guard_for"] = opening["id"]
 
 
 # ─── Walls with Baseboards & Dollhouse Caps ────────────────────────────────────

@@ -1,5 +1,31 @@
-import { clone, containsPoint, distance, EPS, roomBox, round, uid } from './cadGeometry.js';
+import { boxesOverlap, clone, containsPoint, distance, EPS, roomBox, round, uid } from './cadGeometry.js';
 import { hostOpening, roomEdges } from './wallOpenings.js';
+
+export function snapRoomToSharedWall(floor, room, point, tolerance) {
+  const moving = roomBox({ ...room, position: point });
+  const neighbors = floor.rooms.filter(other => other.id !== room.id && !other.open_air).map(roomBox);
+  const candidates = [];
+  for (const other of neighbors) {
+    if (Math.min(moving.top, other.top) - Math.max(moving.y, other.y) >= 1.05) {
+      candidates.push({ axis: 'x', value: other.right, edge: other.right },
+        { axis: 'x', value: other.x - moving.width, edge: other.x });
+    }
+    if (Math.min(moving.right, other.right) - Math.max(moving.x, other.x) >= 1.05) {
+      candidates.push({ axis: 'y', value: other.top, edge: other.top },
+        { axis: 'y', value: other.y - moving.depth, edge: other.y });
+    }
+  }
+  for (const target of candidates.sort((a, b) => Math.abs(point[a.axis] - a.value) - Math.abs(point[b.axis] - b.value))) {
+    if (Math.abs(point[target.axis] - target.value) > tolerance) break;
+    const position = { ...point, [target.axis]: round(target.value) };
+    const box = roomBox({ ...room, position });
+    if (!neighbors.some(other => boxesOverlap(box, other, -0.0001))) {
+      return { point: position, guides: [{ axis: target.axis, value: target.edge }] };
+    }
+  }
+  return null;
+}
+
 export function rebuildWalls(floor, thickness = .2) {
   const outdoorRooms = new Set((floor.rooms || []).filter(room => room.open_air).map(room => room.id));
   const edges = (floor.rooms || []).flatMap(room => roomEdges(room).map(e => ({

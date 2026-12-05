@@ -110,9 +110,9 @@ export const useProjectStore = create((set, get) => ({
     // Keep an already usable version instant, but refresh an approved version
     // whose background Blender URL was not available during the previous read.
     const currentDesign = get().design
+    const versionChanged = get().activeProjectId !== projectId || get().activeVersionId !== versionId
     if (
-      get().activeProjectId === projectId &&
-      get().activeVersionId === versionId &&
+      !versionChanged &&
       currentDesign &&
       (!currentDesign.layout_approved || currentDesign.glb_url)
     ) {
@@ -131,6 +131,7 @@ export const useProjectStore = create((set, get) => ({
       isGenerating3D: false,
       generation3D: null,
       activeTab: 'viewer',
+      ...(versionChanged ? { activeFloorLevel: null, showRoof: true } : {}),
     })
     try {
       const data = await apiFetchVersion(versionId)
@@ -354,6 +355,8 @@ export const useProjectStore = create((set, get) => ({
           persistedDesign: cloneJson(designData),
           isDirty: false,
           activeVersionId: data.version.id,
+          activeFloorLevel: null,
+          showRoof: true,
         })
         toast.success(`Version ${data.version.version_num} generated! ✨`)
       } else {
@@ -369,11 +372,13 @@ export const useProjectStore = create((set, get) => ({
           isDirty: false,
           activeProjectId: data.project_id,
           activeVersionId: data.design_id,
+          activeFloorLevel: null,
+          showRoof: true,
         })
         toast.success('Project created and design generated! ✨')
       }
 
-      await loadProjectsList({ showLoader: false })
+      void loadProjectsList({ showLoader: false })
 
       // 3D synthesis will start once user approves 2D layout in CAD viewer
       return { projectId: resultProjectId, versionId: resultVersionId }
@@ -395,16 +400,22 @@ export const useProjectStore = create((set, get) => ({
       onStatus: generation3D => set({ generation3D }),
     })
     if (!isCurrent()) return null
-    set({ isGenerating3D: false })
     if (result.status === 'completed') {
       set(state => {
         const nextDesign = { ...(state.design || result.version.design), glb_url: result.url }
-        return { design: nextDesign, persistedDesign: state.isDirty ? state.persistedDesign : cloneJson(nextDesign) }
+        return {
+          design: nextDesign,
+          persistedDesign: state.isDirty ? state.persistedDesign : cloneJson(nextDesign),
+          isGenerating3D: false,
+          activeFloorLevel: null,
+          showRoof: true,
+        }
       })
       toast.success('3D model ready.', { id: 'model-generation' })
       await get().loadProjectsList({ showLoader: false })
       return result.url
     }
+    set({ isGenerating3D: false })
     if (result.status === 'waiting') toast(result.error, { id: 'model-generation', duration: 7000 })
     else if (result.status !== 'cancelled') toast.error(result.error, { id: 'model-generation', duration: 7000 })
     return null
@@ -433,7 +444,13 @@ export const useProjectStore = create((set, get) => ({
       } else if (data.success && data.glb_url) {
         set((state) => {
           const nextDesign = state.design ? { ...state.design, glb_url: data.glb_url } : state.design
-          return { design: nextDesign, persistedDesign: cloneJson(nextDesign) }
+          return {
+            design: nextDesign,
+            persistedDesign: cloneJson(nextDesign),
+            isGenerating3D: false,
+            activeFloorLevel: null,
+            showRoof: true,
+          }
         })
         toast.success('Blender 3D model generated successfully! ✨')
         await get().loadProjectsList({ showLoader: false })

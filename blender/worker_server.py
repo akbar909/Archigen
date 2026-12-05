@@ -17,6 +17,7 @@ import json
 import time
 import uuid
 import hashlib
+import hmac
 import re
 import signal
 import datetime as dt
@@ -141,7 +142,7 @@ def get_s3_client():
         return None
 
 
-def upload_glb_to_s3(local_path: str, s3_key: str, bucket: str) -> Optional[str]:
+def upload_glb_to_s3(local_path: str, s3_key: str, bucket: str, *, private=False) -> Optional[str]:
     """Uploads generated GLB to S3 and returns the public or presigned URL."""
     client = get_s3_client()
     if not client or not bucket:
@@ -154,9 +155,11 @@ def upload_glb_to_s3(local_path: str, s3_key: str, bucket: str) -> Optional[str]
             s3_key,
             ExtraArgs={
                 "ContentType": "model/gltf-binary",
-                "CacheControl": "public, max-age=31536000, immutable"
+                "CacheControl": "private, no-store" if private else "public, max-age=31536000, immutable"
             }
         )
+        if private:
+            return s3_key
         if AWS_S3_PUBLIC_BASE_URL:
             return f"{AWS_S3_PUBLIC_BASE_URL.rstrip('/')}/{s3_key}"
         return f"https://{bucket}.s3.{AWS_REGION}.amazonaws.com/{s3_key}"
@@ -216,13 +219,28 @@ def generate_house_endpoint():
     layout_data = payload.get("layout", payload)
     if not isinstance(layout_data, dict):
         return jsonify({"error": "A layout JSON object is required"}), 400
+    guest_owner = payload.get("guest_owner")
+    guest_bucket = None
+    if guest_owner is not None:
+        key = os.getenv("GUEST_WORKER_TOKEN", "").encode()
+        supplied = request.headers.get("X-ArchGen-Guest-Worker-Token", "").encode()
+        if len(key) < 32 or not hmac.compare_digest(key, supplied):
+            return jsonify({"error": "Guest build authorization failed."}), 403
+        if not isinstance(guest_owner, str) or not re.fullmatch(r"[0-9a-f]{24}", guest_owner):
+            return jsonify({"error": "Invalid guest build owner."}), 400
+        guest_bucket = os.getenv("GUEST_S3_BUCKET", "").strip()
+        if not guest_bucket or guest_bucket == AWS_S3_BUCKET:
+            return jsonify({"error": "Guest 3D storage requires a dedicated private S3 bucket."}), 503
 
     house_id = layout_data.get("house_id") or f"house_{uuid.uuid4().hex[:8]}"
     if not isinstance(house_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}", house_id):
         return jsonify({"error": "house_id must be a safe identifier of at most 160 characters"}), 400
-    input_file = os.path.join(INPUT_DIR, f"{house_id}.json")
+    # Private builds never write to the directory exposed by /models.
+    private_workspace = tempfile.TemporaryDirectory(prefix="guest_", dir=INPUT_DIR) if guest_bucket else None
+    input_file = os.path.join(private_workspace.name if private_workspace else INPUT_DIR, f"{house_id}.json")
     output_filename = f"{house_id}.glb"
-    output_file = os.path.join(OUTPUT_DIR, output_filename)
+    output_dir = private_workspace.name if private_workspace else OUTPUT_DIR
+    output_file = os.path.join(output_dir, output_filename)
 
     # Save incoming layout JSON
     with open(input_file, "w", encoding="utf-8") as f:
@@ -245,7 +263,7 @@ def generate_house_endpoint():
         # Keep Blender's texture-export scratch files on the worker volume. On
         # Windows and hardened containers, the process-global temp directory can
         # be inaccessible during glTF cleanup and otherwise looks like a timeout.
-        with tempfile.TemporaryDirectory(prefix=f"{house_id}_", dir=OUTPUT_DIR) as blender_temp:
+        with tempfile.TemporaryDirectory(prefix=f"{house_id}_", dir=output_dir) as blender_temp:
             process_env = os.environ.copy()
             process_env["TEMP"] = blender_temp
             process_env["TMP"] = blender_temp
@@ -305,6 +323,13 @@ def generate_house_endpoint():
         }), 500
 
     file_size_bytes = os.path.getsize(output_file)
+    if guest_bucket:
+        s3_key = f"guest-projects/{guest_owner}/{output_filename}"
+        stored = upload_glb_to_s3(output_file, s3_key, guest_bucket, private=True)
+        private_workspace.cleanup()
+        if not stored:
+            return jsonify({"error": "Could not store the private guest model."}), 502
+        return jsonify({"success": True, "s3_key": s3_key, "file_size_bytes": file_size_bytes})
 
     # Upload to AWS S3 if bucket configured
     s3_key = f"outputs/houses/{output_filename}"

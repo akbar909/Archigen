@@ -19,7 +19,7 @@ export function doorApproachBox(door, room, floor, { sideAllowance = .35 } = {})
 
 export function itemOverlapsDoorHeight(item, door, room, floor) {
   const base = Number(room.position?.z || floor.elevation || 0), height = Number(item.dimensions?.height || 0);
-  const bottom = item.ceiling_mounted ? base+Number(room.dimensions?.height || floor.floor_height || 3)-height-Number(item.ceiling_clearance ?? .06) :
+  const bottom = item.ceiling_mounted ? base+Number(room.ceiling_height || room.dimensions?.height || floor.floor_height || 3)-height-Number(item.ceiling_clearance ?? .06) :
     Number(item.position?.z ?? base) + Number(item.mount_height || 0);
   const doorBase = Number(door.position?.z ?? base);
   return bottom < doorBase+Number(door.height || 2.1) && bottom+height > doorBase;

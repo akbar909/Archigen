@@ -26,8 +26,177 @@ Include a compact U-shaped staircase with a landing and at least 3 ft clear widt
 
 Use practical room sizes, minimal corridors, exterior windows, and appropriately scaled furniture. Ensure every room is accessible without passing through another bedroom. Avoid overlapping rooms, furniture, and door swings."""
 
+SOUTH_25X40_PROMPT = """Design a compact two-storey house on a 25 \u00d7 40 ft plot with a south-facing entrance and flat parapet roof. The available ground-floor building depth is 8.54 m, so the layout must fit within that limit.
+
+Ground floor must contain only three spaces:
+1. South-facing entry connected directly to a compact living room.
+2. Compact open kitchen connected to the living room; do not create a separate dining room.
+3. Dedicated stair lobby beside the living room, with clear walking space at both the lower and upper ends of the stairs.
+
+Do not use a bathroom, storage room, bedroom, or kitchen as a passage. Arrange the living room, kitchen, and stair lobby side-by-side or in an L-shaped layout rather than stacking them in one deep sequence.
+
+First floor must contain one bedroom, one shared bathroom accessed directly from the stair landing, and a clear unobstructed landing. Do not add extra bedrooms, ensuites, storage rooms, dining rooms, or unnamed spaces.
+
+Set the first floor back from the south/front facade so part of the ground-floor flat roof is exposed above the entrance. Use realistic compact dimensions, practical door swings, exterior windows, no overlaps, and direct circulation to every room. If the layout cannot fit safely within the 8.54 m building depth, reject it and report the conflict instead of forcing an invalid plan."""
+
 
 class PromptFloorProgramTests(unittest.TestCase):
+    def test_compact_south_entry_keeps_program_and_exposes_front_roof_with_default_setbacks(self):
+        from utils.gemini_normalization import _normalize_design
+
+        constraints = infer_layout_constraints(SOUTH_25X40_PROMPT)
+        self.assertEqual({0: {"living_room": 1, "kitchen": 1, "stair_lobby": 1},
+                          1: {"bedroom": 1, "bathroom": 1}}, constraints["floor_room_counts"])
+        self.assertNotIn("dining_room", constraints["room_counts"])
+        self.assertEqual(0, constraints["attached_baths"])
+        design = _normalize_design({"rooms": [{"type": "dining_room", "floor": 1}]}, SOUTH_25X40_PROMPT)
+        self.assertEqual([], design["validation"]["critical_errors"])
+        self.assertEqual([], design["validation"]["errors"])
+        ground, upper = design["floors"]
+        downstairs, upstairs = ({room["type"]: room for room in floor["rooms"]} for floor in (ground, upper))
+        self.assertEqual({"stair_lobby", "living_room", "kitchen"}, set(downstairs))
+        self.assertEqual({"stair_lobby", "bedroom", "bathroom"}, set(upstairs))
+        self.assertTrue(any(door["type"] == "open_passage" for door in ground["doors"]))
+        landing_id = upstairs["stair_lobby"]["id"]
+        self.assertEqual(
+            {frozenset((landing_id, upstairs[kind]["id"])) for kind in ("bedroom", "bathroom")},
+            {frozenset(door["connected_room_ids"]) for door in upper["doors"]},
+        )
+        entrance = next(door for door in ground["doors"] if door["type"] == "main_entrance")
+        self.assertEqual("south", entrance["wall_side"])
+        self.assertAlmostEqual(upstairs["bedroom"]["position"]["y"] - entrance["position"]["y"], .80)
+        self.assertEqual("parapet", design["roof"]["type"])
+        entry_x, entry_y = (entrance["position"][axis] for axis in ("x", "y"))
+        self.assertTrue(any(
+            section["level"] == 0
+            and section["position"]["x"] <= entry_x <= section["position"]["x"] + section["dimensions"]["width"]
+            and section["position"]["y"] <= entry_y + .01 < section["position"]["y"] + section["dimensions"]["depth"]
+            for section in design["architecture"]["roof_sections"]
+        ))
+
+    def test_inline_architectural_brief_preserves_plot_and_shared_room_program(self):
+        from utils.gemini_prompt import infer_layout_constraints
+
+        brief = (
+            "Design a compact two-storey home. Plot Area: 25 \u00d7 40 ft. "
+            "Ground Floor: - Living room. - Kitchen (combined with living and dining functions). "
+            "- Dedicated stair lobby. First Floor: - One bedroom (ensuites omitted). "
+            "- One shared bathroom. - Clear stair landing."
+        )
+        constraints = infer_layout_constraints(brief)
+        self.assertEqual({"width": 7.62, "depth": 12.192}, constraints["plot"])
+        self.assertEqual({0: {"living_room": 1, "kitchen": 1, "stair_lobby": 1},
+                          1: {"bedroom": 1, "bathroom": 1}}, constraints["floor_room_counts"])
+        self.assertNotIn("dining_room", constraints["room_counts"])
+        self.assertEqual(0, constraints["attached_baths"])
+
+    def test_generous_single_storey_plot_yields_full_baths_by_the_rear_bedrooms(self):
+        prompt = (
+            "Design a modern single-storey family home on a 16 m \u00d7 20 m plot with a south-facing road and a flat roof. "
+            "Ground floor: 2 bedrooms, 2 bathrooms, 1 living room, 1 dining room, and 1 kitchen. "
+            "Place the living and dining areas near the front entrance and the bedrooms toward the quieter rear. "
+            "Use large windows for natural light, warm wood accents, and a covered entrance. "
+            "Furnish each room at a practical scale and keep doorways and walkways clear."
+        )
+        seed = {"architecture": {"layout_strategy": "mixed"}, "site": {"road": {"side": "north"}}}
+        design = ArchitecturalLayoutEngine(unit="meters").solve_or_refine_design(seed, prompt)
+        design, report = validate_and_repair_design(design, generated_furniture=True)
+        self.assertEqual([], report["critical_errors"])
+        self.assertEqual("south", design["site"]["road"]["side"])
+        floor, = design["floors"]
+        baths = [room for room in floor["rooms"] if room["type"] == "bathroom"]
+        self.assertEqual(2, len(baths))
+        hall = next(room for room in floor["rooms"] if room["type"] == "hallway")
+        self.assertGreaterEqual(hall["length"], 1.5)
+        for bath in baths:
+            self.assertGreaterEqual(min(bath["width"], bath["length"]), 2.35)
+            self.assertGreater(bath["position"]["y"], hall["position"]["y"])
+            fixtures = {item["category"] for item in floor["furniture"] if item["room_id"] == bath["id"]}
+            self.assertTrue({"toilet", "sink", "shower"} <= fixtures)
+            self.assertTrue(any({bath["id"], hall["id"]} <= set(door["connected_room_ids"]) for door in floor["doors"]))
+
+    def test_area_brief_accepts_pasted_width_and_depth(self):
+        from unittest.mock import patch
+        from utils.gemini import generate_home_design
+
+        brief = (
+            "Architectural Brief\nProject Scope: Compact single-story home.\n"
+            "Plot Area: 1,200 sq ft (assumed unit).\n"
+            "Use an open-plan living, dining, and kitchen area and one shared bathroom."
+        )
+        for dimensions in (
+            "30 ft wide × 40 ft deep",
+            "Plot dimensions: **30 ft wide × 40 ft deep**, with the road along the 30 ft side.",
+            "Assume a 30 ft × 40 ft rectangular plot for this concept.",
+        ):
+            with self.subTest(dimensions=dimensions):
+                prompt = f"{brief}\n{dimensions}"
+                constraints = infer_layout_constraints(prompt)
+                self.assertFalse(constraints["plot_area_only"])
+                self.assertEqual({"width": 9.144, "depth": 12.192}, constraints["plot"])
+                with patch("utils.gemini._generate_gemini_text", side_effect=RuntimeError("provider reached")):
+                    with self.assertRaisesRegex(RuntimeError, "provider reached"):
+                        generate_home_design(prompt)
+
+        room_only = infer_layout_constraints(f"{brief}\nBedroom: 10 ft wide × 12 ft deep.")
+        self.assertTrue(room_only["plot_area_only"])
+        self.assertNotIn("plot", room_only)
+
+    def test_improve_area_only_prompt_preserves_area_and_leaves_dimensions_open(self):
+        from utils.gemini import generate_home_design, improve_design_prompt
+
+        brief = improve_design_prompt("design a single story in 1200 sq plot")
+        self.assertEqual(1, brief.count("1200"))
+        self.assertIn("1200 sq ft (assumed unit)", brief)
+        self.assertIn("one open-plan living, dining, and kitchen area", brief)
+        self.assertIn("Confirm the plot width, depth, road side, and setbacks", brief)
+        self.assertNotIn("ensuite", brief)
+        for prompt in ("design a single story in 1200 sq plot", brief):
+            with self.assertRaisesRegex(ValueError, "Enter the plot width and depth"):
+                generate_home_design(prompt)
+        self.assertFalse(infer_layout_constraints(
+            "Design a home on a plot of 1200 sq ft. The plot measures 30 ft x 40 ft."
+        )["plot_area_only"])
+
+    def test_vague_home_prompts_do_not_inherit_model_invented_ensuites(self):
+        from utils.gemini_layout import _normalize_design
+
+        room_types = ["living_room", "dining_room", "kitchen", "bedroom", "bedroom", "master_bathroom"]
+        draft = {"house": {"floors": 1}, "rooms": [
+            {"id": f"room_{i}", "type": kind} for i, kind in enumerate(room_types)
+        ]}
+        for prompt in ("Build a cozy family house", "Design a small modern home", "Create a bungalow for a couple"):
+            with self.subTest(prompt=prompt):
+                floor = _normalize_design(draft, prompt)["floors"][0]
+                shared = {room["id"] for room in floor["rooms"] if room.get("access") == "shared"}
+                bedrooms = {room["id"] for room in floor["rooms"] if "bedroom" in room["type"]}
+                self.assertEqual(1, len(shared))
+                for door in floor["doors"]:
+                    pair = set(door["connected_rooms"])
+                    self.assertFalse(pair & shared and pair & bedrooms)
+
+    def test_short_single_storey_brief_has_a_shared_bathroom_off_the_hall(self):
+        from utils.gemini import generate_home_design, improve_design_prompt
+
+        prompt = "design a single story home"
+        improved = improve_design_prompt(prompt)
+        self.assertIn("assumed", improved)
+        for brief in (prompt, improved):
+            with self.subTest(brief=brief):
+                design = generate_home_design(brief)
+                self.assertEqual(1, len(design["floors"]))
+                floor = design["floors"][0]
+                bathrooms = [room for room in floor["rooms"] if "bathroom" in room["type"]]
+                self.assertEqual(1, len(bathrooms))
+                self.assertEqual("shared", bathrooms[0]["access"])
+                bathroom_id = bathrooms[0]["id"]
+                neighbors = [
+                    neighbor for door in floor["doors"] if bathroom_id in door["connected_rooms"]
+                    for neighbor in door["connected_rooms"] if neighbor != bathroom_id
+                ]
+                room_types = {room["id"]: room["type"] for room in floor["rooms"]}
+                self.assertEqual(["hallway"], [room_types.get(neighbor) for neighbor in neighbors])
+
     def test_upper_projection_requires_prompt_intent_and_models_requested_columns(self):
         from utils.upper_floor_projection import projection_from_prompt
 

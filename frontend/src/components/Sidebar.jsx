@@ -365,6 +365,7 @@ export default function Sidebar(props) {
   const onLogout = props.onLogout ?? authStore.logout
   const onClose = props.onClose ?? (() => store.setSidebarOpen(false))
   const onToggleCollapse = props.onToggleCollapse ?? store.toggleSidebarCollapsed
+  const { onOpenSample, activeSample, loadingSample } = props
 
   const [expandedId, setExpandedId] = useState(activeProjectId || null)
   const [search, setSearch] = useState('')
@@ -446,6 +447,19 @@ export default function Sidebar(props) {
           <PlusIcon />
           <span>New Project</span>
         </button>
+
+        {user?.role === 'guest' && onOpenSample && (
+          <nav aria-label="Sample designs" className="mt-2 grid gap-1">
+            <span className="px-2 text-xs text-slate-400">Sample designs</span>
+            {[['double-storey', 'Double-Storey House'], ['single-storey', 'Single-Storey House']].map(([slug, label]) => (
+              <button key={slug} type="button" aria-current={activeSample === slug ? 'page' : undefined}
+                disabled={loadingSample} onClick={() => onOpenSample(slug)}
+                className="rounded-md px-2 py-2 text-left text-sm text-slate-200 hover:bg-white/10 aria-[current=page]:bg-emerald-500/15">
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
 
         {/* Search */}
         {projects.length > 2 && (

@@ -11,6 +11,7 @@ class User:
 	email: str
 	password_hash: bytes
 	name: str
+	role: str = "user"
 
 	@staticmethod
 	def from_mongo(doc: Dict[str, Any]) -> "User":
@@ -19,4 +20,5 @@ class User:
 			email=doc.get("email", ""),
 			password_hash=doc.get("password_hash", b""),
 			name=doc.get("name", ""),
+			role=doc.get("role", "user"),
 		)

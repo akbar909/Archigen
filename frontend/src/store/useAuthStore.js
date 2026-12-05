@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { toast } from 'react-hot-toast'
 import { login as apiLogin, register as apiRegister, getApiErrorMessage, setUnauthorizedHandler } from '../services'
+import { startGuestSession } from '../services/authService'
 import { useProjectStore } from './useProjectStore'
 
 export function isTokenValid(token) {
@@ -47,10 +48,15 @@ const getInitialUser = () => {
   }
 }
 
-export const useAuthStore = create((set) => ({
+export const useAuthStore = create((set, get) => ({
   user: getInitialUser(),
   token: getInitialToken(),
   isAuthed: !!(getInitialToken() && getInitialUser()),
+
+  isAdmin: () => {
+    const u = get().user
+    return !!(u && u.role === 'admin')
+  },
 
   storeSession: (data) => {
     localStorage.setItem('archigen_token', data.token)
@@ -80,6 +86,19 @@ export const useAuthStore = create((set) => ({
     }
   },
 
+  continueAsGuest: async () => {
+    if (get().isAuthed && isTokenValid(get().token)) return true
+    try {
+      const data = await startGuestSession()
+      useProjectStore.getState().reset()
+      get().storeSession(data)
+      return true
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Could not start a guest session'))
+      return false
+    }
+  },
+
   register: async (payload) => {
     try {
       useProjectStore.getState().reset()
@@ -96,16 +115,19 @@ export const useAuthStore = create((set) => ({
 
   logout: (options = {}) => {
     const isExpired = options?.expired === true
+    const guest = get().user?.role === 'guest'
     useAuthStore.getState().clearSession()
 
     if (isExpired) {
-      toast.error('Session expired. Please sign in again.')
+      toast.error(guest ? 'Guest session expired.' : 'Session expired. Please sign in again.')
     } else {
       toast.success('Signed out successfully')
     }
 
     const currentPath = window.location.pathname + window.location.search
-    if (isExpired && currentPath && !currentPath.startsWith('/auth') && currentPath !== '/') {
+    if (guest && !currentPath.startsWith('/auth')) {
+      window.location.href = '/'
+    } else if (isExpired && currentPath && !currentPath.startsWith('/auth') && currentPath !== '/') {
       const redirectUrl = `/auth?redirect=${encodeURIComponent(currentPath)}`
       if (window.location.pathname !== '/auth') {
         window.location.href = redirectUrl

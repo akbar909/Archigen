@@ -17,6 +17,16 @@ export default function WalkProbe({ controlsRef, targetPos, targetCamPos, touchM
       const b = new THREE.Box3().setFromObject(root, true)
       return { min: b.min.toArray(), max: b.max.toArray() }
     }
+    window.walkDragFurnitureAlongX = (x) => {
+      let gizmo
+      scene.traverse(node => { if (node.isTransformControls && node.object) gizmo = node })
+      if (!gizmo) return false
+      gizmo.dispatchEvent({ type: 'mouseDown' })
+      gizmo.object.position.x = x
+      gizmo.dispatchEvent({ type: 'objectChange' })
+      gizmo.dispatchEvent({ type: 'mouseUp' })
+      return true
+    }
     window.walkFacade = () => {
       const p = new THREE.Vector3(2.3, 4.5, .1)
       camera.position.set(2.3, 4.5, 6); camera.lookAt(p); camera.updateMatrixWorld(true)

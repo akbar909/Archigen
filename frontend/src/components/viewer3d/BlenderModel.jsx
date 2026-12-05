@@ -221,6 +221,7 @@ export function BlenderHouseModel({
   activeFloorLevel = null,
   viewMode = 'dollhouse',
   editingEnabled = false,
+  preserveExportedFurniture = false,
   furnitureItems = [],
   rooms = [],
   design = null,
@@ -422,7 +423,8 @@ export function BlenderHouseModel({
         const bounds = ownWorldBounds(child)
         const size = new THREE.Vector3()
         if (bounds) bounds.getSize(size)
-        const malformedLegacyRoof = (
+        const canonicalRoof = child.userData?.archgen_roof_section != null || child.userData?.archgen_roof_pitch != null
+        const malformedLegacyRoof = !canonicalRoof && (
           structuralSize.x > 0 && structuralSize.z > 0
           && (size.x > structuralSize.x * 1.35 || size.z > structuralSize.z * 1.35)
         )
@@ -639,7 +641,7 @@ export function BlenderHouseModel({
   }, [initialContentReady, preparedScene, cloneBundle, onLoaded])
 
   useEffect(() => {
-    if (!cloneBundle) return
+    if (!cloneBundle || preserveExportedFurniture) return
     const replacements = new Set(replacementItems.filter((item) => replacementReady[`${item.id}:${item.model_path}`]).map((item) => item.id))
     const hidden = new Set(hiddenFurnitureIds.map(String))
     const activeIds = new Set(furnitureItems.map((item) => String(item.id)))
@@ -649,7 +651,7 @@ export function BlenderHouseModel({
       root.visible = Boolean(root.userData.__archgenEditorBaseVisible) && activeIds.has(String(id)) && !replacements.has(id) && !hidden.has(String(id))
       setSubtreePickable(root, root.visible)
     })
-  }, [cloneBundle, hiddenFurnitureIds, replacementItems, replacementKey, furnitureItems, replacementReady, showRoof])
+  }, [cloneBundle, hiddenFurnitureIds, replacementItems, replacementKey, furnitureItems, replacementReady, showRoof, preserveExportedFurniture])
 
   useEffect(() => {
     if (!cloneBundle) return

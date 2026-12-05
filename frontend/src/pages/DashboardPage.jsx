@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import TopBar from '../components/TopBar'
 import Viewer3D from '../components/Viewer3D'
@@ -12,11 +12,15 @@ import { DEFAULT_WIZARD_STATE } from '../components/home-wizard/wizard-constants
 import { useAuthStore, useProjectStore } from '../store'
 import { MessageCircle, Sparkles, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { openGuestSample, previewGuestSample } from '../services/authService'
+import { getApiErrorMessage } from '../services'
 
 export default function DashboardPage() {
   const { projectId, versionId } = useParams()
   const navigate = useNavigate()
-  const { isAuthed } = useAuthStore()
+  const [searchParams] = useSearchParams()
+  const { isAuthed, user } = useAuthStore()
+  const isGuest = user?.role === 'guest'
   const {
     projects,
     activeProjectId,
@@ -40,6 +44,47 @@ export default function DashboardPage() {
   const [showWizardModal, setShowWizardModal] = useState(false)
   const [showSaveModal, setShowSaveModal] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [sample, setSample] = useState(null)
+  const [loadingSample, setLoadingSample] = useState(false)
+  const sampleSlug = isGuest && !projectId ? searchParams.get('sample') : null
+
+  useEffect(() => {
+    setSample(null)
+    if (!['single-storey', 'double-storey'].includes(sampleSlug)) {
+      setLoadingSample(false)
+      return undefined
+    }
+    let current = true
+    setLoadingSample(true)
+    previewGuestSample(sampleSlug).then(result => {
+      if (current) setSample({ ...result, slug: sampleSlug })
+    }).catch(error => {
+      if (current) toast.error(getApiErrorMessage(error, 'Could not open the sample'))
+    }).finally(() => {
+      if (current) setLoadingSample(false)
+    })
+    return () => { current = false }
+  }, [sampleSlug, user?.id])
+
+  const exploreSample = (slug) => {
+    if (isDirty && !window.confirm('Discard unsaved changes and open the sample?')) return
+    useProjectStore.getState().setSidebarOpen(false)
+    navigate(`/app?sample=${slug}`)
+  }
+
+  const editSample = async () => {
+    setLoadingSample(true)
+    try {
+      const result = await openGuestSample(sample.slug)
+      setSample(null)
+      navigate(`/app/projects/${result.project_id}/versions/${result.version_id}`)
+      loadProjectsList({ showLoader: false })
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Could not create a copy of the sample'))
+    } finally {
+      setLoadingSample(false)
+    }
+  }
   useEffect(() => {
     const viewport = window.visualViewport
     const update = () => {
@@ -81,7 +126,7 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!isAuthed) return
 
-    const { projectAction } = useProjectStore.getState()
+    const { projectAction, activeProjectId, activeVersionId } = useProjectStore.getState()
     if (projectAction?.type === 'deleting') return
 
     if (projectId && versionId) {
@@ -112,7 +157,7 @@ export default function DashboardPage() {
         isDirty: false,
       })
     }
-  }, [projectId, versionId, isAuthed, activeProjectId, activeVersionId, selectProject, selectVersion, navigate])
+  }, [projectId, versionId, isAuthed, selectProject, selectVersion, navigate])
 
   const activeProject = useMemo(() => {
     return projects.find((p) => p.id === activeProjectId)
@@ -161,10 +206,13 @@ export default function DashboardPage() {
     }
   }
 
+  const samplePreview = sample?.slug === sampleSlug ? sample : null
+
   return (
-    <div className={`app-shell ${design ? 'has-design' : ''} ${chatOpen ? 'chat-open' : ''}`}>
+    <div className={`app-shell ${design || samplePreview ? 'has-design' : ''} ${chatOpen ? 'chat-open' : ''}`}>
       {/* Sidebar */}
-      <Sidebar onNewVersion={async (targetProjectId) => {
+      <Sidebar onOpenSample={isGuest ? exploreSample : undefined} activeSample={sampleSlug} loadingSample={loadingSample}
+        onNewVersion={async (targetProjectId) => {
         if(targetProjectId===activeProjectId && design){setShowSaveModal(true);return}
         if(isDirty){toast('Save current changes before switching projects.');return}
         const result=await selectProject(targetProjectId)
@@ -175,12 +223,34 @@ export default function DashboardPage() {
       <div className="main-area">
         {/* TopBar */}
         <TopBar
-          onOpenWizard={design ? undefined : handleOpenWizard}
+          onOpenWizard={!design && !samplePreview && !wizardActive ? handleOpenWizard : undefined}
+          onSwitchToPrompt={!design && !samplePreview && wizardActive ? () => setWizardActive(false) : undefined}
           onOpenSave={() => setShowSaveModal(true)}
         />
+        {isGuest && (
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 text-sm" style={{ borderColor: 'var(--border)' }}>
+            <strong>Guest Mode</strong>
+            {user.expires_at && <span className="text-slate-400">Expires {new Date(user.expires_at).toLocaleString()}</span>}
+            <Link className="text-emerald-400" to="/auth?mode=signup">Sign up</Link>
+            <Link className="text-emerald-400" to="/auth">Log in</Link>
+          </div>
+        )}
 
         {/* Content Area */}
         <div className="content-area" style={{ position: 'relative' }}>
+          {samplePreview && (
+            <div className="viewer-stage-container flex min-h-0 flex-1 flex-col">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
+                <strong>{samplePreview.name}</strong>
+                <span className="text-sm text-slate-400">Read-only sample</span>
+                <button type="button" className="btn btn-primary btn-sm" disabled={loadingSample} onClick={editSample}>Edit a copy</button>
+                <button type="button" className="btn btn-secondary btn-sm" disabled={loadingSample} onClick={() => navigate('/app')}>Close sample</button>
+              </div>
+              <div className="viewer-stage relative min-h-0 flex-1">
+                <Viewer3D key={samplePreview.slug} design={samplePreview.design} readOnly />
+              </div>
+            </div>
+          )}
           {/* Loading State when switching versions or generating */}
           {(isVersionLoading || (loading && (!wizardActive || design))) && (
             <div className="empty-state">
@@ -212,7 +282,7 @@ export default function DashboardPage() {
           )}
 
           {/* No Design loaded & not loading anything */}
-          {!design && !loading && !isVersionLoading && !activeVersionId && (
+          {!samplePreview && !design && !loading && !isVersionLoading && !activeVersionId && (
             <>
               {wizardActive ? (
                 <div className="flex flex-col flex-1 h-full min-h-0 w-full overflow-hidden">
@@ -285,7 +355,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Fixed Bottom Input: Only shown when a design is loaded OR when in quick prompt mode */}
-        {!design && !wizardActive && (
+        {!samplePreview && !design && !wizardActive && (
           <>
           <button type="button" className="mobile-chat-launcher mobile-only" aria-label="Open AI chat"
             aria-expanded={chatOpen} aria-controls="design-chat" onClick={() => setChatOpen(true)}>

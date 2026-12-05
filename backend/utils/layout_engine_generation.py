@@ -13,8 +13,8 @@ from utils.architectural_schema_v3 import (
     ft_to_m,
     m_to_ft,
 )
-from utils.stair_geometry import minimum_stair_dimensions
-from utils.compact_home_layout import plan_compact_home
+from utils.stair_geometry import minimum_stair_dimensions, stair_approach_box
+from utils.compact_home_layout import plan_across_plot_stair, plan_compact_home, plan_compact_landing_home
 from utils.architectural_concepts import STRATEGIES, STYLE_PROFILES, design_similarity, normalize_style
 from utils.layout_concept_packing import pack_concept
 from utils.residential_room_sizing import add_upper_gallery, shared_bathrooms, size_rooms, upper_bathroom_layout_error
@@ -23,6 +23,17 @@ from utils.upper_floor_projection import normalize_projection, project_upper_flo
 class LayoutGenerationMixin:
     def generate_layout(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Prefer validated concept candidates and retain the proven compact solver."""
+        if int(requirements.get("floors", 1)) > 1 and requirements.get("stair_placement", "auto") == "auto":
+            try:
+                return self._generate_with_layout_strategy(requirements)
+            except ValueError as dedicated_error:
+                try:
+                    return self._generate_with_layout_strategy({**requirements, "stair_placement": "integrated"})
+                except ValueError:
+                    raise dedicated_error from None
+        return self._generate_with_layout_strategy(requirements)
+
+    def _generate_with_layout_strategy(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         style = normalize_style(requirements.get("style", "modern"))
         profile = STYLE_PROFILES.get(style)
         wanted = requirements.get("layout_strategy")
@@ -70,12 +81,44 @@ class LayoutGenerationMixin:
         return fallback
 
     def _generate_sized_layout(self, requirements, strategy=None, variant=0):
+        integrated = requirements.get("stair_placement") == "integrated" and int(requirements.get("floors", 1)) > 1
+        host_bands = (False, True) if integrated and not strategy else (False,)
+        if integrated and not strategy and requirements.get("stair_type", "u_shaped") == "u_shaped" and not requirements.get("room_dimensions"):
+            host_bands += ("across",)
+        wall_options = (True, False) if integrated and requirements.get("stair_type", "u_shaped") == "u_shaped" else (False,)
+        for host_band in host_bands:
+            for prefer_wall in wall_options:
+                if host_band == "across" and prefer_wall:
+                    continue
+                try:
+                    return self._generate_sized_candidate(
+                        requirements, strategy, variant, integrated_host_band=host_band, prefer_stair_wall=prefer_wall,
+                    )
+                except ValueError:
+                    if host_band == host_bands[-1] and prefer_wall == wall_options[-1]:
+                        raise
+
+    def _generate_sized_candidate(self, requirements, strategy, variant, *, integrated_host_band, prefer_stair_wall):
         from utils.architectural_preflight import validate_and_repair_design
 
         explicit_dimensions = requirements.get("room_dimensions")
+        if (not strategy and not explicit_dimensions and int(requirements.get("floors", 1)) == 2
+                and requirements.get("stair_type", "u_shaped") == "u_shaped"
+                and requirements.get("stair_placement", "auto") != "integrated"
+                and requirements.get("strict_floor_program") and not requirements.get("upper_projection")
+                and 4 <= len(requirements.get("rooms") or ()) <= 6):
+            try:
+                paired = self._generate_layout(requirements, compact_landing=True)
+                if paired is not None:
+                    paired, report = validate_and_repair_design(paired, generated_furniture=True)
+                    if not report["critical_errors"] and not upper_bathroom_layout_error(paired):
+                        return paired
+            except ValueError:
+                pass
         if explicit_dimensions or not requirements.get("compact_layout"):
             try:
-                sized = self._generate_layout(requirements, strategy, variant, size_residential_rooms=True)
+                sized = self._generate_layout(requirements, strategy, variant, size_residential_rooms=True,
+                                              integrated_host_band=integrated_host_band, prefer_stair_wall=prefer_stair_wall)
                 sized, report = validate_and_repair_design(sized, generated_furniture=True)
                 if not report["critical_errors"] and not upper_bathroom_layout_error(
                     sized, requested=explicit_dimensions or (),
@@ -86,7 +129,8 @@ class LayoutGenerationMixin:
                     raise
             if explicit_dimensions:
                 raise ValueError("The requested room dimensions could not be fitted with clear access and floor support.")
-        fallback = self._generate_layout(requirements, strategy, variant)
+        fallback = self._generate_layout(requirements, strategy, variant, integrated_host_band=integrated_host_band,
+                                         prefer_stair_wall=prefer_stair_wall)
         fallback, report = validate_and_repair_design(fallback, generated_furniture=True)
         bathroom_error = upper_bathroom_layout_error(fallback)
         if bathroom_error:
@@ -96,9 +140,15 @@ class LayoutGenerationMixin:
                              if requested_projection or "projection" in message.lower()]
         if projection_errors:
             raise ValueError(projection_errors[0])
+        if report["critical_errors"] and (
+            requirements.get("stair_placement") == "integrated"
+            or any("continuous 0.80 m walking path" in error for error in report["critical_errors"])
+        ):
+            raise ValueError(report["critical_errors"][0])
         return fallback
 
-    def _generate_layout(self, requirements, strategy=None, variant=0, size_residential_rooms=False):
+    def _generate_layout(self, requirements, strategy=None, variant=0, size_residential_rooms=False, *,
+                         integrated_host_band=False, prefer_stair_wall=False, compact_landing=False):
         """
         Generates a complete Architectural JSON v3.0 document from high-level requirements.
         """
@@ -171,23 +221,66 @@ class LayoutGenerationMixin:
         # circulation, openings, and furniture all use the same floor list so a
         # three/four-storey request cannot silently collapse to two storeys.
         room_groups = self._split_rooms_across_floors(norm_room_types, floors_count)
+        stair_placement = requirements.get("stair_placement", "auto")
+        stair_type = requirements.get("stair_type", "u_shaped")
+        access_depth = 1.35 if size_residential_rooms else 1.0
         if floors_count > 1:
             # Reserve circulation before packing the occupied rooms. Searching
             # afterwards used to put the upper-floor void inside a bedroom.
             for level, group in enumerate(room_groups):
+                if stair_placement == "integrated":
+                    group[:] = [room for room in group if room["type"] != "stair_lobby"]
+                    continue
                 if not any(room["type"] == "stair_lobby" for room in group):
                     group.insert(0, {
                         "type": "stair_lobby", "name": "Stair Lobby",
                         "raw": {"id": f"stair_lobby_l{level}", "floor": level,
                                 "notes": "Reserved vertical circulation"},
                     })
-        compact_plan = plan_compact_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation) if requirements.get("compact_layout") and not requirements.get("room_dimensions") else None
+                if stair_type != "u_shaped":
+                    minimum = minimum_stair_dimensions(stair_type, rise=floor_h)
+                    for room in group:
+                        if room["type"] == "stair_lobby":
+                            room["raw"] = {**room["raw"], "stair_lobby_minimum": (
+                                max(2.7, minimum["width"] + 0.9 + (access_depth if stair_type == "l_shaped" else 0)),
+                                minimum["depth"] + access_depth * (2 if stair_type == "straight" else 1) + 0.6,
+                            )}
+                elif level > 0 and sum(room["type"] == "bathroom" for room in group) >= 2:
+                    for room in group:
+                        if room["type"] == "stair_lobby":
+                            # Leave a side route to the shared hall beyond the
+                            # void and the rear flight, including wall faces.
+                            room["raw"] = {**room["raw"], "stair_lobby_minimum": (3.60, 4.7)}
+        compact_plan = None
+        if compact_landing:
+            compact_plan = plan_compact_landing_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation)
+            if compact_plan is None:
+                return None
+        if (
+            compact_plan is None and requirements.get("compact_layout") and not requirements.get("room_dimensions")
+            and stair_type == "u_shaped" and stair_placement != "integrated"
+        ):
+            compact_plan = plan_compact_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation)
+        if integrated_host_band == "across":
+            compact_plan = plan_across_plot_stair(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation)
+            if not compact_plan:
+                raise ValueError("The floor program cannot fit a shared transverse stair and its landing. Increase the buildable area or reduce the room count.")
         rooms_by_level: List[List[Dict[str, Any]]] = compact_plan[0] if compact_plan else []
         for level, room_group in enumerate([] if compact_plan else room_groups):
             if strategy:
                 level_rooms = pack_concept(
                     self, room_group, strategy, bldg_w, bldg_d, sb_left, sb_front,
                     level, variant, orientation,
+                )
+            elif integrated_host_band and floors_count > 1:
+                minimum = minimum_stair_dimensions(stair_type, rise=floor_h)
+                level_rooms = self._layout_integrated_stair_band(
+                    room_group, bldg_w, bldg_d, sb_left, sb_front, level,
+                    stair_width=2.20 if stair_type == "u_shaped" else minimum["width"],
+                )
+            elif stair_placement == "integrated" and floors_count > 1:
+                level_rooms = self._layout_room_grid(
+                    room_group, bldg_w, bldg_d, sb_left, sb_front, level,
                 )
             else:
                 level_rooms, _ = self._layout_floor_rooms(
@@ -207,8 +300,11 @@ class LayoutGenerationMixin:
 
         stair_core = compact_plan[1] if compact_plan else self._find_aligned_stair_core(
             rooms_by_level, sb_left, sb_front, bldg_w, bldg_d, floor_h,
-            access_depth=1.35 if size_residential_rooms else 1.0,
+            access_depth=access_depth, stair_type=stair_type, placement=stair_placement,
+            entry_side=orientation if integrated_host_band else None, prefer_wall=prefer_stair_wall,
         ) if floors_count > 1 else None
+        if compact_plan and stair_core:
+            stair_core.setdefault("placement", "dedicated")
         if size_residential_rooms and not compact_plan:
             if stair_core:
                 for level, rooms in enumerate(rooms_by_level[1:], 1):
@@ -219,6 +315,9 @@ class LayoutGenerationMixin:
             # Retain automatic sizing on the fallback for floors whose shared
             # bathrooms would otherwise span a whole packing band.
             size_rooms(rooms_by_level, stair_core, orientation)
+        elif not compact_landing and not requirements.get("room_dimensions"):
+            size_rooms(rooms_by_level, stair_core, orientation,
+                       room_types={"bathroom", "master_bathroom", "powder_room"})
         connection_preferences = requirements.get("connection_preferences", [])
         floors_data = []
         for level, level_rooms in enumerate(rooms_by_level):
@@ -226,15 +325,26 @@ class LayoutGenerationMixin:
             elevation = round(level * floor_h, 3)
             walls = self._compute_floor_walls(
                 level_rooms, wall_t, sb_left, sb_front, bldg_w, bldg_d,
-                use_footprint=bool(strategy) or size_residential_rooms,
             )
             self._namespace_floor_wall_ids(walls, level)
+            stair_zones = None
+            if stair_core:
+                approaches = []
+                if level < floors_count - 1:
+                    approaches.append(stair_approach_box(stair_core))
+                if level > 0:
+                    approaches.append(stair_approach_box(stair_core, upper=True))
+                stair_zones = [{
+                    **stair_core,
+                    "dimensions": stair_core["opening_dimensions"] if level > 0 else stair_core["dimensions"],
+                    "approaches": approaches,
+                }]
             doors = self._generate_doors(
                 level_rooms, walls, is_ground=level == 0,
                 connection_preferences=connection_preferences,
-                stair_zones=[{**stair_core, "dimensions": stair_core["opening_dimensions"] if level > 0 else stair_core["dimensions"]}] if stair_core else None,
+                stair_zones=stair_zones,
                 entrance_side=orientation,
-                open_plan=strategy == "open_plan",
+                open_plan=strategy == "open_plan" or (compact_landing and requirements.get("open_plan", False)),
                 check_exterior_path=bool(strategy) or size_residential_rooms,
                 prefer_stair_entry=size_residential_rooms,
             )
@@ -259,6 +369,7 @@ class LayoutGenerationMixin:
                     "type": "stair_void",
                     "configuration": stair_core["configuration"],
                     "run_axis": stair_core.get("run_axis", "y"),
+                    **({"start_side": stair_core["start_side"]} if "start_side" in stair_core else {}),
                     "clear_width": stair_core["clear_width"],
                     "landing_depth": stair_core["landing_depth"],
                     "access_depth": stair_core["access_depth"],
@@ -267,7 +378,7 @@ class LayoutGenerationMixin:
                 })
             furniture = self._place_furniture_for_rooms(
                 level_rooms, style, elevation=elevation, doors=doors,
-                stair_zones=[stair_core] if stair_core else None,
+                stair_zones=stair_zones,
             )
             floors_data.append({
                 "id": floor_id,
@@ -460,6 +571,8 @@ class LayoutGenerationMixin:
                     rname = str(item).title()
 
                 clean_type = self._classify_room_type(rtype)
+                if clean_type not in VALID_ROOM_TYPES:
+                    raise ValueError(f"Space '{rname or 'Unnamed'}' needs a supported residential room type.")
                 room_types.append({"type": clean_type, "name": rname, "raw": item if isinstance(item, dict) else {}})
         else:
             # Infer from requirements counts
@@ -544,9 +657,11 @@ class LayoutGenerationMixin:
             return "living_room"
         if "foyer" in s or "entry" in s:
             return "foyer"
+        if s in {"hall", "landing", "upper_landing", "circulation", "circulation_hall"}:
+            return "hallway"
         if "laundry" in s or "utility" in s:
             return "laundry"
-        return "living_room" if "room" in s else s
+        return s
 
     @staticmethod
     def _floor_id(level: int) -> str:
@@ -696,25 +811,64 @@ class LayoutGenerationMixin:
         bldg_d: float,
         floor_height: float,
         access_depth: float = 1.0,
+        stair_type: str = "u_shaped",
+        placement: str = "auto",
+        entry_side: Optional[str] = None,
+        prefer_wall: bool = False,
     ) -> Dict[str, Any]:
         """Find one clear vertical core contained inside a room on every floor."""
-        minimum = minimum_stair_dimensions("u_shaped", rise=floor_height, clear_width=1.0)
-        stair_w = max(2.20, minimum["width"])
+        minimum = minimum_stair_dimensions(stair_type, rise=floor_height, clear_width=1.0)
+        stair_w = 2.20 if stair_type == "u_shaped" else minimum["width"]
         stair_d = round(minimum["depth"] + .10, 2)
         margin = .20
-        candidates: List[Tuple[float, float, float]] = []
-        x = sb_left + margin
-        while x + stair_w + margin <= sb_left + bldg_w + 0.001:
-            y = sb_front + max(access_depth + .10, 1.15)
+        opening_clearance = .16
+        approach_offset = max(access_depth + .10, 1.15)
+        stair = {
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0},
+            "dimensions": {"width": stair_w, "depth": stair_d, "height": floor_height},
+            "type": stair_type,
+            "steps": minimum["steps"],
+            "clear_width": minimum["clear_width"],
+            "landing_depth": minimum["landing_depth"],
+            "access_depth": access_depth,
+        }
+        upper_approach = stair_approach_box(stair, upper=True)
+        upper_right = max(stair_w + margin, upper_approach[2])
+        upper_back = max(stair_d + margin, upper_approach[3])
+        host_types = (
+            {"hallway", "corridor", "foyer", "living_room", "dining_room"}
+            if placement == "integrated" else {"stair_lobby"}
+        )
+        candidates = []
+        min_x = sb_left + margin
+        max_x = sb_left + bldg_w - stair_w - margin
+        x_positions = {round(min_x + .20 * index, 2) for index in range(int((max_x - min_x + .001) / .20) + 1)}
+
+        def right_edge(room):
+            return float(room["position"]["x"]) + float(room["dimensions"]["width"])
+
+        if prefer_wall:
+            # Sample the exact offset from either wall as well as the grid.
+            for room in rooms_by_level[0]:
+                if room.get("type") in host_types:
+                    x_positions.add(round(float(room["position"]["x"]) + margin, 2))
+                    x_positions.add(round(right_edge(room) - stair_w - margin, 2))
+        for x in sorted(x_positions):
+            if not min_x - .001 <= x <= max_x + .001:
+                continue
+            y = sb_front + approach_offset
             while y + stair_d + margin <= sb_front + bldg_d + 0.001:
                 containing = []
-                for rooms in rooms_by_level:
+                for level, rooms in enumerate(rooms_by_level):
+                    front = approach_offset if level < len(rooms_by_level) - 1 or stair_type == "u_shaped" else margin
+                    right = upper_right if level > 0 else stair_w + margin
+                    back = upper_back if level > 0 else stair_d + margin
                     host = next((room for room in rooms if (
-                        room.get("type") in {"stair_lobby", "hallway", "corridor", "foyer", "living_room", "dining_room"}
-                        and float(room["position"]["x"]) + margin <= x
-                        and float(room["position"]["y"]) + max(access_depth + .10, 1.15) <= y + .001
-                        and x + stair_w <= float(room["position"]["x"]) + float(room["dimensions"]["width"]) - margin
-                        and y + stair_d <= float(room["position"]["y"]) + float(room["dimensions"]["depth"]) - margin
+                        room.get("type") in host_types
+                        and float(room["position"]["x"]) + margin <= x + .001
+                        and float(room["position"]["y"]) + front <= y + .001
+                        and x + right <= right_edge(room) + .001
+                        and y + back <= float(room["position"]["y"]) + float(room["dimensions"]["depth"]) + .001
                     )), None)
                     if not host:
                         containing = []
@@ -730,38 +884,47 @@ class LayoutGenerationMixin:
                     # Keep the U stair at the approach end of its lobby. A
                     # building-centre preference pushed its turn landing into
                     # the approach to a door in the lobby's rear wall.
-                    front_penalty = sum(y - float(room["position"]["y"]) for room in containing)
-                    center_penalty = abs((x + stair_w / 2) - (sb_left + bldg_w / 2)) * .05
-                    candidates.append((use_penalty * 10 + front_penalty + center_penalty, round(x, 2), round(y, 2)))
+                    front_target = approach_offset + .90 if entry_side == "south" else 0.0
+                    front_penalty = sum(abs(y - float(room["position"]["y"]) - front_target) for room in containing)
+                    # A straight stair in the side-band plan leaves its walking
+                    # lane along the wall shared with the other rooms.
+                    cross_penalty = (x - sb_left if entry_side and stair_type == "straight" else
+                                     abs((x + stair_w / 2) - (sb_left + bldg_w / 2))) * .05
+                    score = (use_penalty * 10 + front_penalty + cross_penalty,)
+                    if prefer_wall:
+                        # The climb starts on the ground floor. Put that flight
+                        # beside its host wall and keep the return on the open side.
+                        left_gap = round(x - float(containing[0]["position"]["x"]), 2)
+                        right_gap = round(right_edge(containing[0]) - x - stair_w, 2)
+                        score = (use_penalty, min(left_gap, right_gap), right_gap > left_gap, *score)
+                    candidates.append((score, round(x, 2), round(y, 2), containing))
                 y += 0.20
-            x += 0.20
         if not candidates:
             raise ValueError(
-                f"The requested floors cannot share a {stair_w:.2f} x {stair_d:.2f} m stair core "
+                f"The requested floors cannot share a {stair_w:.2f} x {stair_d:.2f} m "
+                f"{'integrated stair' if placement == 'integrated' else 'stair in a dedicated lobby'} "
                 f"with a {access_depth:.2f} m clear approach on every level. "
                 "Increase the plot, reduce room count, or use fewer floors."
             )
-        _score, stair_x, stair_y = min(candidates)
-        hosts = [next(room for room in rooms if (
-            float(room["position"]["x"]) <= stair_x
-            and float(room["position"]["y"]) <= stair_y
-            and stair_x + stair_w <= float(room["position"]["x"]) + float(room["dimensions"]["width"]) + .001
-            and stair_y + stair_d <= float(room["position"]["y"]) + float(room["dimensions"]["depth"]) + .001
-        )) for rooms in rooms_by_level]
+        _score, stair_x, stair_y, hosts = min(candidates, key=lambda candidate: candidate[:3])
+        start_side = {}
+        if placement == "integrated" and stair_type == "u_shaped":
+            left_gap = stair_x - float(hosts[0]["position"]["x"])
+            right_gap = right_edge(hosts[0]) - stair_x - stair_w
+            start_side = {"start_side": "right" if right_gap <= left_gap + .001 else "left"}
+        tread_run = min(stair_w, stair_d) if stair_type == "l_shaped" else stair_d
+        flight_steps = minimum["steps"] if stair_type == "straight" else minimum["steps"] / 2
         return {
+            **stair,
+            **start_side,
             "position": {"x": stair_x, "y": stair_y, "z": 0.0},
-            "dimensions": {"width": stair_w, "depth": stair_d, "height": floor_height},
-            "opening_dimensions": {"width": stair_w + 0.16, "depth": stair_d + 0.16},
-            "opening_clearance": .16,
-            "configuration": "u_shaped",
-            "type": "u_shaped",
-            "steps": minimum["steps"],
+            "opening_dimensions": {"width": stair_w + opening_clearance, "depth": stair_d + opening_clearance},
+            "opening_clearance": opening_clearance,
+            "configuration": stair_type,
+            "placement": "integrated" if placement == "integrated" else "dedicated",
             "risers": minimum["steps"],
             "riser": round(floor_height / minimum["steps"], 4),
-            "tread": round((stair_d - minimum["landing_depth"]) / (minimum["steps"] / 2), 4),
-            "clear_width": minimum["clear_width"],
-            "landing_depth": minimum["landing_depth"],
-            "access_depth": access_depth,
+            "tread": round((tread_run - minimum["landing_depth"]) / flight_steps, 4),
             "room_ids_by_level": {str(level): host["id"] for level, host in enumerate(hosts)},
             "headroom": 2.10,
         }

@@ -50,6 +50,75 @@ CONCEPTS = [
     ("mixed", "contemporary", 2, ("living_room", "dining_room", "kitchen", "bedroom", "bathroom", "home_office", "bedroom", "bathroom", "balcony")),
 ]
 
+AUDIT_SCENARIOS = (
+    ("small_single_storey", (10, 12), (("living_room", "kitchen", "bedroom", "bathroom"),), "auto", "flat", None),
+    ("small_double_storey", (9, 12), (("living_room", "kitchen"), ("bedroom", "bathroom")), "dedicated", "gable", None),
+    ("20x30_ft_double_storey", (6.096, 9.144), (("living_room", "kitchen"), ("bedroom", "bathroom")),
+     "integrated", "shed", {"front": .5, "back": .5, "left": .3, "right": .3}),
+    ("25x40_ft_double_storey", (7.62, 12.192), (("living_room", "kitchen"), ("bedroom", "bathroom")),
+     "dedicated", "parapet", {"front": 1, "back": 1, "left": .6, "right": .6}),
+    ("integrated_stair", None, None, "integrated", "hip", None),
+    ("stair_lobby_shared_hall", (12, 20),
+     (("living_room", "dining_room", "kitchen", "bedroom", "bathroom", "garage", "laundry"),
+      ("bedroom", "bedroom", "bedroom", "bathroom", "bathroom")), "dedicated", "flat", None),
+    ("open_courtyard_hip_roof", None, None, "auto", "hip", None),
+    ("infeasible_room_program", (6.096, 9.144), (("garage", "living_room", "bedroom", "bedroom", "kitchen", "bathroom"),
+                                                ("bedroom", "bedroom", "bathroom")), "dedicated", "flat", None),
+    ("compact_south_25x40_default_setbacks", (7.62, 12.192),
+     (("living_room", "kitchen", "stair_lobby"), ("bedroom", "bathroom", "stair_lobby")), "dedicated", "parapet", None),
+)
+
+
+def make_audit_layout(name, plot, program, placement, roof, setbacks):
+    from utils.gemini_normalization import _normalize_design
+    if name == "integrated_stair":
+        from test_stair_geometry import StairGeometryTests
+        design = _normalize_design({"rooms": [{"type": "living_room"}, {"type": "dining_room"}]},
+                                   StairGeometryTests.COMPACT_INTEGRATED_PROMPT + " Hip roof.")
+    elif name == "compact_south_25x40_default_setbacks":
+        from test_prompt_floor_program import SOUTH_25X40_PROMPT
+        design = _normalize_design({}, SOUTH_25X40_PROMPT)
+    elif name == "open_courtyard_hip_roof":
+        design = _normalize_concept("courtyard", ("living_room", "kitchen", "bedroom", "bathroom", "home_office"),
+                                    (18, 20), 1, "mediterranean")
+        design["roof"].update(type=roof, height=1.3)
+    else:
+        try:
+            design = ArchitecturalLayoutEngine(unit="meters").generate_layout({
+                "plot": {"width": plot[0], "depth": plot[1]}, "setbacks": setbacks,
+                "floors": len(program), "strict_room_program": True, "stair_placement": placement,
+                "roof_type": roof,
+                "rooms": [{"id": f"r{level}_{index}", "type": kind, "floor": level}
+                          for level, types in enumerate(program) for index, kind in enumerate(types)],
+            })
+        except ValueError as exc:
+            if name != "infeasible_room_program" or "fit" not in str(exc).lower():
+                raise
+            print(f"{name}: correctly rejected before Blender ({exc})", flush=True)
+            return None
+    if name == "infeasible_room_program":
+        raise AssertionError("The infeasible fixture unexpectedly produced a plan")
+    canonical, report = validate_and_repair_design(design)
+    valid, errors = validate_schema_v3(canonical)
+    if not valid or report["critical_errors"]:
+        raise AssertionError(f"{name}: {errors + report['critical_errors']}")
+    floors = canonical["floors"]
+    if program and any(not set(types).issubset({r["type"] for r in floor["rooms"]}) for types, floor in zip(program, floors)):
+        raise AssertionError(f"{name}: requested rooms were omitted")
+    for index, floor in enumerate(floors):
+        assert all(room["name"] and room["position"]["z"] == floor["elevation"] for room in floor["rooms"])
+        if index:
+            assert len(floor["stair_openings"]) == len(floors[index-1]["stairs"])
+    if placement == "integrated":
+        assert all(room["type"] != "stair_lobby" for room in canonical["rooms"])
+    for section in canonical["architecture"]["roof_sections"]:
+        level = section["level"]
+        if level < len(floors)-1:
+            assert abs(section["position"]["z"] + section["dimensions"]["height"] - floors[level+1]["elevation"]) < .002
+    layout = adapt_gemini_to_blender_layout(canonical, project_id=name, version_num=1)
+    layout["house_id"] = name
+    return layout
+
 
 def exported_nodes(glb_path):
     """Read the GLB JSON chunk and return the exported nodes."""
@@ -139,9 +208,13 @@ def make_layout(name, room_types, plot, floors, style=None, compare_to=()):
     if report["critical_errors"]:
         raise AssertionError(f"{name}: preflight failed: {report['critical_errors']}")
     if name == "reported_11x12_single_floor":
+        # Refine the bedroom's actual exterior window rather than assuming
+        # that a sized room always has glazing on one specific site edge.
+        bedroom = next(room for room in canonical["rooms"] if room["type"] == "bedroom")
+        window = next(window for window in canonical["windows"] if window["room_id"] == bedroom["id"])
         canonical, refinement = apply_targeted_refinement(
             canonical,
-            "room one window from bedroom which is back side of bed",
+            f"remove the {window['wall_side']} window from bedroom",
         )
         if not canonical or refinement["errors"]:
             raise AssertionError(f"{name}: refinement failed: {refinement}")
@@ -180,18 +253,23 @@ def main():
     parser.add_argument("--blender", required=True)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--concepts", action="store_true", help="Run the architectural concept and envelope matrix.")
+    parser.add_argument("--audit", action="store_true", help="Run the residential geometry regression matrix.")
     parser.add_argument("--start", type=int, default=1)
     args = parser.parse_args()
     generate_script = os.path.join(REPO_ROOT, "blender", "scripts", "generate_house.py")
-    cases = [(name, rooms, (18, 20), floors, style) for name, style, floors, rooms in CONCEPTS] if args.concepts else SCENARIOS
+    cases = AUDIT_SCENARIOS if args.audit else (
+        [(name, rooms, (18, 20), floors, style) for name, style, floors, rooms in CONCEPTS] if args.concepts else SCENARIOS
+    )
     end = max(1, min(args.limit or len(cases), len(cases)))
     start = max(0, min(args.start - 1, end - 1))
     scenarios = cases[start:end]
     compared = []
 
     with tempfile.TemporaryDirectory(prefix=".archigen_blender_test_", dir=REPO_ROOT) as temp_dir:
-        for index, (name, rooms, plot, floors, *styles) in enumerate(scenarios, start + 1):
-            layout = make_layout(name, rooms, plot, floors, style=styles[0] if styles else None, compare_to=compared)
+        for index, (name, *scenario) in enumerate(scenarios, start + 1):
+            layout = make_audit_layout(name, *scenario) if args.audit else make_layout(name, *scenario, compare_to=compared)
+            if layout is None:
+                continue
             input_path = os.path.join(temp_dir, f"{name}.json")
             output_path = os.path.join(temp_dir, f"{name}.glb")
             with open(input_path, "w", encoding="utf-8") as handle:
@@ -218,7 +296,8 @@ def main():
             if marker not in process.stdout:
                 raise RuntimeError(f"{name}: scene inventory was not verified\n{process.stdout[-3000:]}")
             expected_ids = {str(item_id) for item_id in layout["expected_inventory"]["furniture_ids"]}
-            extras = [node.get("extras", {}) for node in exported_nodes(output_path)]
+            nodes = exported_nodes(output_path)
+            extras = [node.get("extras", {}) for node in nodes]
             exported_ids = {str(meta["archgen_instance_id"]) for meta in extras
                             if meta.get("archgen_entity_type") == "furniture" and "archgen_instance_id" in meta}
             missing_metadata = sorted(expected_ids - exported_ids)
@@ -234,6 +313,14 @@ def main():
                     not guards.issuperset(b["guard_wall_ids"]) for b in architecture["balconies"]
                 ):
                     raise RuntimeError(f"{name}: GLB lost roof or balcony geometry")
+            if args.audit:
+                floor_ids = {node["extras"]["archgen_room_id"] for node in nodes
+                             if node.get("name", "").startswith("Floor_L") and "archgen_room_id" in node.get("extras", {})}
+                assert floor_ids == {room["id"] for room in layout["rooms"]}
+                walls = {meta["archgen_wall_id"] for meta in extras if "archgen_wall_id" in meta}
+                assert walls.issuperset(item["wall_id"] for item in layout["doors"] + layout["windows"])
+                stairs = {meta["archgen_stair_id"] for meta in extras if meta.get("archgen_stair_component") == "rail_post"}
+                assert stairs == {stair["id"] for floor in layout["floors"] for stair in floor["stairs"]}
             print(f"[{index}/{end}] {name}: PASS ({os.path.getsize(output_path)} bytes, {expected} furniture)", flush=True)
     print(f"All {len(scenarios)} selected Blender integration scenarios passed.", flush=True)
 

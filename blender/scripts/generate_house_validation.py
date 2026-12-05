@@ -21,7 +21,7 @@ def furniture_mount_error(root, room, min_z: float, max_z: float) -> Optional[st
     """Check the surface an item is attached to using evaluated mesh bounds."""
     bounds = room.get("bounds", {})
     floor_z = float(bounds.get("z", 0.0))
-    ceiling_z = floor_z + float(room.get("height", bounds.get("height", 3.0)))
+    ceiling_z = floor_z + float(room.get("ceiling_height", room.get("height", bounds.get("height", 3.0))))
     if not all(math.isfinite(value) for value in (min_z, max_z, floor_z, ceiling_z)):
         return "has non-finite mounting bounds."
     if root.get("archgen_ceiling_mounted", False):
@@ -47,14 +47,59 @@ def doorways_overlapping_height(doors, min_z, max_z):
     return place_furniture.doorways_overlapping_height(doors, min_z, max_z)
 
 
+def _coplanar_deck_wall(deck, walls, depsgraph):
+    """Find surviving same-facing wall surfaces at a deck edge."""
+    tolerance = .0005
+
+    def bounds(obj):
+        vertices = [obj.matrix_world @ mathutils.Vector(v) for v in obj.bound_box]
+        return [(min(v[axis] for v in vertices), max(v[axis] for v in vertices)) for axis in range(3)]
+
+    deck_box = bounds(deck)
+    for wall in walls:
+        if wall.get("archgen_floor_level") != deck.get("archgen_floor_level"):
+            continue
+        wall_box = bounds(wall)
+        shared = [(max(a, c), min(b, d)) for (a, b), (c, d) in zip(deck_box, wall_box)]
+        if any(hi - lo <= tolerance for lo, hi in shared):
+            continue
+        mesh = wall.evaluated_get(depsgraph)
+        inverse = mesh.matrix_world.inverted()
+        normal_matrix = inverse.to_3x3().transposed()
+        for axis in (0, 1):
+            along = 1 - axis
+            for edge, sign in ((0, -1), (1, 1)):
+                plane = deck_box[axis][edge]
+                if abs(wall_box[axis][edge] - plane) > tolerance:
+                    continue
+                outward = mathutils.Vector((0, 0, 0))
+                outward[axis] = sign
+                ray = inverse.to_3x3() @ -outward
+                for u in (.2, .5, .8):
+                    for v in (.25, .75):
+                        point = [0.0, 0.0, 0.0]
+                        point[axis] = plane + sign * .003
+                        point[along] = shared[along][0] + u * (shared[along][1] - shared[along][0])
+                        point[2] = shared[2][0] + v * (shared[2][1] - shared[2][0])
+                        hit, location, normal, _ = mesh.ray_cast(
+                            inverse @ mathutils.Vector(point), ray.normalized(), distance=.004 * ray.length,
+                        )
+                        if (hit and abs((mesh.matrix_world @ location)[axis] - plane) <= tolerance
+                                and (normal_matrix @ normal).normalized().dot(outward) > .9):
+                            return wall.name
+    return None
+
+
 def _validate_envelope(layout_data, errors):
     architecture = layout_data.get("architecture", {})
     if "roof_sections" not in architecture:
         return
     objects = list(bpy.context.scene.objects)
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    walls = {obj.get("archgen_wall_id"): obj for obj in objects if obj.get("archgen_wall_id")}
-    blockers = [obj for obj in walls.values() if not obj.get("archgen_balcony_guard")]
+    wall_ids = {wall["id"] for wall in layout_data.get("walls", [])}
+    walls = {obj.get("archgen_wall_id"): obj for obj in objects if obj.get("archgen_wall_id") in wall_ids}
+    solid_walls = [obj for obj in walls.values() if not obj.get("archgen_balcony_guard")]
+    blockers = list(solid_walls)
     blockers.extend(obj for obj in objects if obj.get("archgen_facade_detail") is not None)
     supports = {obj.get("archgen_projection_support"): obj for obj in objects
                 if obj.get("archgen_projection_support") is not None}
@@ -76,8 +121,8 @@ def _validate_envelope(layout_data, errors):
             origin = inverse @ mathutils.Vector(start)
             delta = inverse @ mathutils.Vector(end) - origin
             if delta.length > .001 and obj.ray_cast(origin, delta.normalized(), distance=delta.length)[0]:
-                return True
-        return False
+                return obj.name
+        return None
 
     for opening in [*layout_data["openings"]["doors"], *layout_data["openings"]["windows"]]:
         host = walls.get(opening.get("wall_id"))
@@ -91,23 +136,26 @@ def _validate_envelope(layout_data, errors):
             px, py = (x, y+step) if vertical else (x+step, y)
             h = z+opening["height"]*.55
             a, b = ((px-.28, py, h), (px+.28, py, h)) if vertical else ((px, py-.28, h), (px, py+.28, h))
-            if obstructed(a, b):
-                errors.append(f"Wall or facade geometry blocks opening '{opening['id']}'.")
+            if blocker := obstructed(a, b):
+                errors.append(f"Geometry '{blocker}' blocks opening '{opening['id']}'.")
                 break
     decks = {obj.get("archgen_roof_section"): obj for obj in objects if obj.get("archgen_roof_section") is not None}
     pitched = {obj.get("archgen_roof_pitch"): obj for obj in objects if obj.get("archgen_roof_pitch") is not None}
     for index, section in enumerate(architecture["roof_sections"]):
         deck, peak = decks.get(index), pitched.get(index)
         p, d = section["position"], section["dimensions"]
-        if deck is None or abs(deck.location.z-deck.dimensions.z/2 - (p["z"]-.02)) > .016:
+        if deck is None or abs(deck.location.z-deck.dimensions.z/2 - p["z"]) > .008:
             errors.append(f"Roof section {index} lacks an aligned roof deck.")
             continue
         overhang = section["overhang"]
         if any(abs(span-(d[axis]+2*overhang)) > .016
                for span, axis in zip(deck.dimensions, ("width", "depth"))):
             errors.append(f"Roof section {index} does not match its footprint.")
+        if wall := _coplanar_deck_wall(deck, solid_walls, depsgraph):
+            errors.append(f"Roof section {index} has an overlapping exterior face on wall '{wall}'.")
         if section["type"] in {"gable", "hip", "shed"} and (
-            peak is None or abs(peak.dimensions.z-d["height"]) > .016
+            peak is None or peak.dimensions.z <= .001 or peak.dimensions.z > d["height"]+.016
+            or (not section.get("pitch_bounds") and abs(peak.dimensions.z-d["height"]) > .016)
             or abs(peak.location.z-(deck.location.z+deck.dimensions.z/2)) > .016
         ):
             errors.append(f"Roof section {index} is missing a seated pitched mesh.")
@@ -317,6 +365,9 @@ def validate_generated_scene(
     extra_stairs = sorted(set(actual_stair_parts) - set(expected_stairs))
     if missing_stairs or extra_stairs:
         errors.append(f"Stair inventory mismatch: missing={missing_stairs}, extra={extra_stairs}.")
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    overhead = [(obj.evaluated_get(depsgraph), obj.matrix_world.inverted()) for obj in bpy.context.scene.objects
+                if obj.name.startswith("Floor_L") or obj.get("archgen_roof_section") is not None]
     for stair_id, definition in expected_stairs.items():
         parts = actual_stair_parts.get(stair_id, [])
         expected_treads = max(16, int(definition.get("steps", 18)))
@@ -330,6 +381,24 @@ def validate_generated_scene(
                 f"Stair '{stair_id}' is incomplete: treads={len(treads)}/{expected_treads}, "
                 f"landings={len(landings)}/1, handrails={len(handrails)}/2."
             )
+        if treads:
+            upper_z = float(definition["position"]["z"]) + float(definition["dimensions"]["height"])
+            highest = max(obj.location.z + obj.dimensions.z/2 for obj in treads)
+            if abs(highest-upper_z) > .008:
+                errors.append(f"Stair '{stair_id}' does not meet the upper walking elevation.")
+        for part in [*treads, *landings]:
+            origin = part.location.copy()
+            origin.z += part.dimensions.z/2 + .006
+            end = origin + mathutils.Vector((0, 0, 1.994))
+            for obj, inverse in overhead:
+                start_local = inverse @ origin
+                delta = (inverse @ end) - start_local
+                if obj.ray_cast(start_local, delta.normalized(), distance=delta.length)[0]:
+                    errors.append(f"Stair '{stair_id}' has less than 2.00 m of mesh headroom above '{part.name}'.")
+                    break
+            else:
+                continue
+            break
 
     expected_stair_openings = {
         str(opening.get("id"))

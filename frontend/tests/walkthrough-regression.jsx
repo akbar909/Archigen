@@ -28,9 +28,13 @@ const floors = rooms.map((room, level) => {
     { id: `west${level}`, start: { x: 0, y: 0 }, end: { x: 0, y: 2.6 } },
     { id: `east${level}`, start: { x: 4.6, y: 0 }, end: { x: 4.6, y: 2.6 } },
   ]
-  for (const w of walls) box(`Wall_${w.id}`, [Math.abs(w.end.x - w.start.x) || .2, 3, Math.abs(w.end.y - w.start.y) || .2],
-    [(w.start.x + w.end.x) / 2, level * 3 + 1.5, -(w.start.y + w.end.y) / 2],
-    { archgen_wall_id: w.id, archgen_connected_rooms: room.id, archgen_floor_level: level })
+  for (const w of walls) {
+    Object.assign(w, { type: 'exterior', thickness: .2, connected_rooms: [room.id] })
+    w.start.z = w.end.z = level * 3
+    box(`Wall_${w.id}`, [Math.abs(w.end.x - w.start.x) || .2, 3, Math.abs(w.end.y - w.start.y) || .2],
+      [(w.start.x + w.end.x) / 2, level * 3 + 1.5, -(w.start.y + w.end.y) / 2],
+      { archgen_wall_id: w.id, archgen_connected_rooms: room.id, archgen_floor_level: level })
+  }
   return { id: `f${level}`, level, elevation: level * 3, floor_height: 3, rooms: [room], walls,
     stairs: level ? [] : [stair], stair_openings: level ? [{ ...stair, type: 'stair_void', serves_stair_id: stair.id,
       position: { ...stair.position, z: 3 }, dimensions: { width: 3.3, depth: 2.25 } }] : [] }
@@ -44,6 +48,11 @@ for (const floor of floors) {
   rooms.push(bathroom); floor.rooms.push(bathroom)
   box(`Floor_L${level}_${bathroom.id}`, [1.5, .1, 2.6], [5.35, level * 3 - .05, -1.3],
     { archgen_room_id: bathroom.id, archgen_floor_level: level }, '#ddd')
+  const id = `bathroom_south${level}`
+  floor.walls.push({ id, type: 'exterior', thickness: .2, connected_rooms: [bathroom.id],
+    start: { x: 4.6, y: 0, z: level * 3 }, end: { x: 6.1, y: 0, z: level * 3 } })
+  box(`Wall_${id}`, [1.5, 3, .2], [5.35, level * 3 + 1.5, 0],
+    { archgen_wall_id: id, archgen_connected_rooms: bathroom.id, archgen_floor_level: level })
 }
 for (let i = 0; i < 9; i++) {
   const data = { archgen_stair_id: 'stairs', archgen_floor_level: 0, archgen_upper_floor_level: 1 }
@@ -56,5 +65,19 @@ const design = { rooms, floors, furniture: [], building: { floor_height: 3, wall
   layout_approved: true, glb_url: URL.createObjectURL(new Blob([buffer], { type: 'model/gltf-binary' })) }
 useProjectStore.setState({ design, persistedDesign: structuredClone(design), activeProjectId: 'walk', activeVersionId: 'walk1', sidebarOpen: false })
 window.walkDesign = () => structuredClone(useProjectStore.getState().design)
+window.generateWalkVersion = async () => {
+  const adapter = apiClient.defaults.adapter
+  apiClient.defaults.adapter = async (config) => ({
+    data: config.url === '/projects/walk/generate'
+      ? { success: true, version: { id: 'walk2', version_num: 2, design } }
+      : { projects: [] },
+    status: 200, statusText: 'OK', headers: {}, config,
+  })
+  try {
+    return await useProjectStore.getState().generate({ prompt: 'Design a two-story home.' })
+  } finally {
+    apiClient.defaults.adapter = adapter
+  }
+}
 function App() { const current = useProjectStore(s => s.design); return <div style={{ width: '100vw', height: '100vh' }}><Viewer3D design={current} /></div> }
 createRoot(document.getElementById('root')).render(<App />)

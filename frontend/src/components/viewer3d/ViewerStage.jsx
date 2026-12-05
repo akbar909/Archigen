@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Suspense, useEffect, useState } from 'react'
-import * as THREE from 'three'
 import { Environment, Html, OrbitControls, TransformControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Check, CircleAlert, Loader2, Pencil, Sparkles } from 'lucide-react'
@@ -20,6 +19,8 @@ import { canApplyAccentColor } from '../../utils/assetModel'
 import AssetPlacementPreview from './AssetPlacementPreview'
 import PlacementRoomCamera from './PlacementRoomCamera'
 import OrbitWallGuard from './OrbitWallGuard'
+import ViewerLighting from './ViewerLighting'
+import { viewerRendererOptions } from './viewerUtils'
 
 // Preload HDRI environment maps so toggling Day / Night is instantaneous
 try {
@@ -68,7 +69,7 @@ export default function ViewerStage({ state }) {
   const [previewObject, setPreviewObject] = useState(null)
   const [failedModelKey, setFailedModelKey] = useState(null)
   const {
-    containerRef, touchMoveRef, controlsBlocked,
+    containerRef, touchMoveRef, controlsBlocked, readOnly,
     isFullscreen,
     isNightMode,
     viewMode,
@@ -140,6 +141,7 @@ export default function ViewerStage({ state }) {
     isTransforming,
     setIsTransforming,
     commitGizmoTransform,
+    beginGizmoTransform,
     constrainGizmoTransform,
     resizeSelectedFurniture,
     nudgeSelectedFurniture,
@@ -199,7 +201,8 @@ export default function ViewerStage({ state }) {
         <div style={{ position: 'absolute', inset: 0, zIndex: 1, overflow: 'hidden' }}>
           <FloorPlanVectorViewer
             design={design}
-            onApproveLayout={() => approveFloorPlan(activeProjectId, activeVersionId)}
+            readOnly={readOnly}
+            onApproveLayout={readOnly ? undefined : () => approveFloorPlan(activeProjectId, activeVersionId)}
             isApproving={isApprovingLayout}
             onSelectRoom={handleSelectRoom}
             selectedRoomId={selectedRoomId}
@@ -215,42 +218,14 @@ export default function ViewerStage({ state }) {
           shadows
           dpr={[1, 1.25]}
           camera={{ position: [22, 22, 28], fov: 44, near: 0.05, far: 350 }}
-          gl={{
-            antialias: true,
-            powerPreference: 'high-performance',
-            toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.1,
-            outputColorSpace: THREE.SRGBColorSpace,
-          }}
+          gl={viewerRendererOptions}
           onPointerMissed={(event) => {
             if (!isEditing3D || isTransforming || pendingPlacement || roomTransition || !isSelectionClick(event)) return
             setSelectedEntity(null)
           }}
         >
           <SelectionClickGuard isTransforming={isTransforming} />
-          <color attach="background" args={[isNightMode ? '#060911' : '#0a0e17']} />
-
-          <ambientLight intensity={isNightMode ? 0.35 : 0.75} color={isNightMode ? '#1e293b' : '#f8fafc'} />
-          <hemisphereLight
-            intensity={isNightMode ? 0.3 : 0.6}
-            groundColor="#090d16"
-            color={isNightMode ? '#334155' : '#e0f2fe'}
-          />
-
-          <directionalLight
-            position={[28, 42, 24]}
-            intensity={isNightMode ? 0.5 : 2.0}
-            color={isNightMode ? '#93c5fd' : '#fffbeb'}
-            castShadow
-            shadow-mapSize-width={1024}
-            shadow-mapSize-height={1024}
-            shadow-camera-left={-45}
-            shadow-camera-right={45}
-            shadow-camera-top={45}
-            shadow-camera-bottom={-45}
-            shadow-bias={-0.00005}
-            shadow-normalBias={0.03}
-          />
+          <ViewerLighting isNightMode={isNightMode} />
 
           {/* ── Photorealistic Architectural House Model: Cloud Blender GLB ── */}
           {glbUrl && viewSource !== 'threejs' ? (
@@ -326,7 +301,7 @@ export default function ViewerStage({ state }) {
                 showX={transformMode === 'translate'}
                 showY={transformMode === 'rotate' || Boolean(selectedFurniture?.wall_mounted)}
                 showZ={transformMode === 'translate'}
-                onMouseDown={() => setIsTransforming(true)}
+                onMouseDown={beginGizmoTransform}
                 onObjectChange={constrainGizmoTransform}
                 onMouseUp={() => {
                   setIsTransforming(false)
@@ -546,7 +521,7 @@ export default function ViewerStage({ state }) {
         </Canvas>
       )}
 
-      {is3DReady && design && glbUrl && viewSource === 'blender' && !(viewMode === 'plan' && planSubMode === 'vector') && (
+      {!readOnly && is3DReady && design && glbUrl && viewSource === 'blender' && !(viewMode === 'plan' && planSubMode === 'vector') && (
         <div className="viewer-editor-actions" role="group" aria-label="3D editing actions">
         <button
           type="button"
@@ -617,9 +592,10 @@ export default function ViewerStage({ state }) {
           setViewSource(source)
         }}
         glbUrl={glbUrl}
+        hasSavedModel={Boolean(rawGlbUrl)}
         isModelRendered={is3DReady}
         isGenerating3D={isGenerating3D}
-        onRegenerate3D={() => regenerate3D(activeProjectId, activeVersionId)}
+        onRegenerate3D={readOnly ? undefined : () => regenerate3D(activeProjectId, activeVersionId)}
         showCallouts={showCallouts}
         onToggleCallouts={() => setShowCallouts(!showCallouts)}
         isMouseLookLocked={isMouseLookLocked}
@@ -643,7 +619,7 @@ export default function ViewerStage({ state }) {
         floors={floors}
         planSubMode={planSubMode}
         onPlanSubModeChange={setPlanSubMode}
-        onApproveLayout={() => approveFloorPlan(activeProjectId, activeVersionId)}
+        onApproveLayout={readOnly ? undefined : () => approveFloorPlan(activeProjectId, activeVersionId)}
         isApprovingLayout={isApprovingLayout}
       />
     </div>

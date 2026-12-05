@@ -8,6 +8,7 @@ from pymongo import ReturnDocument
 
 from utils.db import projects_collection, versions_collection
 from utils.middleware import require_auth
+from utils.guest_sessions import reserve_guest_usage
 from utils.architectural_preflight import validate_and_repair_design
 from utils.architectural_validator import ArchitecturalValidator
 from utils.versioning import prepare_design_snapshot, summarize_design_changes
@@ -63,6 +64,7 @@ def register_project_routes(chat_bp, serialize_project, serialize_version):
             return jsonify({"error": "Project name must be at least 2 characters"}), 400
         if len(name) > 30:
             return jsonify({"error": "Project name cannot exceed 30 characters"}), 400
+        reserve_guest_usage(request.user, "projects")
     
         now = dt.datetime.utcnow()
         doc = {
@@ -204,6 +206,7 @@ def register_project_routes(chat_bp, serialize_project, serialize_version):
         note = str(data.get("note") or "").strip()
         if len(note) > 500:
             return jsonify({"error": "Version note cannot exceed 500 characters"}), 400
+        reserve_guest_usage(request.user, "versions")
 
         draft = supplied_design if supplied_design is not None else base_version["design"]
         draft = prepare_design_snapshot(draft)

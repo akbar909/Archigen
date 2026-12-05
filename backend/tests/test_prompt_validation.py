@@ -214,6 +214,23 @@ class PromptValidationRouteTests(unittest.TestCase):
                     self.assertEqual(503, response.status_code, response.get_json())
                     self.assertEqual(provider, self.generation.call_args.kwargs["provider"])
 
+    def test_repeating_the_original_integrated_home_brief_runs_fresh_generation(self):
+        prompt = (
+            "Design a two-story home on a 30 ft wide x 40 ft deep plot. "
+            "Integrate the staircase into an existing living, dining, or circulation area. "
+            "Do not create a separate stair room."
+        )
+        self.versions.find_one.return_value = {
+            "_id": ObjectId(), "project_id": self.project_id, "user_id": self.user_id,
+            "prompt": prompt, "design": {"rooms": [{"type": "living_room"}, {"type": "dining_room"}]},
+        }
+        response = self.client.post(self.endpoints[1], json={"prompt": prompt}, headers=self.headers)
+        self.assertEqual(503, response.status_code, response.get_json())
+        self.refinement.assert_not_called()
+        self.generation.assert_called_once()
+        self.assertEqual(prompt, self.generation.call_args.kwargs["constraints_prompt"])
+        self.assertIsNone(self.generation.call_args.kwargs["layout_constraints"])
+
     def test_both_generation_routes_handle_empty_or_non_string_prompt(self):
         for endpoint in self.endpoints:
             for payload in (

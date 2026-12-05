@@ -1,3 +1,13 @@
+import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
+
+export const viewerRendererOptions = {
+  antialias: true,
+  powerPreference: 'high-performance',
+  toneMapping: ACESFilmicToneMapping,
+  toneMappingExposure: 1.1,
+  outputColorSpace: SRGBColorSpace,
+}
+
 export function modelIdentity(url) {
   if (!url) return null
   try {
