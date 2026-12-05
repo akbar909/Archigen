@@ -73,6 +73,28 @@ def rectangle_cover(include, exclude=()):
     return result
 
 
+def enclosed_voids(rectangles):
+    """Return unoccupied rectangles isolated from the outside of a floor plan."""
+    if not rectangles:
+        return []
+    xs = sorted({x for left, _, right, _ in rectangles for x in (left, right)})
+    ys = sorted({y for _, bottom, _, top in rectangles for y in (bottom, top)})
+    bounds = (xs[0], ys[0], xs[-1], ys[-1])
+    cells = {}
+    for i, (left, right) in enumerate(zip(xs, xs[1:])):
+        for j, (bottom, top) in enumerate(zip(ys, ys[1:])):
+            x, y = (left + right) / 2, (bottom + top) / 2
+            if not any(a < x < c and b < y < d for a, b, c, d in rectangles):
+                cells[i, j] = left, bottom, right, top
+    pending = [key for key, (a, b, c, d) in cells.items()
+               if a == bounds[0] or b == bounds[1] or c == bounds[2] or d == bounds[3]]
+    while pending:
+        i, j = pending.pop()
+        if cells.pop((i, j), None):
+            pending.extend(p for p in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if p in cells)
+    return rectangle_cover(list(cells.values()))
+
+
 def design_signature(doc):
     """Normalize room geometry, door adjacency and exterior geometry by plot scale."""
     plot = doc["site"]["plot"]

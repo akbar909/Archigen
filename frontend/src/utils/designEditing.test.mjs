@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
-import { clampFurniturePosition, clampMountHeight, ceilingMountedPosition, removeFurnitureById } from './designEditing.js'
+import { clampFurniturePosition, clampMountHeight, ceilingMountedPosition, furnitureDragTarget,
+  removeFurnitureById, updateFurnitureById } from './designEditing.js'
 import { prepareAssetModel, objectDimensions } from './assetModel.js'
 
 test('wardrobe deletion survives JSON save/reload and leaves the source version intact', () => {
@@ -56,6 +57,55 @@ test('wall decor slides along its own wall and avoids a window', () => {
   const pos = clampFurniturePosition(item, room, { x: 7.5, y: -100 })
   assert.equal(pos.y, 8.16)
   assert.ok(Math.abs(pos.x - 7.5) >= 1.25 - 0.001)
+})
+
+test('3D furniture drag reassigns room ownership without deleting the asset or its tabletop item', () => {
+  const a = { id: 'a', position: { x: 0, y: 0, z: 0 }, dimensions: { width: 4, depth: 4, height: 3 } }
+  const b = { ...a, id: 'b', position: { x: 4, y: 0, z: 0 } }
+  const upper = { ...b, id: 'upstairs', position: { x: 8, y: 0, z: 3 } }
+  const table = { id: 'table', room_id: a.id, roomId: a.id, position: { x: 2, y: 2, z: 0 },
+    dimensions: { width: 1, depth: 1, height: .75 } }
+  const clock = { id: 'clock', room_id: a.id, support_id: table.id, support_origin: table.position,
+    position: { x: 2, y: 2, z: .752 }, dimensions: { width: .2, depth: .2, height: .2 } }
+  a.furniture = [table, clock]
+  const draft = structuredClone({ rooms: [a, b, upper], furniture: [table, clock],
+    floors: [{ rooms: [a, b], furniture: [table, clock] }, { rooms: [upper], furniture: [] }] })
+  assert.equal(furnitureDragTarget(draft, table, a, { x: 9, y: 2 }), null)
+  draft.floors[0].stair_openings = [{ position: { x: 5.2, y: 1.4 }, dimensions: { width: 1.5, depth: 1.5 } }]
+  assert.equal(furnitureDragTarget(draft, table, a, { x: 6, y: 2 }), null)
+  const point = { x: 7.3, y: 3.3, z: 0 }
+  assert.equal(furnitureDragTarget(draft, table, a, point).room.id, b.id)
+  const saved = JSON.parse(JSON.stringify(updateFurnitureById(draft, table.id, { room_id: b.id, position: point })))
+  for (const rooms of [saved.rooms, saved.floors[0].rooms]) {
+    assert.deepEqual(rooms[0].furniture, [])
+    assert.deepEqual(rooms[1].furniture.map(item => [item.id, item.room_id]), [['table', 'b'], ['clock', 'b']])
+  }
+  assert.equal(saved.furniture.length, 2)
+  assert.equal(saved.floors[0].furniture.length, 2)
+  assert.equal(saved.furniture.find(item => item.id === 'clock').position.x, point.x)
+  assert.equal(saved.deleted_furniture_ids, undefined)
+})
+
+test('wall decor can cross aligned facade sections while keeping clear of upper-floor openings', () => {
+  const room = (id, x) => ({ id, position: { x, y: 0, z: 3 }, dimensions: { width: 4, depth: 4, height: 3 } })
+  const a = room('a', 0), b = room('b', 4)
+  const wall = (id, x, roomId, y = 0) => ({ id, type: 'exterior', start: { x, y, z: 3 },
+    end: { x: x + 4, y, z: 3 }, thickness: .2, connected_rooms: [roomId] })
+  const design = { floors: [{ rooms: [a, b], walls: [wall('left', 0, 'a'), wall('right', 4, 'b', .3)] }] }
+  const item = { room_id: 'a', wall_id: 'left', wall_side: 'back', wall_face: 'exterior',
+    wall_mounted: true, dimensions: { width: .6, depth: .05, height: .5 }, mount_height: 1 }
+  const point = { x: 6, y: -.137, z: 3 }
+  assert.equal(furnitureDragTarget(design, item, a, point), null)
+  design.floors[0].walls[1] = wall('right', 4, 'b')
+  const target = furnitureDragTarget(design, item, a, point)
+  assert.equal(target.room.id, 'b')
+  assert.equal(target.mounting.wall_id, 'right')
+  assert.equal(target.mounting.wall_anchor.y, -.1)
+  const placed = clampFurniturePosition({ ...item, ...target.mounting }, { ...b, openings: [
+    { wall_id: 'right', position: { x: 6, z: 3.8 }, width: 1, height: 1 },
+  ] }, point)
+  assert.ok(Math.abs(placed.x - 6) >= .9 - .001)
+  assert.ok(placed.y < -.1)
 })
 
 test('replacement model retains authored proportions and measured size', () => {

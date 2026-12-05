@@ -1,6 +1,6 @@
 """Derive exterior geometry from the same floor polygons, walls and openings as CAD."""
 
-from utils.architectural_concepts import STYLE_PROFILES, rectangle_cover, room_rect
+from utils.architectural_concepts import STYLE_PROFILES, enclosed_voids, rectangle_cover, room_rect
 from utils.facade_assets import refresh_facade_assets
 from utils.upper_floor_projection import EDGE, column_supports, normalize_projection, unsupported_projections
 
@@ -19,7 +19,7 @@ FACADE_COLORS = {
 def _space_use(room):
     if room.get("open_air"):
         return "outdoor"
-    kind = room["type"]
+    kind = room.get("type")
     if kind in CIRCULATION_ROOMS:
         return "circulation"
     if kind in PUBLIC_ROOMS:
@@ -33,6 +33,25 @@ def _box(rect, elevation, height):
         "position": {"x": x0, "y": y0, "z": round(elevation, 3)},
         "dimensions": {"width": round(x1-x0, 3), "depth": round(y1-y0, 3), "height": round(height, 3)},
     }
+
+
+def _roof_footprint(floor, plot, default_thickness):
+    """Include wall caps at covered room edges, clipped at the site boundary."""
+    covered = [room_rect(room) for room in floor["rooms"] if not room.get("open_air")]
+    thickness = {room["id"]: default_thickness / 2 for room in floor["rooms"]}
+    for wall in floor["walls"]:
+        if wall.get("type") == "exterior":
+            for room_id in wall.get("connected_rooms", []):
+                thickness[room_id] = max(thickness.get(room_id, 0), wall.get("thickness", default_thickness) / 2)
+    faces = []
+    for room in floor["rooms"]:
+        if room.get("open_air"):
+            continue
+        x0, y0, x1, y1 = room_rect(room)
+        half = thickness[room["id"]]
+        faces.append((max(0, round(x0-half, 3)), max(0, round(y0-half, 3)),
+                      min(plot["width"], round(x1+half, 3)), min(plot["depth"], round(y1+half, 3))))
+    return covered, faces
 
 
 def _facade(doc, profile):
@@ -118,6 +137,7 @@ def refresh_architectural_envelope(doc, report):
     architecture["floors"] = []
     architecture["balconies"] = []
     architecture["roof_sections"] = []
+    architecture["open_areas"] = []
     architecture["projection_supports"] = []
     intent = architecture.get("upper_projection")
     if intent is not None:
@@ -127,22 +147,30 @@ def refresh_architectural_envelope(doc, report):
             report["critical_errors"].append(str(exc))
             intent = {"mode": "none"}
     wet_aligned, wet_count = 0, 0
-    room_lookup = {r["id"]: r["type"] for f in floors for r in f["rooms"]}
+    room_lookup = {r["id"]: str(r.get("type", "")) for f in floors for r in f["rooms"]}
     door_types = {frozenset(room_lookup[rid] for rid in d.get("connected_room_ids", []) if rid in room_lookup)
                   for f in floors for d in f["doors"]}
     architecture.setdefault("adjacency_preferences", [])
     architecture["adjacency_matched"] = sum(frozenset(pair) in door_types for pair in architecture["adjacency_preferences"])
     footprints = [[room_rect(r) for r in f["rooms"]] for f in floors]
+    plot = doc["site"]["plot"]
+    wall_thickness = doc["building"].get("wall_thickness", .20)
+    roof_footprints = [_roof_footprint(floor, plot, wall_thickness) for floor in floors]
+    upper_coverage = [
+        wall_faces + [room_rect(room) for room in floor["rooms"] if room.get("open_air")]
+        for floor, (_, wall_faces) in zip(floors, roof_footprints)
+    ]
+    slab = doc["building"].get("slab_thickness", .22)
     for index, (floor, footprint) in enumerate(zip(floors, footprints)):
         elevation, height, level = floor["elevation"], floor["floor_height"], floor["level"]
         lower = [room_rect(r) for r in floors[index-1]["rooms"] if not r.get("open_air")] if index else []
-        covered_rooms = [room_rect(r) for r in floor["rooms"] if not r.get("open_air")]
+        covered_rooms, wall_faces = roof_footprints[index]
         by_room = {r["id"]: r for r in floor["rooms"]}
         projection, unsupported = unsupported_projections(footprint, lower, intent, index) if index else ([], [])
         if index:
-            wet_below = [room_rect(r) for r in floors[index-1]["rooms"] if "bathroom" in r["type"]]
+            wet_below = [room_rect(r) for r in floors[index-1]["rooms"] if "bathroom" in str(r.get("type"))]
             for room in floor["rooms"]:
-                if "bathroom" in room["type"]:
+                if "bathroom" in str(room.get("type")):
                     wet_count += 1
                     x0, y0, x1, y1 = room_rect(room)
                     wet_aligned += any(min(x1,b[2])-max(x0,b[0]) >= .5 and min(y1,b[3])-max(y0,b[1]) >= .5 for b in wet_below)
@@ -174,24 +202,45 @@ def refresh_architectural_envelope(doc, report):
             "setbacks": [_box(r, elevation, height) for r in rectangle_cover(lower, footprint)],
             "projections": [_box(r, elevation, height) for r in projection],
         })
-        above = [rect for upper in footprints[index+1:] for rect in upper]
-        for r in rectangle_cover(covered_rooms, above):
-            has_upper = index < len(floors)-1
+        # The exposed deck and upper storey must use the same wall-face
+        # boundary. Subtracting only upper room rectangles left thin "roofs"
+        # at aligned facades and replaced the wall finish with concrete.
+        above = [rect for upper in upper_coverage[index+1:] for rect in upper]
+        has_upper = index < len(floors)-1
+        roof_rects = rectangle_cover(wall_faces, above)
+        roof_bounds = (
+            min(r[0] for r in roof_rects), min(r[1] for r in roof_rects),
+            max(r[2] for r in roof_rects), max(r[3] for r in roof_rects),
+        ) if roof_rects else None
+        for r in roof_rects:
             roof_type = "flat" if has_upper else roof.get("type", "flat")
-            roof_height = .20 if has_upper else max(.18, roof.get("height", .22))
+            roof_height = slab if has_upper else max(.18, roof.get("height", .22))
             overhang = 0
-            if not has_upper and len(rectangle_cover(covered_rooms)) == 1 and len(covered_rooms) == len(footprint):
-                plot = doc["site"]["plot"]
+            if not has_upper and len(roof_rects) == 1 and len(covered_rooms) == len(footprint):
                 overhang = max(0, min(roof.get("overhang", 0), r[0], r[1], plot["width"]-r[2], plot["depth"]-r[3]))
             if roof_type in {"gable", "hip", "shed"}:
-                roof_height = min(roof_height, .65*(min(r[2]-r[0], r[3]-r[1])+2*overhang))
+                span = min(roof_bounds[2]-roof_bounds[0], roof_bounds[3]-roof_bounds[1])
+                roof_height = min(roof_height, .65*(span+2*overhang))
             section = {
                 "level": level, "type": roof_type,
                 "material": "concrete_slab" if has_upper else roof.get("material", "concrete_slab"),
                 "overhang": round(overhang, 3),
-                **_box(r, elevation+height, roof_height),
+                **_box(r, elevation+height-(slab if has_upper else 0), roof_height),
             }
+            if roof_type in {"gable", "hip", "shed"} and len(roof_rects) > 1:
+                section["pitch_bounds"] = list(roof_bounds)
             architecture["roof_sections"].append(section)
+        for void in enclosed_voids(footprint):
+            exposed_roof = bool(index and not rectangle_cover([void], lower))
+            if not exposed_roof:
+                report["critical_errors"].append(
+                    f"Floor {level} encloses an unclassified space at ({void[0]:g}, {void[1]:g}) m. "
+                    "Assign it a purpose and access, or remove the enclosing layout gap."
+                )
+            architecture["open_areas"].append({
+                "level": level, "type": "roof_below" if exposed_roof else "unclassified",
+                **_box(void, elevation, .001),
+            })
         for room_id, room in by_room.items():
             if not room.get("open_air") or room["type"] not in {"balcony", "terrace"}:
                 continue

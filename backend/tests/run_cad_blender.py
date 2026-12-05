@@ -21,16 +21,22 @@ def main():
     args = parser.parse_args()
     source = """
 import {cadFixture} from './frontend/tests/cad-fixture.mjs';
-import {normalizeEditorDesign,syncLegacyAliases,transformRoom} from './frontend/src/utils/roomEditing.js';
+import {normalizeEditorDesign,rehostOpenings,syncLegacyAliases,transformRoom} from './frontend/src/utils/roomEditing.js';
 import {duplicateFloor,synchronizeStairs} from './frontend/src/utils/verticalCirculation.js';
 let d=normalizeEditorDesign(cadFixture());
-transformRoom(d.floors[0],'living',{x:1,y:1,width:5,depth:8.25});
-d.floors[0].furniture[0].position={x:3.5,y:7.5,z:0};
+d.site.plot.width=19;
+const ground=d.floors[0];
+transformRoom(ground,'bedroom',{x:12.5,width:5,depth:10});
+transformRoom(ground,'living',{x:1,y:1,width:11.5,depth:10});
+ground.doors.find(door=>door.id==='main_door').position.x=11.5;
+rehostOpenings(ground);
+d.floors[0].furniture[0].position={x:3.5,y:9.5,z:0};
 d.floors[0].furniture[0].flip_x=true;d.floors[0].furniture[0].client_edited_3d=true;
 d.floors[0].furniture[1].position.y=7.5;
 duplicateFloor(d,0);
-for (const [type,x,y,width,depth] of [['u_shaped',1.5,1.5,2.2,3.8],['straight',5,1.5,1.1,5.9],['l_shaped',7,1.5,3.8,3.8]])
- d.floors[0].stairs.push({id:'editor_'+type,type,position:{x,y,z:0},dimensions:{width,depth,height:3}});
+for (const [type,x,width,depth] of [['u_shaped',1.5,2.2,3.8],['straight',4.6,1.1,5.9],['l_shaped',6.4,3.8,3.8]])
+ ground.stairs.push({id:'editor_'+type,type,position:{x,y:2.4,z:0},dimensions:{width,depth,height:3},access_depth:1.1,
+   ...(type==='u_shaped' ? {start_side:'right'} : {})});
 synchronizeStairs(d);syncLegacyAliases(d);console.log(JSON.stringify(d));
 """
     result = subprocess.run(['node', '--input-type=module', '-e', source], cwd=ROOT,
@@ -68,6 +74,12 @@ synchronizeStairs(d);syncLegacyAliases(d);console.log(JSON.stringify(d));
         for stair_type in ('u_shaped', 'straight', 'l_shaped'):
             if not any(node.get('extras', {}).get('archgen_stair_id') == 'editor_' + stair_type for node in nodes):
                 raise AssertionError('Missing exported stair: ' + stair_type)
+        u_nodes = {node.get('name'): node for node in nodes
+                   if node.get('extras', {}).get('archgen_stair_id') == 'editor_u_shaped'}
+        first_tread = u_nodes['Stair_L0_L1_LowerTread_01']
+        return_tread = u_nodes['Stair_L0_L1_UpperTread_01']
+        if first_tread['translation'][0] <= return_tread['translation'][0]:
+            raise AssertionError('The exported U staircase did not start on the right flight')
         if not any(node.get('extras', {}).get('archgen_flip_x') for node in nodes):
             raise AssertionError('Mirror transform metadata was lost in Blender')
         print(json.dumps({'schema': 'passed', 'preflight': 'passed', 'blender_export': 'passed',

@@ -5,7 +5,7 @@ import { clone, parseDimension, polygonsOverlap, projectToSegment, rotatedRectan
 import { useFloorPlanEditorStore } from '../store/useFloorPlanEditorStore.js';
 import { applyPatches, createCommand } from './commandHistory.js';
 import { editDesign, arrayWindows, deleteEntities } from './cadEditing.js';
-import { mergeRooms, moveWall, normalizeEditorDesign, rebuildWalls, rehostOpenings, splitRoom, transformRoom } from './roomEditing.js';
+import { mergeRooms, moveWall, normalizeEditorDesign, rebuildWalls, rehostOpenings, snapRoomToSharedWall, splitRoom, transformRoom } from './roomEditing.js';
 import { hostOpening, doorSector } from './wallOpenings.js';
 import { validateClientDesign } from './clientArchitecturalValidator.js';
 import { buildSpatialGraph, inaccessibleRooms } from './spatialGraph.js';
@@ -401,4 +401,20 @@ test('approval errors become short diagnostic rows with selectable entities',()=
   const design=cadFixture(),issues=layoutDiagnostics(design,{critical_errors:["Door 'bed_door' intends to connect ['living', 'bedroom'] but its wall 'wall_l0_part_012' connects ['living']."]});
   assert.equal(issues[0].entity.id,'bed_door');
   assert.ok(issues[0].message.length<120);assert.ok(!issues[0].message.includes('wall_l0'));
+});
+test('moving a bathroom snaps its far edge to the bedroom and creates a single shared door host', () => {
+  const bedroom = { id: 'bed', type: 'bedroom', position: { x: 4.27, y: 2 }, dimensions: { width: 4, depth: 4 } };
+  const bath = { id: 'bath', type: 'bathroom', position: { x: 2, y: 2.8 }, dimensions: { width: 2.1, depth: 2.5 } };
+  const floor = { id: 'ground', rooms: [bedroom, bath], walls: [], furniture: [], doors: [], windows: [] };
+  rebuildWalls(floor);
+  const door = { id: 'bath-door', kind: 'door', type: 'single_swing', width: .85 };
+  const click = { x: 4.26, y: 4 };
+  assert.throws(() => hostOpening(floor, door, click, { newDoor: true }), /gap between their walls/);
+  const snap = snapRoomToSharedWall(floor, bath, bath.position, .25);
+  assert.deepEqual(snap.point, { x: 2.17, y: 2.8 });
+  transformRoom(floor, bath.id, snap.point);
+  const shared = hostOpening(floor, door, click, { newDoor: true });
+  assert.deepEqual(new Set(shared.connected_room_ids), new Set(['bed', 'bath']));
+  assert.equal(shared.position.x, 4.27);
+  assert.equal(floor.walls.filter(wall => wall.room_ids.includes('bed') && wall.room_ids.includes('bath')).length, 1);
 });

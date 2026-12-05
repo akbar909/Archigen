@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { CheckCircle2, Download, Loader2, Save, Sparkles } from 'lucide-react'
+import { CheckCircle2, Download, Loader2, MessageCircle, Save, Sparkles } from 'lucide-react'
 import { useProjectStore } from '../store'
 import { getCachedModelUrl } from '../utils/modelCache'
 
@@ -19,7 +19,7 @@ const ShareLinkIcon = () => (
   </svg>
 )
 
-export default function TopBar({ onOpenWizard, onOpenSave }) {
+export default function TopBar({ onOpenWizard, onSwitchToPrompt, onOpenSave }) {
   const {
     projects,
     activeProjectId,
@@ -248,15 +248,14 @@ export default function TopBar({ onOpenWizard, onOpenSave }) {
           </button>
         )}
 
-        {!design && onOpenWizard && (
+        {!design && (onOpenWizard || onSwitchToPrompt) && (
           <button
             type="button"
-            onClick={onOpenWizard}
+            onClick={onSwitchToPrompt || onOpenWizard}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 hover:border-emerald-500/50 transition-all cursor-pointer shadow-sm"
-            title="Design a new house with the multi-step wizard"
+            title={onSwitchToPrompt ? 'Switch to prompt' : 'Open Design Wizard'}
           >
-            <Sparkles size={13} />
-            <span className="hidden sm:inline">Design</span> Wizard
+            {onSwitchToPrompt ? <><MessageCircle size={13} /> Prompt</> : <><Sparkles size={13} /> Design Wizard</>}
           </button>
         )}
 

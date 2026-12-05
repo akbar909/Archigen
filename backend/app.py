@@ -1,14 +1,19 @@
 # pyrefly: ignore [missing-import]
 import re
+import click
 from flask import Flask, jsonify
 from flask_cors import CORS
 
 from config import ALLOWED_ORIGINS, DEBUG, HOST, PORT
+from routes.admin import admin_bp
 from routes.auth import auth_bp
 from routes.chat import chat_bp
+from routes.guest_samples import guest_samples_bp
 from utils.db import get_db
 from utils.gemini import GeminiSchemaValidationError
 from utils.s3_storage import configure_bucket_cors
+from utils.guest_sessions import GuestError
+from utils.guest_storage import cleanup_expired_guests
 
 CORS_ORIGIN_PATTERNS = [
     re.compile(r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$"),
@@ -27,8 +32,19 @@ def create_app() -> Flask:
     )
 
     # Register blueprints
+    app.register_blueprint(admin_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
     app.register_blueprint(chat_bp, url_prefix="/api")
+    app.register_blueprint(guest_samples_bp, url_prefix="/api")
+
+    @app.errorhandler(GuestError)
+    def handle_guest_error(exc):
+        return jsonify({"success": False, "error": str(exc)}), exc.status
+
+    @app.cli.command("cleanup-guests")
+    def cleanup_guests():
+        """Remove expired guest projects, versions, and generated models."""
+        click.echo(f"Cleaned up {cleanup_expired_guests()} guest sessions.")
 
     # Initialize db and S3 bucket CORS
     try:

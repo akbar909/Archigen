@@ -237,6 +237,7 @@ def _canonical_blender_layout(
                 "floor_level": level,
                 "bounds": {"x": round(bx, 3), "y": round(by, 3), "z": round(bz, 3), "width": round(bw, 3), "depth": round(bd, 3)},
                 "height": float(dim.get("height", building.get("floor_height", 3.0))),
+                "ceiling_height": float(room.get("ceiling_height", dim.get("height", building.get("floor_height", 3.0)))),
                 "flooring": {"material": floor_info.get("pattern", "wood_planks"), "color": hex_to_rgb(floor_info.get("color", "#CCCCCC"))},
                 "walls": {"pattern": wall_info.get("pattern", "plaster"), "color": hex_to_rgb(wall_info.get("color", "#F0EDE8"))},
                 "furniture_requirements": furniture_reqs,
@@ -638,6 +639,7 @@ def generate_3d_house_model(
     project_id: Optional[str] = None,
     version_num: int = 1,
     raise_on_error: bool = False,
+    guest_owner: Optional[str] = None,
 ) -> Optional[str]:
     """
     Sends layout to Blender worker microservice to procedurally build the 3D model.
@@ -652,17 +654,30 @@ def generate_3d_house_model(
     try:
         adapted_layout = adapt_gemini_to_blender_layout(design_data, project_id, version_num)
         endpoint = f"{BLENDER_SERVICE_URL.rstrip('/')}/generate"
+        payload = {"layout": adapted_layout}
+        headers = {"Content-Type": "application/json"}
+        if guest_owner:
+            worker_key = os.getenv("GUEST_WORKER_TOKEN", "")
+            if len(worker_key.encode()) < 32:
+                raise BlenderGenerationError("Guest 3D generation is unavailable until the worker is configured.")
+            payload["guest_owner"] = guest_owner
+            headers["X-ArchGen-Guest-Worker-Token"] = worker_key
 
         logger.info(f"[BLENDER] Invoking Blender worker at {endpoint} for house {adapted_layout['house_id']}...")
         response = requests.post(
             endpoint,
-            json={"layout": adapted_layout},
-            headers={"Content-Type": "application/json"},
+            json=payload,
+            headers=headers,
             timeout=BLENDER_TIMEOUT_SECONDS,
         )
 
         if response.status_code == 200:
             result = response.json()
+            if guest_owner:
+                expected = f"guest-projects/{guest_owner}/{adapted_layout['house_id']}.glb"
+                if result.get("s3_key") != expected:
+                    raise BlenderGenerationError("The worker did not return a private guest model.")
+                return expected
             raw_glb_url = result.get("glb_url")
             if not raw_glb_url:
                 raise BlenderGenerationError('The Blender worker completed without returning a 3D model.')

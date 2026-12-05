@@ -132,3 +132,10 @@ test('U plan symbol has two flights, an unlined landing and a returning up arrow
   assert.ok(lines.every(line => line.x2 <= 1.02 + 1e-9 || line.x1 >= 1.18 - 1e-9), 'tread lines must not bridge the central gap');
   assert.ok(arrow.at(-1).y < arrow.at(-2).y, 'upper flight returns toward the arrival landing');
 });
+
+test('a right-start U stair draws its ascent arrow on the wall-side flight', () => {
+  const { arrow } = stairPlanGeometry(designFixture({ start_side: 'right' }).floors[0].stairs[0]);
+  assert.ok(arrow[0].x > 1.1 && arrow.at(-1).x < 1.1);
+  assert.ok(arrow[1].y > arrow[0].y);
+  assert.ok(arrow.at(-1).y < arrow.at(-2).y);
+});

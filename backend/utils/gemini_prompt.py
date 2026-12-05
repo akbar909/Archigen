@@ -5,9 +5,24 @@ from typing import Any
 from utils.architectural_concepts import infer_concept, infer_style
 
 from utils.floor_room_program import (
+    ROOM_TOKEN,
     aggregate_floor_room_counts,
     parse_floor_attached_bath_counts,
     parse_floor_room_counts,
+)
+
+_STAIR = r"(?:staircases?|stairways?|stairs?)\b"
+_STAIR_HOST = (
+    r"(?:living(?:\s+(?:room|area|space))?|dining(?:\s+(?:room|area|space))?"
+    r"|circulation(?:\s+(?:area|space|zone))?|family\s+lounge|lounge|foyer|entryway|hallway|corridor|hall"
+    r"|shared\s+(?:area|space))\b"
+)
+_STAIR_HOST_LOCATION = re.compile(
+    rf"\b{_STAIR}\s+(?:(?:placement\s+)?(?:should\s+be\s+|is\s+|are\s+)?"
+    rf"(?:(?:integrated|placed|located)\s+)?)?(?:into|in|inside|within)\s+"
+    rf"(?:an?\s+|the\s+)?(?:existing\s+)?{_STAIR_HOST}"
+    rf"(?:(?:\s*,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+)(?:an?\s+|the\s+)?{_STAIR_HOST})*",
+    re.IGNORECASE,
 )
 
 
@@ -19,6 +34,14 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     prompt_text = str(prompt or "").split("[DESIGN SPECIFICATION]", 1)[0]
     prompt_text = prompt_text.split("Current design JSON:", 1)[0]
     prompt_lower = prompt_text.lower().strip()
+    # A stair host is a placement option. Keep it out of the room inventory
+    # while retaining the original text for the staircase and site rules.
+    room_program_text = _STAIR_HOST_LOCATION.sub(" ", prompt_text)
+    room_program_text = re.sub(
+        r"\b(?:do not|don['’]t|never)\s+(?:add|create|include|build)\s+[^.!?;\n]*?(?=\bbut\b|[.!?;\n]|$)",
+        "", room_program_text, flags=re.I,
+    )
+    room_program_lower = room_program_text.lower()
     constraints: dict[str, Any] = {
         "room_counts": {},
         "attached_baths": 0,
@@ -55,21 +78,41 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
 
     # Plot dimensions and the entrance direction are hard constraints even in
     # ordinary prose. Gemini's response may omit them or supply its defaults.
+    area_quantity = (
+        r"[\d,]+(?:\.\d+)?\s*"
+        r"(?:sq\.?\s*(?:ft|feet|m|metres|meters)\b|square\s+(?:feet|foot|metres|meters)\b|ft²|m²|sq\.?(?=\s+plot\b))"
+    )
+    constraints["plot_area_only"] = bool(re.search(
+        rf"\b(?:plot|site|lot)(?:\s+(?:size|area))?\s*(?:(?:of|is)\s*|:\s*)?{area_quantity}"
+        rf"|\b{area_quantity}\s+(?:[a-z]+-facing\s+)?(?:plot|site|lot)\b",
+        prompt_lower,
+    ))
+    dimensions_text = prompt_lower.replace("`", "").replace("*", "")
     dimension_pattern = re.compile(
         r"(?P<width>\d+(?:\.\d+)?)\s*(?P<first_unit>ft|feet|foot|m|meters?|metres?)?\s*"
+        r"(?:(?P<wide>wide|width)\s*)?"
         r"[x\u00d7]\s*(?P<depth>\d+(?:\.\d+)?)\s*"
-        r"(?P<unit>ft|feet|foot|meters?|metres?|m)\b",
+        r"(?P<unit>ft|feet|foot|meters?|metres?|m)\b(?:\s+(?P<deep>deep|depth|long)\b)?",
         re.IGNORECASE,
     )
     room_name = r"(master bedroom|guest bedroom|master bathroom|bedroom|bathroom|powder room|living room|dining room|kitchen|home office|laundry)"
-    for plot_match in dimension_pattern.finditer(prompt_lower):
-        prefix = prompt_lower[max(0, plot_match.start() - 50):plot_match.start()]
-        suffix = prompt_lower[plot_match.end():plot_match.end() + 50]
+    for plot_match in dimension_pattern.finditer(dimensions_text):
+        prefix = dimensions_text[max(0, plot_match.start() - 80):plot_match.start()]
+        suffix = dimensions_text[plot_match.end():plot_match.end() + 50]
         plot_before = re.search(
-            r"\b(?:plot|site)(?:\s+(?:size|dimensions))?\s*(?:(?:is|of|measures)\s*|[:=]\s*)?$",
+            r"\b(?:plot|site|lot)(?:\s+(?:size|dimensions|area))?\s*(?:(?:is|of|measures)\s*|[:=]\s*)?$",
             prefix,
         )
-        plot_after = re.match(r"\s*(?:(?:north|south|east|west)[ -]facing\s+)?(?:plot|site)\b", suffix)
+        plot_after = re.match(
+            r"\s*(?:rectangular\s+)?(?:(?:north|south|east|west)[ -]facing\s+)?(?:plot|site|lot)\b",
+            suffix,
+        )
+        named_room = (re.search(r"\b"+room_name+r"\s*(?:(?:measures|should be|of|is)\s*|[:=]\s*|\(\s*)?$", prefix)
+                      or re.match(r"\s*"+room_name+r"\b", suffix))
+        labeled_site_dimensions = (
+            constraints["plot_area_only"] and not named_room
+            and plot_match.group("wide") and plot_match.group("deep")
+        )
         factor = 0.3048 if plot_match.group("unit") in {"ft", "feet", "foot"} else 1.0
         first_unit = plot_match.group("first_unit")
         first_factor = (0.3048 if first_unit in {"ft", "feet", "foot"} else 1.0) if first_unit else factor
@@ -77,18 +120,17 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         depth = float(plot_match.group("depth")) * factor
         if width <= 0 or depth <= 0:
             continue
-        if plot_before or plot_after:
+        if plot_before or plot_after or labeled_site_dimensions:
             constraints["plot"] = {"width": round(width, 3), "depth": round(depth, 3)}
+            constraints["plot_area_only"] = False
             continue
-        named_room = (re.search(r"\b"+room_name+r"\s*(?:(?:measures|should be|of|is)\s*|[:=]\s*|\(\s*)?$", prefix)
-                      or re.match(r"\s*"+room_name+r"\b", suffix))
         if named_room:
             kind = named_room[1].replace(" ", "_").replace("guest_bedroom", "bedroom")
             constraints.setdefault("room_dimensions", []).append((kind, round(width, 2), round(depth, 2)))
 
     orientation_patterns = (
         r"\b(?:entrance|entry|front|plot|home|house)\s+(?:(?:is|must\s+be|should\s+be)\s+)?(?:faces?|facing)\s+(north|south|east|west)\b",
-        r"\b(north|south|east|west)[ -]facing\s+(?:entrance|entry|front|plot|home|house)\b",
+        r"\b(north|south|east|west)[ -]facing\s+(?:entrance|entry|front|plot|home|house|road)\b",
         r"\b(?:entrance|entry)\s+(?:on|at|to)\s+(?:the\s+)?(north|south|east|west)\b",
     )
     for pattern in orientation_patterns:
@@ -101,7 +143,7 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     constraints["compact_layout"] = bool(re.search(r"\bcompact\b", prompt_lower))
     bed_match = re.search(
         r"\b(one|two|three|four|five|six|\d+)\s*[- ]?(?:(master|guest)\s+)?(bedroom|bedrom|bed|br|room)s?\b",
-        prompt_lower,
+        room_program_lower,
     )
     if bed_match:
         val = bed_match.group(1)
@@ -113,7 +155,7 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
             )
 
     # Extract bathrooms / washrooms
-    bath_match = re.search(r"\b(one|two|three|four|five|six|\d+)\s*[- ]?(attached\s+)?(washroom|washrom|bathroom|bath|toilet|wash\s*room)s?\b", prompt_lower)
+    bath_match = re.search(r"\b(one|two|three|four|five|six|\d+)\s*[- ]?(attached\s+)?(washroom|washrom|bathroom|bath|toilet|wash\s*room)s?\b", room_program_lower)
     if bath_match:
         val = bath_match.group(1)
         count = num_map.get(val, int(val) if val.isdigit() else 1)
@@ -123,27 +165,34 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
 
     # Attachment is opt-in. Merely mentioning a bedroom and bathroom must not
     # silently turn the shared bathroom into an ensuite.
-    if re.search(r"\b(?:attached\s+(?:bathroom|bath|washroom|toilet)|en[ -]?suite)\b", prompt_lower):
+    attachment_text = re.sub(r"\ben[ -]?suites?\s+(?:omitted|excluded)\b", "", room_program_lower)
+    if re.search(r"\b(?:attached\s+(?:bathroom|bath|washroom|toilet)|en[ -]?suite)\b", attachment_text):
         constraints["attached_baths"] = max(
             1,
             constraints["room_counts"].get("bathroom", 1),
         )
 
     # Kitchen (including common typos like kichten, kitchn)
-    if any(kw in prompt_lower for kw in ["kitchen", "kichten", "kitchn", "kitch"]):
-        k_match = re.search(r"\b(one|two|\d+)\s*(?:kitchen|kichten|kitchn|kitch)s?\b", prompt_lower)
+    if any(kw in room_program_lower for kw in ["kitchen", "kichten", "kitchn", "kitch"]):
+        k_match = re.search(r"\b(one|two|\d+)\s*(?:kitchen|kichten|kitchn|kitch)s?\b", room_program_lower)
         constraints["room_counts"]["kitchen"] = num_map.get(k_match.group(1), 1) if k_match else 1
 
     # Living room / lounge
-    if any(kw in prompt_lower for kw in ["living", "lounge", "hall", "sitting"]):
+    if re.search(r"\b(?:living|lounge|hall|sitting)\b", room_program_lower):
         constraints["room_counts"]["living_room"] = 1
 
     # Dining room
-    if any(kw in prompt_lower for kw in ["dining", "dinner"]):
+    dining_program = re.sub(r"\([^()]*\bcombined\b[^()]*\)", "", room_program_lower)
+    dining_program = re.sub(
+        r"\b(?:no\s+|without\s+)"
+        r"(?:(?:a|any|separate|extra)\s+)*dining(?:\s+(?:rooms?|areas?))?\b",
+        "", dining_program,
+    )
+    if re.search(r"\b(?:dining|dinner)\b", dining_program):
         constraints["room_counts"]["dining_room"] = 1
 
     # Garage / Carport / Parking
-    if any(kw in prompt_lower for kw in ["garage", "carport", "parking", "car porch"]):
+    if any(kw in room_program_lower for kw in ["garage", "carport", "parking", "car porch"]):
         constraints["room_counts"]["garage"] = 1
 
     constraints["main_gate"] = bool(
@@ -152,11 +201,11 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     )
 
     # Home Office / Study
-    if any(kw in prompt_lower for kw in ["office", "study", "workspace", "library"]):
+    if any(kw in room_program_lower for kw in ["office", "study", "workspace", "library"]):
         constraints["room_counts"]["home_office"] = 1
 
     # Detect open plan
-    if any(kw in prompt_lower for kw in ["loft", "open living", "open-plan", "open plan"]):
+    if any(kw in room_program_lower for kw in ["loft", "open living", "open kitchen", "open-plan", "open plan"]):
         constraints["open_plan"] = True
 
     # Preserve explicit circulation edits during regeneration. Normalize common
@@ -186,11 +235,11 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         connections.append(["bedroom", "bathroom"])
     constraints["connections"] = connections
 
-    floor_room_counts = parse_floor_room_counts(prompt_text)
+    floor_room_counts = parse_floor_room_counts(room_program_text)
     if floor_room_counts:
         constraints["floor_room_counts"] = floor_room_counts
         constraints["room_counts"].update(aggregate_floor_room_counts(floor_room_counts))
-        floor_attached_baths = parse_floor_attached_bath_counts(prompt_text)
+        floor_attached_baths = parse_floor_attached_bath_counts(room_program_text)
         if floor_attached_baths:
             constraints["floor_attached_baths"] = floor_attached_baths
             constraints["attached_baths"] = sum(floor_attached_baths.values())
@@ -275,9 +324,9 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
 
     # Detect single room intent: STRICTLY when exactly 1 room category is requested and no secondary spaces
     total_distinct_rooms = sum(constraints["room_counts"].values())
-    has_bathroom_mention = any(kw in prompt_lower for kw in ["bathroom", "washroom", "toilet", "bath", "wash room", "powder"])
-    has_room_mention = any(kw in prompt_lower for kw in ["bedroom", "bed room", "room", "living", "kitchen", "studio", "hall"])
-    has_multi_kw = sum(1 for kw in ["bedroom", "kitchen", "living", "bathroom", "washroom", "dining", "office", "garage", "room"] if kw in prompt_lower) > 1
+    has_bathroom_mention = any(kw in room_program_lower for kw in ["bathroom", "washroom", "toilet", "bath", "wash room", "powder"])
+    has_room_mention = any(kw in room_program_lower for kw in ["bedroom", "bed room", "room", "living", "kitchen", "studio", "hall"])
+    has_multi_kw = sum(1 for kw in ["bedroom", "kitchen", "living", "bathroom", "washroom", "dining", "office", "garage", "room"] if kw in room_program_lower) > 1
     has_conjunction = any(w in prompt_lower for w in [" and ", " & ", " with ", " plus ", ",", "along with"])
 
     # If both bedroom/room and bathroom are in the prompt, it is definitely a multi-room layout
@@ -324,6 +373,37 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
         )
     )
 
+    stair = _STAIR
+    single_flight = r"(?:single[ -]flight|single|straight(?:\s+run)?)"
+    double_flight = r"(?:double[ -]flight|two[ -]flight|double|u[ -]shaped|switchback|dog[ -]leg(?:ged)?)"
+    flight = rf"(?:{single_flight}|{double_flight}|l[ -]shaped)"
+    placement_label = rf"{stair}\s*(?:zone|lobby|placement)?\s*(?:preference)?\s*[:=]\s*"
+    # Detect an explicit integrated request before dedicated/separate words.
+    # Prompts commonly say "integrate ..." followed by "do not create a
+    # separate stair room"; the latter is a negation, not a dedicated request.
+    if _STAIR_HOST_LOCATION.search(prompt_text) or re.search(
+        rf"\bintegrat(?:ed?|ing)\s+(?:the\s+)?(?:{flight}\s+)?{stair}|\b{placement_label}integrated\b"
+        rf"|\b{stair}\s+(?:(?:should\s+be|are)\s+)?(?:inside|within|integrated\s+into)\b",
+        prompt_lower,
+    ):
+        constraints["stair_placement"] = "integrated"
+    elif re.search(
+        rf"\b(?:dedicated|separate|enclosed)\s+(?:{flight}\s+)?{stair}|\b{placement_label}dedicated\b",
+        prompt_lower,
+    ):
+        constraints["stair_placement"] = "dedicated"
+
+    if (constraints.get("stair_placement") == "integrated" and constraints["floors_count"] == 2
+            and not constraints["room_counts"] and design_action
+            and not re.search(rf"\b(?:{ROOM_TOKEN})\b", room_program_lower)
+            and re.search(r"\b(?:home|house|villa|duplex)\b", prompt_lower)):
+        constraints["infer_integrated_home_program"] = True
+
+    for kind, term in (("straight", single_flight), ("u_shaped", double_flight), ("l_shaped", r"l[ -]shaped")):
+        if re.search(rf"\b{term}\s+{stair}|\b{stair}\s*(?:(?:type|configuration)\s*)?[:=]\s*{term}\b", prompt_lower):
+            constraints["stair_type"] = kind
+            break
+
     return constraints
 
 
@@ -336,6 +416,10 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
     if constraints["single_room"]:
         hints.append("Generate EXACTLY ONE SINGLE ROOM centered at x: 0, z: 0 with 4-6 furniture items from the asset catalog, 1 exterior main entrance door on the front perimeter wall, and 2 exterior windows.")
     else:
+        hints.append(
+            "Shared bathrooms must have direct access from common circulation without crossing a bedroom. "
+            "Only include private ensuites when requested and assign each to its intended bedroom."
+        )
         parts = []
         if room_counts.get("bedroom"):
             bedroom_label = constraints.get("bedroom_type", "bedroom").replace("_", " ").title()
@@ -375,6 +459,11 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
 
     if constraints["open_plan"]:
         hints.append("Open-plan layout connecting living, dining, and kitchen zones.")
+
+    if constraints.get("stair_placement") == "integrated":
+        hints.append("Integrate the stairs into shared living or circulation on each floor. Do not create a dedicated stair room or add rooms just because they were mentioned as possible stair locations.")
+        if constraints.get("infer_integrated_home_program"):
+            hints.append("Plan a complete home with a living area, kitchen, bedrooms and a shared bathroom. For a compact plot, combine living and dining and use an upstairs hall that also serves the bedrooms.")
 
     style_hint = constraints["preferred_style"] or (style if style != "modern" else None)
     hints.append(f"Use the selected architectural style {style_hint}." if style_hint else "Infer a style from the brief and site.")

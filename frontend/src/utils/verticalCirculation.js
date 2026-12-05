@@ -24,16 +24,21 @@ export function createStairPlacement(floor, point, type='u_shaped') {
 }
 export function synchronizeStairs(design) {
   const floors = design.floors;
+  const slabThickness = Number(design.building?.slab_thickness ?? .22);
   let elevation = 0;
   floors.forEach((floor, index) => {
     const previous = Number(floor.elevation) || 0,
       dz = elevation - previous;
     floor.level = index;
     floor.elevation = round(elevation);
+    const storeyHeight = Number(floor.floor_height) || 3;
+    for (const room of floor.rooms || []) {
+      room.ceiling_height = round(storeyHeight - (index < floors.length - 1 ? slabThickness : 0));
+    }
     for (const key of ['rooms', 'furniture', 'doors', 'windows', 'stairs']) for (const entity of floor[key] || []) {
       if (entity.position) entity.position.z = round((Number(entity.position.z) || 0) + dz);
     }
-    elevation += Number(floor.floor_height || 3);
+    elevation += storeyHeight;
     // Keep imported voids; replace only voids owned by the editor's synchronization.
     floor.stair_openings = (floor.stair_openings || []).filter(o => !o.editor_managed && (!o.serves_stair_id || (floors[index - 1]?.stairs || []).some(s => s.id === o.serves_stair_id)));
   });
@@ -57,7 +62,7 @@ export function synchronizeStairs(design) {
       stair.dimensions.height = Number(floor.floor_height) || 3;
       stair.steps = defaultStairRisers(floor.floor_height || 3);
       stair.risers = stair.steps;
-      stair.headroom = 2.1;
+      stair.headroom ??= 2.1;
       const acrossWidth = stair.run_axis === 'x' ? stair.dimensions.depth : stair.dimensions.width;
       const availableWidth = stair.type === 'u_shaped' ? (acrossWidth - .16) / 2 : Math.min(acrossWidth, 1.1);
       // Retain the requested clear width so a footprint edit cannot silently
@@ -69,6 +74,7 @@ export function synchronizeStairs(design) {
         id: existing?.id || stair.landing_opening_id || uid('shaft'),
         type: 'stair_void',
         run_axis: stair.run_axis || 'y',
+        ...(stair.start_side ? { start_side: stair.start_side } : {}),
         editor_managed: true,
         serves_stair_id: stair.id,
         source_stair_type: stair.type || stair.configuration || 'u_shaped',

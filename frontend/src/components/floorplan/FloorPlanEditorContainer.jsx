@@ -6,7 +6,7 @@ import { useProjectStore } from '../../store/useProjectStore.js';
 import { apiClient } from '../../services/apiClient.js';
 import { clamp, clone, containsPoint, distance, polygonBounds, roomBox, round, rotatedRectangle, snapPoint, svgToWorld, uid } from '../../utils/cadGeometry.js';
 import { addFurniture, alignFurniture, arrayWindows, collectionFor, deleteEntities, editDesign, getEntity, moveFurniture } from '../../utils/cadEditing.js';
-import { mergeRooms, moveWall, normalizeEditorDesign, rebuildWalls, rehostOpenings, roomAtPoint, splitRoom, transformRoom } from '../../utils/roomEditing.js';
+import { mergeRooms, moveWall, normalizeEditorDesign, rebuildWalls, rehostOpenings, roomAtPoint, snapRoomToSharedWall, splitRoom, transformRoom } from '../../utils/roomEditing.js';
 import { hostOpening, roomEdges } from '../../utils/wallOpenings.js';
 import { duplicateFloor, createStairPlacement } from '../../utils/verticalCirculation.js';
 import { layoutDiagnostics, layoutConflictSummary } from '../../utils/layoutDiagnostics.js';
@@ -44,6 +44,7 @@ export default function FloorPlanEditorContainer({
   contextKey,
   assets = [],
   interactionBlocked = false,
+  readOnly = false,
   onRequestSave
 }) {
   const editor = useFloorPlanEditorStore(),
@@ -120,7 +121,7 @@ export default function FloorPlanEditorContainer({
     observer.observe(svg);fitPlan();return()=>observer.disconnect();
   },[floor?.id,contextKey,fitPlan]);
   const key = contextKey || `${project.activeProjectId || 'local'}:${project.activeVersionId || 'draft'}`;
-  const editable = Boolean(onDesignChange || project.design === design),
+  const editable = !readOnly && Boolean(onDesignChange || project.design === design),
     blocked = interactionBlocked || saving || project.loading || project.isSavingVersion || aiBusy || isApproving;
   const draftCallback = onDesignChange || project.setDraftDesign;
   const setDraft = useCallback(next => {
@@ -485,7 +486,7 @@ export default function FloorPlanEditorContainer({
     }
   };
   const world = e => svgToWorld(svgRef.current, e.clientX, e.clientY, plotD);
-  const snapped = (point, event, moving) => {
+  const snapped = (point, event, moving, joinRoom = false) => {
     const furniture = moving && floor.furniture.some(i => i.id === moving.id),
       bounds = furniture ? polygonBounds(rotatedRectangle(moving)) : null;
     const clearance = furniture && /bed|desk/.test(moving.category || moving.asset || '') ? .05 : 0;
@@ -507,7 +508,9 @@ export default function FloorPlanEditorContainer({
     targets.push(...floor.furniture.filter(i => i.id !== moving?.id).map(i => i.position));
     const matrix = svgRef.current.getScreenCTM(),
       tolerance = 8 / Math.max(.01, matrix.a * SCALE);
-    const result = snapPoint(point, {
+    const sharedWall = joinRoom && snap && !event.shiftKey
+      ? snapRoomToSharedWall(floor, moving, point, Math.min(tolerance, .3)) : null;
+    const result = sharedWall || snapPoint(point, {
       enabled: snap && !event.shiftKey,
       step: gridStep,
       tolerance,
@@ -634,7 +637,7 @@ export default function FloorPlanEditorContainer({
           sill_height: type === 'door' ? 0 : .9,
           swing_direction: 'inward',
           hinge_side: 'left'
-        }, point);
+        }, point, { newDoor: type === 'door' });
         if (distance(item.position, point) > .75) throw new Error('Tap near a wall to place an opening.');
         f[collectionFor(type)].push(item);
         editor.select({
@@ -819,7 +822,7 @@ export default function FloorPlanEditorContainer({
         const p = snapped({
             x: source.position.x + delta.x,
             y: source.position.y + delta.y
-          }, event, source),
+        }, event, source, g.type === 'room' && g.selected.length === 1),
           snappedDelta = {
             x: p.x - source.position.x,
             y: p.y - source.position.y
@@ -977,7 +980,7 @@ export default function FloorPlanEditorContainer({
     <FloorManagerBar floors={rendered.floors} active={floorIndex} onSelect={index => {
       clearGesture();
       editor.setFloor(index);
-    }} onAction={floorAction} ghost={ghost} onGhost={() => editor.setOption('ghost', !ghost)} />
+    }} onAction={readOnly ? undefined : floorAction} ghost={ghost} onGhost={() => editor.setOption('ghost', !ghost)} />
     <div className="cad-workspace"><div className="cad-viewport">
       <div className="cad-tools" role="toolbar" aria-label="CAD tools">{TOOLS.map(([tool, label, Icon]) => <button key={tool} aria-label={label} title={label} aria-pressed={activeTool === tool} disabled={!editable && !['select', 'pan', 'measure'].includes(tool) || blocked} onClick={() => {
             clearGesture();
@@ -1020,6 +1023,16 @@ export default function FloorPlanEditorContainer({
               cursor: canSelect ? 'move' : undefined
             }}><rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={color.fill} stroke={selected('room', r.id) ? '#60a5fa' : color.border} strokeWidth="1.5" />{r.type === 'garage' && <rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={`url(#hatch-${id})`} opacity=".3" />}</g>;
           })}
+        {layers.rooms.visible && !project.isDirty && !preview && rendered.architecture?.open_areas?.filter(area => area.level === floor.level).map((area, index) => {
+          const b = roomBox(area);
+          const label = area.type === 'roof_below' ? 'Roof below' : 'Unclassified void';
+          return <g key={index} pointerEvents="none" aria-label={label}>
+            <rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE}
+              fill={`url(#hatch-${id})`} stroke="#64748b" strokeDasharray="5 3" />
+            {b.width >= 1.5 && b.depth >= .6 && <text x={mapX(b.x + b.width / 2)} y={mapY(b.y + b.depth / 2)}
+              textAnchor="middle" fill="#94a3b8" fontSize="10">{label}</text>}
+          </g>;
+        })}
         {layers.walls.visible && rendered.architecture?.projection_supports?.filter(
           support => support.kind === 'column' && support.level === floor.level,
         ).map((support, index) => {
@@ -1033,7 +1046,12 @@ export default function FloorPlanEditorContainer({
           }}><line x1={mapX(w.start.x)} y1={mapY(w.start.y)} x2={mapX(w.end.x)} y2={mapY(w.end.y)} stroke={selected('wall', w.id) ? '#60a5fa' : w.type === 'exterior' ? '#7b8ca4' : '#536780'} strokeWidth={(w.thickness || .15) * SCALE} strokeLinecap="square" /><line x1={mapX(w.start.x)} y1={mapY(w.start.y)} x2={mapX(w.end.x)} y2={mapY(w.end.y)} stroke="transparent" strokeWidth={Math.max(12, (w.thickness || .15) * SCALE)} /></g>)}
         {layers.stairs.visible && <g>{floor.stair_openings.map(o => {
               const b = roomBox(o);
-              return <g key={o.id} pointerEvents="none"><rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={`url(#hatch-${id})`} stroke="#fbbf24" strokeDasharray="5 3" /><text x={mapX(b.x + b.width / 2)} y={mapY(b.y + b.depth / 2)} fill="#fbbf24" fontSize="10" textAnchor="middle">STAIR VOID</text></g>;
+              return <g key={o.id} pointerEvents="none"><rect x={mapX(b.x)} y={mapY(b.top)} width={b.width * SCALE} height={b.depth * SCALE} fill={`url(#hatch-${id})`} stroke="#fbbf24" strokeDasharray="5 3" />
+                {!project.isDirty && !preview && o.guard_edges?.map(({ start, end }, index) => (
+                  <line key={index} x1={mapX(start.x)} y1={mapY(start.y)} x2={mapX(end.x)} y2={mapY(end.y)}
+                    stroke="#fbbf24" strokeWidth="2.5" aria-label="Stair opening guard" />
+                ))}
+                <text x={mapX(b.x + b.width / 2)} y={mapY(b.y + b.depth / 2)} fill="#fbbf24" fontSize="10" textAnchor="middle">STAIR VOID</text></g>;
             })}{floor.stairs.map(s => {
               return <g key={s.id} data-entity-id={s.id} data-entity-type="stair" onPointerDown={e => startEntity(e, 'stair', s)}><CadStairItem stair={s} scale={SCALE} mapX={mapX} mapY={mapY} selected={selected('stair', s.id)} /></g>;
             })}</g>}

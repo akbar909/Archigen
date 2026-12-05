@@ -3,9 +3,8 @@
 from utils.architectural_schema_v3 import MIN_ROOM_DIMENSIONS
 
 
-def _zones(strategy, width, depth, variant):
+def _zones(strategy, width, depth, variant, *, hall=1.45):
     """Return circulation rectangles and bands served along one long edge."""
-    hall = 1.45
     if strategy == "courtyard":
         court_w, court_d = round(width*.19, 2), round(depth*.19, 2)
         left, bottom = round((width-court_w)/2, 2), round((depth-court_d)/2, 2)
@@ -42,9 +41,10 @@ def _zones(strategy, width, depth, variant):
 
 def _minimum(spec, along_y):
     raw = spec["raw"]
-    w, d = MIN_ROOM_DIMENSIONS.get(spec["type"], (1.5, 1.8))
+    minimum = raw.get("planning_minimum")
+    w, d = minimum if isinstance(minimum, tuple) else MIN_ROOM_DIMENSIONS.get(spec["type"], (1.5, 1.8))
     if spec["type"] == "stair_lobby":
-        w, d = 3.15, 4.95
+        w, d = raw.get("stair_lobby_minimum", (3.15, 4.95))
     dims = raw.get("dimensions", {})
     if raw.get("locked") and isinstance(dims, dict):
         w, d = float(dims.get("width", w)), float(dims.get("depth", d))
@@ -100,7 +100,9 @@ def _pack_bands(modules, bands, orientation, variant):
 def pack_concept(engine, specs, strategy, width, depth, left, front, level, variant, orientation):
     """Place rectangular rooms without moving their common circulation edges."""
     rotate_linear = strategy == "linear" and depth > width*1.12
-    halls, bands = _zones(strategy, depth, width, variant) if rotate_linear else _zones(strategy, width, depth, variant)
+    hall = 1.5 if any(isinstance(spec["raw"].get("planning_minimum"), tuple) for spec in specs) else 1.45
+    zone_width, zone_depth = (depth, width) if rotate_linear else (width, depth)
+    halls, bands = _zones(strategy, zone_width, zone_depth, variant, hall=hall)
     if rotate_linear:
         halls = [(y0,x0,y1,x1) for x0,y0,x1,y1 in halls]
         bands = [(y0,x0,y1,x1,True) for x0,y0,x1,y1,_ in bands]

@@ -1,6 +1,6 @@
 """Reduce oversized generated rooms while keeping shared access and support."""
 
-from utils.architectural_concepts import rectangle_cover, room_rect
+from utils.architectural_concepts import enclosed_voids, rectangle_cover, room_rect
 from utils.architectural_schema_v3 import MIN_ROOM_DIMENSIONS
 from utils.stair_geometry import stair_approach_box
 
@@ -77,7 +77,7 @@ def _trim_candidates(box, width, depth):
                 yield tuple(round(value, 2) for value in (x, y, x+w, y+d))
 
 
-def _close_sizing_gaps(rooms, boxes, original, lower):
+def _close_sizing_gaps(rooms, boxes, original, lower, original_voids):
     """Restore shared edges lost during sizing without filling open courts."""
     movable = {"bedroom", "master_bedroom", "guest_room"}
     for axis in (0, 1):
@@ -104,7 +104,7 @@ def _close_sizing_gaps(rooms, boxes, original, lower):
                         or any(min(_overlap(shifted, r)) > .01 for i, r in enumerate(boxes) if i != index)):
                     continue
                 updated = boxes[:index]+[shifted]+boxes[index+1:]
-                if _connected(updated):
+                if _connected(updated) and not rectangle_cover(enclosed_voids(updated), original_voids):
                     boxes[index] = shifted
                     room["position"].update(x=shifted[0], y=shifted[1])
                     break
@@ -138,7 +138,7 @@ def add_upper_gallery(engine, rooms, stair, level):
     rooms.append(gallery)
 
 
-def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested=()):
+def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested=(), room_types=None):
     """Trim outer room edges and leave unused land outside the footprint."""
     boxes_by_level = [[room_rect(room) for room in rooms] for rooms in rooms_by_level]
     explicit = {}
@@ -154,11 +154,14 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
         rooms = rooms_by_level[level]
         boxes = boxes_by_level[level]
         original = boxes.copy()
+        original_voids = enclosed_voids(original)
         bathrooms_with_shared_access = shared_bathrooms(rooms) if level else []
         halls = [i for i, room in enumerate(rooms) if room["type"] in {"hallway", "corridor", "stair_lobby"}]
         above = boxes_by_level[level+1] if level+1 < len(boxes_by_level) else []
         unsupported = _area(rectangle_cover(above, boxes))
         for index, room in enumerate(rooms):
+            if room_types is not None and room["type"] not in room_types:
+                continue
             spans = TARGET_SPANS.get(room["type"])
             specified = explicit.get(room["id"])
             if not spans or room.get("locked"):
@@ -176,10 +179,17 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
             if stair and room["id"] == stair["room_ids_by_level"].get(str(level)):
                 p = stair["position"]
                 dimensions = stair["opening_dimensions"]
-                a = stair_approach_box({**stair, "dimensions": dimensions})
-                required = (max(box[0], min(p["x"], a[0])-.12), max(box[1], min(p["y"], a[1])-.12),
-                            min(box[2], max(p["x"]+dimensions["width"], a[2])+.12),
-                            min(box[3], max(p["y"]+dimensions["depth"], a[3])+.12))
+                zones = [(p["x"], p["y"], p["x"] + dimensions["width"], p["y"] + dimensions["depth"])]
+                if level < len(rooms_by_level) - 1:
+                    zones.append(stair_approach_box(stair))
+                if level > 0:
+                    zones.append(stair_approach_box(stair, upper=True))
+                required = (
+                    max(box[0], min(zone[0] for zone in zones) - .12),
+                    max(box[1], min(zone[1] for zone in zones) - .12),
+                    min(box[2], max(zone[2] for zone in zones) + .12),
+                    min(box[3], max(zone[3] for zone in zones) + .12),
+                )
             neighbors = [i for i, other in enumerate(rooms) if i != index and (
                 room.get("ensuite_id") == other["id"] or room.get("ensuite_for_room_id") == other["id"]
             )]
@@ -201,7 +211,8 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
                 if public_hosts and not any(_share_door_edge(candidate, boxes[i]) for i in public_hosts):
                     continue
                 updated = boxes[:index] + [candidate] + boxes[index+1:]
-                if not _connected(updated) or _area(rectangle_cover(above, updated)) > unsupported+.012:
+                if (not _connected(updated) or rectangle_cover(enclosed_voids(updated), original_voids)
+                        or _area(rectangle_cover(above, updated)) > unsupported+.012):
                     continue
                 shared = sum(_share_door_edge(candidate, other) for i, other in enumerate(boxes) if i != index)
                 road = {"south": candidate[1], "north": -candidate[3],
@@ -210,9 +221,15 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
                 old_shared = sum(_share_door_edge(box, other) for i, other in enumerate(boxes) if i != index)
                 if required and shared < old_shared:
                     continue
-                valid.append((_area([candidate]), -shared, road, candidate))
+                stair_host = stair["room_ids_by_level"].get(str(level)) if stair else None
+                opens_beyond_lobby = any(i != index and other["id"] != stair_host
+                                        and _share_door_edge(candidate, boxes[i]) for i, other in enumerate(rooms))
+                # A bath trimmed to only share the back of the stair lobby
+                # may lose its only usable doorway to the shaft.
+                blocked_lobby_edge = room_types is not None and not opens_beyond_lobby
+                valid.append((_area([candidate]), blocked_lobby_edge, -shared, road, candidate))
             if valid:
-                _, _, _, rect = min(valid)
+                _, _, _, _, rect = min(valid)
                 boxes[index] = rect
                 room["position"].update(x=rect[0], y=rect[1])
                 room["dimensions"].update(width=round(rect[2]-rect[0], 2), depth=round(rect[3]-rect[1], 2))
@@ -220,5 +237,5 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
                 room["length"] = room["dimensions"]["depth"]
             elif specified:
                 raise ValueError(f"Could not fit the requested {specified[0]:g} × {specified[1]:g} m size for {room['name']}.")
-        if level:
-            _close_sizing_gaps(rooms, boxes, original, boxes_by_level[level-1])
+        if level and room_types is None:
+            _close_sizing_gaps(rooms, boxes, original, boxes_by_level[level-1], original_voids)

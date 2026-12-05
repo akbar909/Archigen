@@ -15,6 +15,37 @@ from utils.architectural_schema_v3 import (
 )
 
 class RoomPlacementMixin:
+    def _layout_integrated_stair_band(
+        self, room_types, width, depth, left, front, level, *, stair_width,
+    ):
+        """Align a shared space alongside rooms it can serve as circulation."""
+        shared_priority = ("hallway", "corridor", "foyer", "living_room", "dining_room")
+        host = next((room for kind in shared_priority for room in room_types if room["type"] == kind), None)
+        if host is None:
+            if level == 0:
+                raise ValueError("Integrated stairs need a shared living or circulation space on the ground floor.")
+            host = {"type": "hallway", "name": "Upper Hall", "raw": {}}
+
+        # Leave a walking lane beside the flight and its opening so the host
+        # can serve other rooms. Use the same split on every floor.
+        host_width = round(max(MIN_ROOM_DIMENSIONS["living_room"][0], stair_width + 1.35), 2)
+        side_width = round(width - host_width, 2)
+        side_rooms = [room for room in room_types if room is not host]
+        if any(MIN_ROOM_DIMENSIONS.get(room["type"], (1.5, 1.8))[0] > side_width for room in side_rooms):
+            raise ValueError("The footprint is too narrow for the integrated staircase and adjacent rooms.")
+        rooms = [self._create_room_dict(
+            room_id=host["raw"].get("id") or f"shared_stair_host_l{level}",
+            name=host["name"], room_type=host["type"], x=left, y=front, z=3.0 * level,
+            w=host_width if side_rooms else width, d=depth,
+            materials=self._default_materials(host["type"]), floor_idx=level,
+        )]
+        if side_rooms:
+            rooms.extend(self._layout_room_grid(
+                side_rooms, side_width, depth, round(left + host_width, 2), front, level,
+            ))
+        self._copy_requested_room_metadata(rooms[:1], room_types)
+        return rooms
+
     def _layout_room_grid(
         self,
         room_types: List[Dict[str, Any]],
@@ -38,8 +69,9 @@ class RoomPlacementMixin:
             if room["type"] == "stair_lobby":
                 # Flights and turn landing plus a clear approach at both
                 # storeys; the slab opening must stay inside this room.
-                return (3.4 if suite_heavy else 2.7, 4.7)
-            return MIN_ROOM_DIMENSIONS.get(room["type"], (1.5, 1.8))
+                return room["raw"].get("stair_lobby_minimum", (3.4 if suite_heavy else 2.7, 4.7))
+            minimum = room["raw"].get("planning_minimum")
+            return minimum if isinstance(minimum, tuple) else MIN_ROOM_DIMENSIONS.get(room["type"], (1.5, 1.8))
 
         # Treat a bedroom and its explicitly attached bathroom as one planning
         # module. Packing every room independently previously produced a bank of
@@ -247,9 +279,13 @@ class RoomPlacementMixin:
             for room in room_types
         ) if floor_idx else 0
         needs_upper_bathroom_hall = len(rows) == 2 and has_stair_lobby and shared_upper_bathrooms >= 2
+        needs_ground_bathroom_hall = floor_idx == 0 and len(rows) == 2 and has_public_bypass and any(
+            room["type"] == "bathroom" and room.get("raw", {}).get("access") == "shared"
+            for room in room_types
+        ) and any("bedroom" in room["type"] for room in room_types)
         hall_depth = 1.50 if (len(rows) >= 3 or
                             (len(rows) == 2 and has_stair_lobby and has_private_rooms and has_public_bypass)
-                            or needs_upper_bathroom_hall) else 0.0
+                            or needs_upper_bathroom_hall or needs_ground_bathroom_hall) else 0.0
         if needs_upper_bathroom_hall:
             # Keep the lobby-to-hall doorway approach beyond the stair opening.
             minimum_depths[0] += .40
@@ -399,7 +435,11 @@ class RoomPlacementMixin:
         # Larger exact programs need a general packer. The handcrafted zoning
         # path below is optimized for compact family homes and cannot represent
         # an arbitrary number of bedrooms/support rooms without dropping some.
-        if len(room_types) > 6 or any(room["type"] == "stair_lobby" for room in room_types):
+        if len(room_types) > 6 or any(
+            room["type"] == "stair_lobby"
+            or (room["type"] == "bathroom" and room.get("raw", {}).get("access") == "shared")
+            for room in room_types
+        ):
             return self._layout_room_grid(
                 room_types, bldg_w, bldg_d, sb_left, sb_front, floor_idx,
             ), stair_def

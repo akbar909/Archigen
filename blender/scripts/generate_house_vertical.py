@@ -17,7 +17,7 @@ from generate_house_runtime import (
     place_furniture,
 )
 
-from generate_house_materials import apply_box_uv_mapping, create_pbr_material
+from generate_house_materials import apply_box_uv_mapping, apply_ceiling_finish, charcoal_stair_rail_material, create_pbr_material
 from generate_house_opening_models import _try_import_gate_model
 
 def setup_lighting():
@@ -44,7 +44,8 @@ def setup_lighting():
 
 # ─── Multi-Floor Staircases, Intermediate Slabs, Roof & Site ──────────────────
 
-def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upper_elevation: float = 3.0) -> List[Any]:
+def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upper_elevation: float = 3.0,
+                    upper_opening: Dict[str, Any] | None = None) -> List[Any]:
     """Build the selected flight geometry inside its reserved vertical core."""
     if bpy is None or not stair_def:
         return []
@@ -54,7 +55,15 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
         position, dimensions = stair_def["position"], stair_def["dimensions"]
         local = {**stair_def, "run_axis": "y", "position": {"x": 0, "y": 0},
                  "dimensions": {**dimensions, "width": dimensions["depth"], "depth": dimensions["width"]}}
-        objects = build_staircase(local, lower_elevation, upper_elevation)
+        local_opening = None
+        if upper_opening:
+            opening_pos, opening_dim = upper_opening["position"], upper_opening["dimensions"]
+            local_opening = {
+                "position": {"x": opening_pos["y"]-position["y"],
+                             "y": position["x"]+dimensions["width"]-opening_pos["x"]-opening_dim["width"]},
+                "dimensions": {"width": opening_dim["depth"], "depth": opening_dim["width"]},
+            }
+        objects = build_staircase(local, lower_elevation, upper_elevation, local_opening)
         for obj in objects:
             x, y, z = obj.location
             obj.location = (position["x"] + dimensions["width"] - y, position["y"] + x, z)
@@ -87,8 +96,9 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
     upper_level = lower_level + 1
     name_prefix = f"Stair_L{lower_level}_L{upper_level}"
 
+    curated_finish = stair_def.get("finish") == "timber_charcoal"
     wood_mat = create_pbr_material("mat_stair_tread", "wood")
-    metal_mat = create_pbr_material("mat_stair_railing", "metal")
+    metal_mat = charcoal_stair_rail_material() if curated_finish else create_pbr_material("mat_stair_railing", "metal")
     created = []
 
     def tag(obj, component):
@@ -98,14 +108,44 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
         obj["archgen_stair_component"] = component
 
     def add_tread(name, x, y, z, width, depth, component="tread"):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, z))
+        thickness = min(0.16, riser_h * 0.85)
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, z-thickness/2))
         obj = bpy.context.active_object
         obj.name = name
-        obj.scale = (width, depth, min(0.16, riser_h * 0.85))
+        obj.scale = (width, depth, thickness)
         tag(obj, component)
         if wood_mat:
             obj.data.materials.append(wood_mat)
+        if curated_finish:
+            apply_box_uv_mapping(obj, tile_meters=1.5)
         created.append(obj)
+
+    def add_rail_post(name, x, y, base, top):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, (base+top)/2))
+        obj = bpy.context.active_object
+        obj.name = name
+        obj.scale = (.035, .035, top-base)
+        tag(obj, "rail_post")
+        if metal_mat:
+            obj.data.materials.append(metal_mat)
+        created.append(obj)
+
+    if upper_opening:
+        opening_pos, opening_dim = upper_opening["position"], upper_opening["dimensions"]
+        extension_name = f"{name_prefix}_ExitThreshold"
+        if stair_type == "straight":
+            gap = opening_pos["y"]+opening_dim["depth"]-sy-sd
+            if gap > .001:
+                add_tread(extension_name, sx+sw/2, sy+sd+gap/2, upper_elevation, sw, gap, "threshold")
+        elif stair_type == "l_shaped":
+            gap = opening_pos["x"]+opening_dim["width"]-sx-sw
+            if gap > .001:
+                add_tread(extension_name, sx+sw+gap/2, sy+sd-clear_w/2, upper_elevation, gap, clear_w, "threshold")
+        else:
+            gap = sy-opening_pos["y"]
+            if gap > .001:
+                exit_x = sx + (flight_w/2 if stair_def.get("start_side") == "right" else sw-flight_w/2)
+                add_tread(extension_name, exit_x, sy-gap/2, upper_elevation, flight_w, gap, "threshold")
 
     if stair_type in ("straight", "l_shaped"):
 
@@ -134,6 +174,9 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
             for x in (sx + .04, sx + sw - .04):
                 rail_between(f"{name_prefix}_StraightRail", (x, sy, lower_elevation + .9),
                              (x, sy + straight_run, upper_elevation + .9))
+                for index in range(steps_count):
+                    base = lower_elevation + (index+1)*riser_h
+                    add_rail_post(f"{name_prefix}_StraightPost", x, sy+(index+.5)*tread, base, base+.9-riser_h/2)
         else:
             # Northbound lower flight, square landing, eastbound upper flight.
             run_y, run_x = sd - landing_d, sw - landing_d
@@ -152,23 +195,33 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
                              (sx + offset, sy + run_y, lower_elevation + sh / 2 + .9))
                 rail_between(f"{name_prefix}_L_UpperRail", (sx + landing_d, sy + sd - offset, lower_elevation + sh / 2 + .9),
                              (sx + sw, sy + sd - offset, upper_elevation + .9))
+                for index in range(steps_per_flight):
+                    base = lower_elevation + (index+1)*riser_h
+                    add_rail_post(f"{name_prefix}_L_LowerPost", sx+offset, sy+(index+.5)*tread_y,
+                                  base, base+.9-riser_h/2)
+                    base += sh/2
+                    add_rail_post(f"{name_prefix}_L_UpperPost", sx+landing_d+(index+.5)*tread_x, sy+sd-offset,
+                                  base, base+.9-riser_h/2)
         return created
 
-    # Lower flight climbs north on the left; upper flight turns at the landing
-    # and climbs south on the right. This fits a realistic 1 m clear width.
+    # Mirror the two U flights together so the lower flight starts by the
+    # selected wall. The landing and slab opening keep the same footprint.
+    def flight_x(offset):
+        return sx + (sw - offset if stair_def.get("start_side") == "right" else offset)
+
     for index in range(steps_per_flight):
         tread_z = lower_elevation + (index + 1) * riser_h
         tread_y = sy + (index + 0.5) * tread_d
         add_tread(
             f"{name_prefix}_LowerTread_{index + 1:02d}",
-            sx + flight_w / 2.0, tread_y, tread_z,
+            flight_x(flight_w / 2.0), tread_y, tread_z,
             flight_w, tread_d + 0.025,
         )
 
     landing_z = lower_elevation + sh / 2.0
     bpy.ops.mesh.primitive_cube_add(
         size=1.0,
-        location=(sx + sw / 2.0, sy + run_d + landing_d / 2.0, landing_z),
+        location=(sx + sw / 2.0, sy + run_d + landing_d / 2.0, landing_z-.09),
     )
     landing = bpy.context.active_object
     landing.name = f"{name_prefix}_Landing"
@@ -183,7 +236,7 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
         tread_y = sy + run_d - (index + 0.5) * tread_d
         add_tread(
             f"{name_prefix}_UpperTread_{index + 1:02d}",
-            sx + flight_w + central_gap + flight_w / 2.0,
+            flight_x(sw - flight_w / 2.0),
             tread_y, tread_z, flight_w, tread_d + 0.025,
         )
 
@@ -205,15 +258,23 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
 
     rail_h = 0.90
     add_sloped_rail(
-        f"{name_prefix}_LowerHandrail", sx + 0.04,
+        f"{name_prefix}_LowerHandrail", flight_x(0.04),
         sy, sy + run_d,
         lower_elevation + rail_h, landing_z + rail_h,
     )
     add_sloped_rail(
-        f"{name_prefix}_UpperHandrail", sx + sw - 0.04,
+        f"{name_prefix}_UpperHandrail", flight_x(sw - 0.04),
         sy + run_d, sy,
         landing_z + rail_h, upper_elevation + rail_h,
     )
+    # Support the free side of both flights and the rails seen in the exported
+    # model. The post bases sit on the actual tread surfaces.
+    for index in range(steps_per_flight):
+        offset = (index+.5)*tread_d
+        base = lower_elevation + (index+1)*riser_h
+        add_rail_post(f"{name_prefix}_LowerPost", flight_x(.04), sy+offset, base, base+rail_h-riser_h/2)
+        base += sh/2
+        add_rail_post(f"{name_prefix}_UpperPost", flight_x(sw-.04), sy+run_d-offset, base, base+rail_h-riser_h/2)
 
     # Landing guard at the turning edge closes the fall hazard between flights.
     bpy.ops.mesh.primitive_cube_add(
@@ -227,6 +288,9 @@ def build_staircase(stair_def: Dict[str, Any], lower_elevation: float = 0.0, upp
     if metal_mat:
         landing_rail.data.materials.append(metal_mat)
     created.append(landing_rail)
+    for index in range(math.ceil(sw/.12)+1):
+        x = sx + .04 + (sw-.08)*index/math.ceil(sw/.12)
+        add_rail_post(f"{name_prefix}_LandingPost", x, sy+sd-.04, landing_z, landing_z+rail_h)
 
     return created
 
@@ -346,7 +410,7 @@ def build_roof_structure(
     return created
 
 
-def build_architectural_envelope(architecture):
+def build_architectural_envelope(architecture, walls=()):
     """Build roofs and facade relief directly from canonical envelope dimensions."""
     if bpy is None:
         return
@@ -359,6 +423,7 @@ def build_architectural_envelope(architecture):
                                 (d["width"], d["depth"], d["height"]), concrete)
             obj["archgen_projection_support"] = index
             obj["archgen_floor_level"] = support["level"]
+    decks = []
     for index, section in enumerate(architecture.get("roof_sections", [])):
         p, d = section["position"], section["dimensions"]
         overhang = section["overhang"]
@@ -373,23 +438,30 @@ def build_architectural_envelope(architecture):
             roughness=.8,
         )
         thickness = d["height"] if roof_type == "flat" else .19
-        slab = _envelope_box(name+"_Deck", (x0, y0, z-.02), (w, depth, thickness+.02), concrete)
+        slab = _envelope_box(name+"_Deck", (x0, y0, z), (w, depth, thickness), concrete)
+        apply_ceiling_finish(slab, architecture.get("ceiling_color"))
         slab["archgen_roof_section"] = index
         slab["archgen_floor_level"] = section["level"]
+        decks.append(slab)
         if roof_type == "parapet":
-            # One footprint rectangle can have a parapet on its full perimeter.
-            # Roofs made of several touching panels keep their drainage open.
-            if len([s for s in architecture["roof_sections"] if s["level"] == section["level"]]) == 1:
-                for j, (dx, dy, sx, sy) in enumerate(((0,0,w,.13), (0,depth-.13,w,.13),
-                                                       (0,.13,.13,depth-.26), (w-.13,.13,.13,depth-.26))):
-                    if min(sx, sy) > 0:
-                        part = _envelope_box(f"{name}_Parapet_{j}", (x0+dx,y0+dy,z+thickness), (sx,sy,d["height"]), covering)
-                        part["archgen_floor_level"] = section["level"]
+            peers = []
+            for other in architecture["roof_sections"]:
+                if other is section or other["level"] != section["level"]:
+                    continue
+                op, od = other["position"], other["dimensions"]
+                peers.append((op["x"], op["y"], op["x"]+od["width"], op["y"]+od["depth"]))
+            for j, strip in enumerate(_parapet_edges((x0, y0, x0+w, y0+depth), peers)):
+                px, py, sx, sy = strip
+                part = _envelope_box(f"{name}_Parapet_{j}", (px, py, z+thickness),
+                                     (sx, sy, d["height"]), covering)
+                part["archgen_floor_level"] = section["level"]
         elif roof_type in {"gable", "hip", "shed"}:
-            pitch = _pitched_roof(name, roof_type, x0, y0, z+thickness, w, depth, d["height"], covering)
+            pitch = _pitched_roof(name, roof_type, x0, y0, z+thickness, w, depth, d["height"],
+                                  covering, section.get("pitch_bounds"))
             pitch["archgen_roof_pitch"] = index
             pitch["archgen_floor_level"] = section["level"]
 
+    trim_walls_at_roof_decks(walls, decks)
     facade = architecture.get("facade", {})
     if facade:
         trim = create_pbr_material("mat_facade_trim", facade["material"], [.33, .28, .22])
@@ -399,6 +471,40 @@ def build_architectural_envelope(architecture):
                                 (d["width"],d["depth"],d["height"]), trim)
             obj["archgen_facade_detail"] = index
             obj["archgen_floor_level"] = detail["level"]
+
+
+def trim_walls_at_roof_decks(walls, decks):
+    """Give the deck sole ownership of the wall volume it occupies."""
+    bpy.context.view_layer.update()
+
+    def bounds(obj):
+        points = [obj.matrix_world @ mathutils.Vector(vertex) for vertex in obj.bound_box]
+        return [(min(p[i] for p in points), max(p[i] for p in points)) for i in range(3)]
+
+    deck_bounds = [(deck, bounds(deck)) for deck in decks]
+    cutters = {}
+    for wall in walls:
+        if wall.get("archgen_balcony_guard"):
+            continue
+        wall_bounds = bounds(wall)
+        for deck, box in deck_bounds:
+            if deck.get("archgen_floor_level") != wall.get("archgen_floor_level"):
+                continue
+            if all(min(b, d) - max(a, c) > .0005 for (a, b), (c, d) in zip(wall_bounds, box)):
+                cutter = cutters.get(deck.name)
+                if cutter is None:
+                    # Pad the horizontal sides so a flush wall face is fully
+                    # inside the cutter even after coordinate rounding.
+                    bpy.ops.mesh.primitive_cube_add(size=1, location=tuple((a+b)/2 for a, b in box))
+                    cutter = bpy.context.active_object
+                    cutter.name = f"_RoofDeckCutter_{deck.name}"
+                    cutter.scale = tuple(b-a+(.002 if axis < 2 else 0) for axis, (a, b) in enumerate(box))
+                    cutter.hide_render = True
+                    cutters[deck.name] = cutter
+                cut = wall.modifiers.new(name=f"RoofDeck_{deck.name}", type='BOOLEAN')
+                cut.operation = 'DIFFERENCE'
+                cut.object = cutter
+                cut.solver = 'EXACT'
 
 
 def _envelope_box(name, origin, size, material):
@@ -412,22 +518,99 @@ def _envelope_box(name, origin, size, material):
     return obj
 
 
-def _pitched_roof(name, kind, x, y, z, width, depth, height, material):
+def _parapet_edges(rect, peers):
+    """Return only the free perimeter, omitting internal roof panel seams."""
+    for axis in (1, 0):
+        along = 1-axis
+        start, end = rect[along], rect[along+2]
+        width = min(.13, (rect[axis+2]-rect[axis])/2)
+        for edge, opposite, inset in ((rect[axis], axis+2, 0), (rect[axis+2], axis, width)):
+            covered = [(max(start, p[along]), min(end, p[along+2])) for p in peers
+                       if abs(edge-p[opposite]) < .001 and p[along] < end and p[along+2] > start]
+            points = sorted({start, end, *(value for pair in covered for value in pair)})
+            for left, right in zip(points, points[1:]):
+                if right-left < .01 or any(lo <= (left+right)/2 <= hi for lo, hi in covered):
+                    continue
+                if axis == 0:
+                    # Horizontal runs own the corner when they are present.
+                    if abs(left-start) < .001 and not any(abs(p[3]-start) < .001 and p[0] < edge+.001 < p[2]+.001 for p in peers):
+                        left += min(.13, (end-start)/2)
+                    if abs(right-end) < .001 and not any(abs(p[1]-end) < .001 and p[0] < edge+.001 < p[2]+.001 for p in peers):
+                        right -= min(.13, (end-start)/2)
+                if right-left >= .01:
+                    yield (left, edge-inset, right-left, width) if axis == 1 else (edge-inset, left, width, right-left)
+
+
+def _pitched_roof(name, kind, x, y, z, width, depth, height, material, pitch_bounds=None):
     import bmesh
 
-    swapped = depth > width
-    run, span = (depth, width) if swapped else (width, depth)
-    rise = min(height, span*.65)
-    points = [(0,0,0), (run,0,0), (run,span,0), (0,span,0)]
-    end = min(span*.45, run*.42) if kind == "hip" else 0
+    left, bottom, right, top = pitch_bounds or (x, y, x+width, y+depth)
+    swapped = top-bottom > right-left
+    run, span = (top-bottom, right-left) if swapped else (right-left, top-bottom)
+    # One height function across every panel in a compound footprint. Each
+    # plane owns the region where it is the lowest plane of the roof.
     if kind == "shed":
-        points.extend([(0,span,rise), (run,span,rise)])
-        sides = [(0,1,5,4), (1,2,5), (2,3,4,5), (3,0,4)]
+        planes = [(0, height/span, 0)]
     else:
-        points.extend([(end,span/2,rise), (run-end,span/2,rise)])
-        sides = [(0,1,5,4), (1,2,5), (2,3,4,5), (3,0,4)]
+        planes = [(0, 2*height/span, 0), (0, -2*height/span, 2*height)]
+        if kind == "hip":
+            end = min(span*.45, run*.42)
+            planes += [(height/end, 0, 0), (-height/end, 0, height*run/end)]
+
+    def value(plane, point):
+        return plane[0]*point[0] + plane[1]*point[1] + plane[2]
+
+    def clip(polygon, face, other):
+        result = []
+        for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+            first, last = value(face, a)-value(other, a), value(face, b)-value(other, b)
+            if first <= 0:
+                result.append(a)
+            if (first < 0 < last) or (last < 0 < first):
+                t = first / (first-last)
+                result.append(tuple(p + (q-p)*t for p, q in zip(a, b)))
+        return result
+
+    a, b = (y-bottom, x-left) if swapped else (x-left, y-bottom)
+    du, dv = (depth, width) if swapped else (width, depth)
+    border = [(a, b), (a+du, b), (a+du, b+dv), (a, b+dv)]
+    points, faces, indices = [], [], {}
+
+    def add_face(vertices):
+        face = []
+        for u, v, h in vertices:
+            px, py = (left+v-x, bottom+u-y) if swapped else (left+u-x, bottom+v-y)
+            key = tuple(round(coord, 6) for coord in (px, py, max(0., h)))
+            if key not in indices:
+                indices[key] = len(points)
+                points.append(key)
+            if indices[key] not in face:
+                face.append(indices[key])
+        if len(face) >= 3:
+            faces.append(face)
+
+    underside, sides = [], []
+    for plane in planes:
+        polygon = border
+        for other in planes:
+            if plane != other:
+                polygon = clip(polygon, plane, other)
+        profile = [(u, v, value(plane, (u, v))) for u, v in polygon]
+        add_face(profile)
+        for p, q in zip(profile, profile[1:] + profile[:1]):
+            if any(abs(p[axis]-edge) < 1e-6 and abs(q[axis]-edge) < 1e-6
+                   for axis, edge in ((0, a), (0, a+du), (1, b), (1, b+dv))):
+                if p[:2] != q[:2]:
+                    sides.append((p, q))
+    # Close each clipped panel with the same edge subdivisions as its surface.
+    for axis, edge, reverse in ((1, b, False), (0, a+du, False), (1, b+dv, True), (0, a, True)):
+        edge_points = {p[:2] for segment in sides for p in segment if abs(p[axis]-edge) < 1e-6}
+        underside.extend((*p, 0) for p in sorted(edge_points, reverse=reverse))
+    add_face(underside)
+    for p, q in sides:
+        add_face([p, q, (*q[:2], 0), (*p[:2], 0)])
     mesh = bpy.data.meshes.new(name+"_Mesh")
-    mesh.from_pydata([(v,u,h) if swapped else (u,v,h) for u,v,h in points], [], [(3,2,1,0), *sides])
+    mesh.from_pydata(points, [], faces)
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))

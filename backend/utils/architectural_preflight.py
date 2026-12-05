@@ -13,6 +13,7 @@ from collections import defaultdict
 from itertools import product
 from typing import Any, Dict, Iterable, List, Tuple
 
+from utils.architectural_schema_v3 import VALID_ROOM_TYPES
 from utils.architectural_vertical import repair_exterior_access, validate_vertical_circulation
 from utils.opening_connections import opening_room_ids, is_exterior_opening
 from utils.furniture_mounting import mount_wall_fixture
@@ -283,6 +284,13 @@ def _repair_openings(
             opening["height"] = max(0.5, _number(opening.get("height"), 2.1 if kind == "doors" else 1.2))
             if kind == "windows":
                 opening["sill_height"] = max(0.0, _number(opening.get("sill_height"), 0.9))
+            if host_wall:
+                sill = _number(opening.get("sill_height"))
+                limit = min(_number(host_wall.get("height"), 3), _number(room.get("ceiling_height"), 3))
+                if sill + opening["height"] > limit + .005:
+                    report["critical_errors"].append(
+                        f"Opening '{oid}' extends above the clear wall height of {limit:.2f} m."
+                    )
             if kind == "doors" and not opening.get("client_edited_2d") and not opening.get("stair_clearance_positioned") and str(opening.get("type", "")).lower() not in ("main_entrance", "garage_door"):
                 # Interior doors are placed near a wall end, preserving the
                 # larger uninterrupted wall area for circulation/furniture.
@@ -622,7 +630,7 @@ def _repair_furniture(
         if ceiling_mounted:
             clearance = max(0.0, _number(item.get("ceiling_clearance"), 0.06))
             item["ceiling_clearance"] = clearance
-            pos["z"] = _position(room)["z"] + _dimensions(room)["height"] - item["dimensions"]["height"] - clearance
+            pos["z"] = _position(room)["z"] + _number(room.get("ceiling_height"), _dimensions(room)["height"]) - item["dimensions"]["height"] - clearance
         else:
             pos["z"] = _position(room)["z"]
         bottom_z = pos['z'] + (0 if ceiling_mounted else max(0, _number(item.get('mount_height'))))
@@ -920,6 +928,7 @@ def validate_and_repair_design(
     all_furniture: List[Dict[str, Any]] = []
     global_room_ids: set[str] = set()
     floor_height = max(2.4, _number(doc.get("building", {}).get("floor_height"), 3.0))
+    slab = _number(doc.get("building", {}).get("slab_thickness"), .22)
     deleted_furniture_ids = {str(value) for value in doc.get("deleted_furniture_ids", [])}
     for floor_index, floor in enumerate(floors):
         floor.setdefault("id", f"floor_{floor_index + 1}")
@@ -927,6 +936,18 @@ def validate_and_repair_design(
         floor.setdefault("elevation", round(int(floor["level"]) * floor_height, 3))
         floor.setdefault("floor_height", floor_height)
         floor_elevation = _number(floor.get("elevation"), floor_index * floor_height)
+        storey_height = _number(floor.get("floor_height"), -1)
+        if not math.isfinite(_number(floor.get("elevation"), float("nan"))) or storey_height <= 0:
+            report["critical_errors"].append(f"Floor '{floor['id']}' has an invalid elevation or storey height.")
+        if floor["level"] != floor_index:
+            report["critical_errors"].append(f"Floor '{floor['id']}' is out of order or has a duplicate level.")
+        if floor_index:
+            previous = floors[floor_index-1]
+            expected_z = _number(previous["elevation"]) + _number(previous["floor_height"])
+            if abs(floor_elevation-expected_z) > .005:
+                report["critical_errors"].append(
+                    f"Floor '{floor['id']}' elevation must meet the storey below at {expected_z:.3f} m."
+                )
         rooms_list = floor.get("rooms") if isinstance(floor.get("rooms"), list) else []
         rooms: Dict[str, Dict[str, Any]] = {}
         renamed_room_ids: Dict[str, str] = {}
@@ -942,6 +963,17 @@ def validate_and_repair_design(
                 rid = new_id
             global_room_ids.add(rid)
             room["id"] = rid
+            kind = room.get("type")
+            if not isinstance(kind, str) or kind not in VALID_ROOM_TYPES:
+                report["critical_errors"].append(f"Room '{rid}' has no supported room classification.")
+            elif not str(room.get("name") or "").strip():
+                room["name"] = kind.replace("_", " ").title()
+                report["repairs"].append(f"Restored the name of '{rid}' from its room classification.")
+            raw_dimensions = room.get("dimensions") or {}
+            if not isinstance(raw_dimensions, dict) or any(
+                _number(raw_dimensions.get(key), -1) <= 0 for key in ("width", "depth", "height")
+            ):
+                report["critical_errors"].append(f"Room '{rid}' needs finite, positive width, depth and height.")
             room["position"] = _position(room)
             if abs(room["position"]["z"] - floor_elevation) > EPS:
                 room["position"]["z"] = floor_elevation
@@ -949,6 +981,7 @@ def validate_and_repair_design(
                     f"Aligned room '{rid}' to floor elevation {floor_elevation:.2f} m."
                 )
             room["dimensions"] = _dimensions(room)
+            room["ceiling_height"] = round(max(0, storey_height - (slab if floor_index < len(floors)-1 else 0)), 3)
             room["floor_id"] = floor["id"]
             room["floor_level"] = floor["level"]
             rooms[rid] = room
@@ -960,6 +993,11 @@ def validate_and_repair_design(
             if all(key in point for point in (a, b) for key in ('x', 'y')) and math.hypot(a['x']-b['x'], a['y']-b['y']) < .0001:
                 report['repairs'].append(f"Removed zero-length wall '{wall.get('id')}'.")
             else:
+                for point in (a, b):
+                    if "x" in point and "y" in point:
+                        point["z"] = floor_elevation
+                if isinstance(wall.get("position"), dict):
+                    wall["position"]["z"] = floor_elevation
                 nonzero_walls.append(wall)
         floor['walls'] = nonzero_walls
         floor.setdefault("doors", [])
@@ -990,6 +1028,12 @@ def validate_and_repair_design(
                             for value in item["connected_room_ids"]
                         ]
         _repair_openings(floor, rooms, report)
+        walls_by_id = {wall.get("id"): wall for wall in floor["walls"]}
+        if doc.get("architecture"):
+            for window in floor["windows"]:
+                wall = walls_by_id.get(window.get("wall_id"))
+                if wall and len([rid for rid in wall.get("connected_rooms", []) if not rooms.get(rid, {}).get("open_air")]) > 1:
+                    report["critical_errors"].append(f"Window '{window['id']}' is hosted by an interior partition.")
         _repair_furniture(floor, rooms, report, generated_furniture=generated_furniture)
         _validate_floor_geometry(floor, rooms, doc, report)
         room_furniture: Dict[str, List[Dict[str, Any]]] = defaultdict(list)

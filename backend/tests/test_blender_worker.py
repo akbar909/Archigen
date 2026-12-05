@@ -36,6 +36,34 @@ class BlenderWorkerTests(unittest.TestCase):
             response = self.client.post('/generate',json=payload or {'layout':{'house_id':'test_house'}})
         return response, output.getvalue()
 
+    def test_guest_build_requires_worker_key_and_never_serves_a_public_fallback(self):
+        owner = "100000000000000000000000"
+        payload = {"layout": {"house_id": "guest_test_house"}, "guest_owner": owner}
+        token = "test-worker-shared-secret-123456789"
+
+        def export(command, **kwargs):
+            target = Path(command[command.index("--output") + 1])
+            self.assertNotIn(self.outputs, target.parents)
+            target.write_bytes(b"glTF test model")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        with patch.dict("os.environ", {"GUEST_WORKER_TOKEN": token, "GUEST_S3_BUCKET": "test-private"}):
+            with patch.object(worker.subprocess, "run", side_effect=export) as build, \
+                    patch.object(worker, "upload_glb_to_s3", side_effect=[f"guest-projects/{owner}/guest_test_house.glb", None]) as upload:
+                self.assertEqual(403, self.client.post("/generate", json=payload).status_code)
+                build.assert_not_called()
+                headers = {"X-ArchGen-Guest-Worker-Token": token}
+                success = self.client.post("/generate", json=payload, headers=headers)
+                self.assertEqual(200, success.status_code)
+                self.assertEqual(f"guest-projects/{owner}/guest_test_house.glb", success.json["s3_key"])
+                self.assertNotIn("glb_url", success.json)
+                self.assertTrue(upload.call_args.kwargs["private"])
+                failed = self.client.post("/generate", json=payload, headers=headers)
+                self.assertEqual(502, failed.status_code)
+                self.assertNotIn("glb_url", failed.json)
+        self.assertEqual(404, self.client.get("/models/guest_test_house.glb").status_code)
+        self.assertEqual([], list(self.inputs.iterdir()))
+
     def test_python_error_on_stdout_is_returned_and_both_streams_are_persisted(self):
         stdout = '[ARCHGEN] Building walls\nTraceback (most recent call last):\n  File "script.py", line 12\nKeyError: \'Roughness\'\n'
         stderr = 'Blender startup diagnostics\n'

@@ -724,7 +724,7 @@ def populate_room_furniture(
                 actual_top = max((mesh.matrix_world @ mathutils.Vector(corner)).z
                                  for mesh in meshes for corner in mesh.bound_box)
                 clearance = max(0.0, float(req.get('ceiling_clearance', 0.06)))
-                ceiling_z = float(bounds.get('z', 0.0)) + float(room_data.get('height', bounds.get('height', 3.0)))
+                ceiling_z = float(bounds.get('z', 0.0)) + float(room_data.get('ceiling_height', room_data.get('height', 3.0)))
                 obj.location.z += ceiling_z - clearance - actual_top
                 obj['archgen_ceiling_mounted'] = True
                 obj['archgen_ceiling_z'] = ceiling_z

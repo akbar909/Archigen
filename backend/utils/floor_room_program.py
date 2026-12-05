@@ -49,6 +49,7 @@ ROOM_ALIASES = {
     "foyer": "foyer",
     "corridor": "corridor",
     "hallway": "corridor",
+    "stair lobby": "stair_lobby",
     "laundry": "laundry",
     "balcony": "balcony",
     "terrace": "terrace",
@@ -102,12 +103,14 @@ def _section_room_program(text: str) -> Dict[int, dict]:
     """
     headings = list(re.finditer(
         rf"\b(?P<floor>{FLOOR_TOKEN})\s*"
-        rf"(?:[:\u2014\u2013]\s*(?:\*{{1,2}}\s*)?(?:include\s+)?|(?:contains?|includes?|has|have)\s+)",
+        rf"(?:[:\u2014\u2013]\s*(?:\*{{1,2}}\s*)?(?:include\s+)?"
+        rf"|(?:(?:must|should)\s+)?(?:contains?|includes?|has|have)\s+"
+        rf"(?:only\s+)?(?:{COUNT_TOKEN}\s+(?:rooms?|spaces?)\s*:\s*)?)",
         text,
         re.IGNORECASE,
     ))
     result: Dict[int, dict] = {}
-    modifiers = r"small|compact|shared|family|front|rear|large|main|common|guest|full|attached|private|en[ -]?suite"
+    modifiers = r"small|compact|open|shared|family|front|rear|large|main|common|guest|full|dedicated|attached|private|en[ -]?suite"
     room_pattern = re.compile(
         rf"^\s*(?:the\s+)?(?:(?P<count>{COUNT_TOKEN})\s+)?"
         rf"(?P<modifiers>(?:(?:{modifiers})\s+)*)"
@@ -126,6 +129,8 @@ def _section_room_program(text: str) -> Dict[int, dict]:
             continue
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         body = text[heading.end():end]
+        if body.lstrip().startswith("- ") and "\n" not in body.strip():
+            body = re.sub(r"\s+-\s+", "\n- ", body)
         lines = body.splitlines()
         first_line = next((line for line in lines if line.strip()), "")
         items = []
@@ -136,6 +141,13 @@ def _section_room_program(text: str) -> Dict[int, dict]:
                 if not bullet.match(line):
                     break
                 item = bullet.sub("", line, count=1)
+                # An entry directly into a living room describes the access
+                # to that room, not an additional enclosed entry space.
+                item = re.sub(
+                    r"^(?:(?:north|south|east|west)[ -]facing\s+)?entry\s+"
+                    r"(?:opens?|leads?|connected)\s+directly\s+(?:to|into)\s+",
+                    "", item, flags=re.I,
+                )
                 if room_pattern.match(item):
                     items.extend(item_separator.split(item))
         else:
@@ -156,7 +168,7 @@ def _section_room_program(text: str) -> Dict[int, dict]:
                 else:
                     shared_baths += count
             elif room_type in {"bedroom", "master_bedroom"}:
-                details = match.group("details")
+                details = re.sub(r"\ben[ -]?suites?\s+(?:omitted|excluded)\b", "", match.group("details"), flags=re.I)
                 attached = re.search(
                     rf"(?:(?P<count>{COUNT_TOKEN})\s+(?:with\s+)?)?"
                     r"\b(?:attached\s+(?:bath\s?rooms?|wash\s?rooms?|washroms?|wahrooms?|baths?|toilets?)"

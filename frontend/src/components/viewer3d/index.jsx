@@ -6,20 +6,20 @@ import { toast } from 'react-hot-toast'
 import { useProjectStore } from '../../store'
 import { BlenderHouseModel } from './BlenderModel'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
-import { fetchUploadedAssetCatalog, refreshUploadedAsset } from '../../services'
+import { refreshUploadedAsset } from '../../services'
 import { canApplyAccentColor, objectDimensions } from '../../utils/assetModel'
 import { applySurfaceTexture, surfaceFaceKey, surfaceFinishId } from '../../utils/sceneEditing'
 import { createBoundaryDecor, createRoofDecor } from '../../utils/exteriorEditing'
 import { assetSurface, compatibleOpening, placeOnSupport, tabletopSupports } from '../../utils/assetCompatibility'
 import { adjustAssetPlacement, createAssetPlacement, placementCameraView, placementRoom } from '../../utils/assetPlacement'
-import { wallMountNormal, wallMountRotation, interiorWallMountNormal } from '../../utils/wallMount'
+import { wallMountRotation, interiorWallMountNormal } from '../../utils/wallMount'
 import { furnitureCatalogAsset, mountWallFixture } from '../../utils/fixtureMounting'
 import { setOpeningOverride } from '../../utils/openingEditing'
 import ViewerStage from './ViewerStage'
+import useViewerAssets from './useViewerAssets'
 import { createNavigationModel, moveWithElevation, nearestWalkablePosition, normalizeNavigationDoors, WALK_SPEED, LOOK_SENSITIVITY } from '../../utils/navigation'
 import {
   clampFurniturePosition,
-  alignWallFurniture,
   clampMountHeight,
   ceilingMountedPosition,
   roomHasUpperFloor,
@@ -27,6 +27,7 @@ import {
   addExteriorAsset,
   findFurnitureById,
   findRoomById,
+  furnitureDragTarget,
   normalizeDegrees,
   removeFurnitureById,
   updateFurnitureById,
@@ -67,7 +68,7 @@ async function applyTextureToObject(object, asset, repeat = 2, onCatalogAssetRef
 
 
 // ── Main Professional Viewer3D Component ─────────────────────────────
-export default function Viewer3D({ design, interactionBlocked = false, onRequestSave }) {
+export default function Viewer3D({ design, interactionBlocked = false, onRequestSave, readOnly = false }) {
   const {
     regenerate3D,
     reloadSaved3D,
@@ -88,24 +89,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   const controlsBlocked = interactionBlocked || sidebarOpen
 
   const rawGlbUrl = design?.glb_url || design?.model_url || null
-  const [uploadedAssets, setUploadedAssets] = useState([])
-  const [assetCatalogReady, setAssetCatalogReady] = useState(false)
-  const replaceUploadedAsset = useCallback((fresh) => {
-    if (!fresh?.s3_key) return
-    setUploadedAssets((current) => current.map((asset) => asset.s3_key === fresh.s3_key ? fresh : asset))
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    fetchUploadedAssetCatalog()
-      .then((data) => {
-        if (!cancelled) setUploadedAssets(Array.isArray(data?.assets) ? data.assets : [])
-      })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setAssetCatalogReady(true) })
-    return () => { cancelled = true }
-  }, [])
-
+  const { uploadedAssets, assetCatalogReady, replaceUploadedAsset, editableFurniture, hiddenBlenderFurnitureIds } = useViewerAssets(design)
   const glbUrl = useCachedModelUrl(rawGlbUrl)
   // Exclusively use Cloud Blender 3D photorealistic model
   const [viewSource, setViewSource] = useState('blender')
@@ -156,7 +140,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   // the path (not the temporary signature) to avoid treating URL refreshes as
   // different models.
   useEffect(() => {
-    const identity = modelIdentity(glbUrl)
+    const identity = modelIdentity(rawGlbUrl)
     if (identity && isApproved && identity !== previousModelIdentityRef.current) {
       setViewSource('blender')
       // A newly saved GLB should not pull someone out of the bedroom they are
@@ -165,7 +149,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       setPlanSubMode('3d')
     }
     previousModelIdentityRef.current = identity
-  }, [activeVersionId, glbUrl, isApproved])
+  }, [activeVersionId, rawGlbUrl, isApproved])
 
   // Always route unapproved designs to 2D CAD floor plan for user review & approval
   useEffect(() => {
@@ -198,9 +182,6 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
     setPendingPlacement(null)
     setRoomTransition(null)
   }, [activeProjectId, activeVersionId])
-  const hiddenBlenderFurnitureIds = useMemo(() => (
-    Array.isArray(design?.deleted_furniture_ids) ? design.deleted_furniture_ids : []
-  ), [design?.deleted_furniture_ids])
   const [transformMode, setTransformMode] = useState('translate')
   const [isTransforming, setIsTransforming] = useState(false)
   const [transformRevision, setTransformRevision] = useState(0)
@@ -289,6 +270,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   )
   const [detectedRooms, setDetectedRooms] = useState([])
   const [detectedDoors, setDetectedDoors] = useState([])
+  const gizmoDraft = useRef(null)
   const selectedEditRoom = useMemo(() => {
     const room = findRoomById(design, selectedEntity?.roomId)
     if (room) {
@@ -363,6 +345,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   }, [])
 
   const toggleEditing3D = () => {
+    if (readOnly) return
     setIsEditing3D((current) => {
       const next = !current
       if (next) {
@@ -398,47 +381,62 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         wall_orientation_version:selectedFurniture.wall_orientation_version} : {}),
       ...(typeof patchOrUpdater === 'function' ? patchOrUpdater(item) : patchOrUpdater),
     })))
+    if (patchOrUpdater?.room_id) {
+      setSelectedEntity(current => current?.id === selectedFurniture.id
+        ? { ...current, roomId: patchOrUpdater.room_id } : current)
+    }
   }
 
-  const blenderObjectDraftTransform = (object, furniture = selectedFurniture, room = selectedEditRoom) => {
-    if (!object || !furniture || !room) return null
+  const blenderObjectDraftTransform = (object, allowTransfer = false) => {
+    if (!object || !selectedFurniture || !selectedEditRoom) return null
     object.updateWorldMatrix(true, false)
     const worldPosition = object.getWorldPosition(new THREE.Vector3())
     const worldQuaternion = object.getWorldQuaternion(new THREE.Quaternion())
     const worldEuler = new THREE.Euler().setFromQuaternion(worldQuaternion, 'YXZ')
     const dimensions = objectDimensions(object)
-    const elevation = furniture.ceiling_mounted
-      ? ceilingMountedPosition({ ...furniture, dimensions }, room, roomHasUpperFloor(design, room)).z
-      : furniture.support_id ? Number(furniture.position?.z) || 0 : Number(room.position?.z) || 0
-    const wallMounted = furniture.wall_mounted === true
-    const mountHeight = clampMountHeight({ ...furniture, dimensions }, room, worldPosition.y - elevation)
     const rotation = normalizeDegrees(THREE.MathUtils.radToDeg(worldEuler.y))
-    const facing = wallMounted ? wallMountRotation(furniture.wall_side, furniture.wall_normal, rotation) : rotation
-    const position = clampFurniturePosition(
-      { ...furniture, dimensions, rotation: facing, mount_height: mountHeight },
-      room,
-      {
-        x: worldPosition.x,
-        y: -worldPosition.z,
-        z: elevation,
-      },
+    const point = { x: worldPosition.x, y: -worldPosition.z }
+    const candidate = allowTransfer && furnitureDragTarget(
+      design, { ...selectedFurniture, dimensions, rotation }, selectedEditRoom, point,
     )
+    const resolve = (room, mounting = {}) => {
+      const furniture = { ...selectedFurniture, ...mounting, dimensions }
+      const elevation = furniture.ceiling_mounted
+        ? ceilingMountedPosition(furniture, room, roomHasUpperFloor(design, room)).z
+        : furniture.support_id ? Number(furniture.position?.z) || 0 : Number(room.position?.z) || 0
+      const wallMounted = furniture.wall_mounted === true
+      const mountHeight = clampMountHeight(furniture, room, worldPosition.y - elevation)
+      const facing = wallMounted ? wallMountRotation(furniture.wall_side, furniture.wall_normal, rotation) : rotation
+      const position = clampFurniturePosition(
+        { ...furniture, rotation: facing, mount_height: mountHeight }, room, { ...point, z: elevation },
+      )
+      return {
+        ...mounting, position, dimensions, rotation: facing, rotation_y: facing,
+        client_edited_3d: true, placement_hint: wallMounted ? 'wall_exact' : 'user_exact',
+        ...(wallMounted ? { mount_height: mountHeight } : {}),
+      }
+    }
+    let transform = candidate && resolve({
+      ...placementRoom(candidate.room, detectedRooms),
+      openings: [...doors, ...windows],
+    }, candidate.mounting)
+    const span = candidate?.wallSpan
+    if (transform && (!span || (transform.position[span.along] >= span.lo && transform.position[span.along] <= span.hi))) {
+      transform.room_id = candidate.room.id
+      transform.roomId = candidate.room.id
+    } else {
+      transform = resolve(selectedEditRoom)
+    }
     // Apply the same constrained transform to the visible object immediately.
     // Previously the saved metadata was clamped while the gizmo stayed beyond
     // the wall until a later render.
-    object.position.set(position.x, wallMounted ? elevation + mountHeight : elevation, -position.y)
-    if (wallMounted) {
-      object.rotation.y = THREE.MathUtils.degToRad(facing)
+    const { position } = transform
+    const nextWorldPosition = new THREE.Vector3(position.x, position.z + (transform.mount_height || 0), -position.y)
+    object.position.copy(object.parent ? object.parent.worldToLocal(nextWorldPosition) : nextWorldPosition)
+    if (selectedFurniture.wall_mounted) {
+      object.rotation.y = THREE.MathUtils.degToRad(transform.rotation)
     }
-    return {
-      position,
-      dimensions,
-      rotation: facing,
-      rotation_y: facing,
-      client_edited_3d: true,
-      placement_hint: 'user_exact',
-      ...(wallMounted ? { mount_height: mountHeight } : {}),
-    }
+    return transform
   }
 
   const nudgeSelectedFurniture = (deltaX, deltaZ, deltaHeight = 0) => {
@@ -757,7 +755,14 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   }
 
   const constrainGizmoTransform = () => {
-    if (selectedEntity?.source === 'blender' && selectedEntity.object) blenderObjectDraftTransform(selectedEntity.object)
+    const drag = gizmoDraft.current
+    if (selectedEntity?.source !== 'blender' || drag?.object !== selectedEntity.object || !drag?.object) return
+    drag.transform = blenderObjectDraftTransform(drag.object, transformMode === 'translate')
+  }
+
+  const beginGizmoTransform = () => {
+    gizmoDraft.current = selectedEntity?.object ? { object: selectedEntity.object, transform: null } : null
+    setIsTransforming(true)
   }
 
   const deleteSelectedFurniture = () => {
@@ -1101,7 +1106,9 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
     if (!object || !selectedFurniture || !selectedEditRoom) return
     setTransformRevision((rev) => rev + 1)
     if (selectedEntity.source === 'blender') {
-      const transform = blenderObjectDraftTransform(object)
+      const transform = gizmoDraft.current?.object === object
+        ? gizmoDraft.current.transform : null
+      gizmoDraft.current = null
       if (transform) updateSelectedFurniture(transform)
       return
     }
@@ -1132,38 +1139,6 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   }
 
   // Real 3D detected room floor slabs and doors from loaded GLB
-
-  const editableFurniture = useMemo(() => {
-    const unique = new Map()
-    const add = (items) => {
-      if (!Array.isArray(items)) return
-      items.forEach((item) => {
-        if (item?.id && !unique.has(item.id)) unique.set(item.id, item)
-      })
-    }
-    design?.floors?.forEach((floor) => add(floor?.furniture))
-    add(design?.furniture)
-    design?.rooms?.forEach((room) => add(room?.furniture))
-    add(design?.exterior?.assets)
-    const urlByKey = new Map(uploadedAssets.map((asset) => [asset.s3_key, asset.model_path]))
-    const deleted = new Set(hiddenBlenderFurnitureIds.map(String))
-    return [...unique.values()].filter((item) => !deleted.has(String(item.id))).map((item) => (
-      item?.s3_key && urlByKey.get(item.s3_key)
-        ? { ...item, model_path: urlByKey.get(item.s3_key),
-          canonical_yaw_offset_deg: uploadedAssets.find((a) => a.s3_key === item.s3_key)?.canonical_yaw_offset_deg || 0,
-          canonical_pitch_offset_deg: uploadedAssets.find((a) => a.s3_key === item.s3_key)?.canonical_pitch_offset_deg || 0,
-          mounting: uploadedAssets.find((a) => a.s3_key === item.s3_key)?.mounting }
-        : item
-    )).map((item) => {
-      const room = findRoomById(design, item.room_id || item.roomId)
-      const asset = furnitureCatalogAsset(item, uploadedAssets)
-      item = mountWallFixture(item, room, asset)
-      if (item.wall_mounted) return alignWallFurniture(item, room, asset)
-      return item.ceiling_mounted && room
-        ? { ...item, position: ceilingMountedPosition(item, room, roomHasUpperFloor(design, room)) }
-        : item
-    })
-  }, [design, uploadedAssets, hiddenBlenderFurnitureIds])
 
   // Helper to get true 3D room position and bounds (from real GLB meshes if available)
   const getRoom3DPosition = useCallback((room) => {
@@ -1624,6 +1599,8 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         controlsRef.current.maxDistance = 120
       }
     } else if (mode === 'dollhouse') {
+      useProjectStore.setState({ activeFloorLevel: null, showRoof: true })
+      setSelectedRoomId('overview')
       targetPos.current.set(cx, 1.0, cz + 2.0)
       targetCamPos.current.set(cx + maxDim * 0.95, maxDim * 1.05, cz + maxDim * 1.15)
       if (controlsRef.current) {
@@ -1656,7 +1633,6 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
       pitchRef.current = 0
       const cur = currentRoom || rooms[0]
       const pos = getRoom3DPosition(cur)
-      setActiveFloorLevel(pos.level)
       setCharFloorLevel(pos.level)
       const rx = pos.x
       const ry = pos.y
@@ -1700,7 +1676,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   return (
     <ViewerStage
       state={{
-        containerRef, isFullscreen, isNightMode, viewMode, planSubMode, design, touchMoveRef, controlsBlocked,
+        containerRef, isFullscreen, isNightMode, viewMode, planSubMode, design, touchMoveRef, controlsBlocked, readOnly,
         approveFloorPlan, activeProjectId, activeVersionId, isApprovingLayout, onRequestSave,
         handleSelectRoom, selectedRoomId, glbUrl, rawGlbUrl, viewSource, modelReloadKey,
         handleBlenderError, handleReloadSavedModel, setDetectedRooms, setDetectedDoors,
@@ -1715,7 +1691,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
         isEditing3D, toggleEditing3D, selectedEntity, setSelectedEntity,
         handleSelectEntity, handleSelectionObjectReady, selectedFurniture,
         selectedEditRoom, ceilingFocusRoom, transformMode, setTransformMode, isTransforming,
-        setIsTransforming, transformRevision, commitGizmoTransform, nudgeSelectedFurniture,
+        setIsTransforming, transformRevision, beginGizmoTransform, commitGizmoTransform, nudgeSelectedFurniture,
         constrainGizmoTransform, resizeSelectedFurniture,
         rotateSelectedFurniture, swapSelectedFurniture, swapSelectedOpening, duplicateSelectedFurniture,
         addModelAsNewFurniture, deleteSelectedFurniture,

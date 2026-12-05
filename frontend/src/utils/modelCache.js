@@ -54,6 +54,7 @@ function normalizeCacheKey(url) {
   if (!url) return ''
   try {
     const parsed = new URL(url, window.location.href)
+    if (parsed.pathname.includes('/guest-projects/')) return ''
     // Keep pathname as the canonical key for the model
     return parsed.origin + parsed.pathname
   } catch {
@@ -80,6 +81,7 @@ export async function getCachedModelUrl(url) {
   if (url.startsWith('blob:')) return url
 
   const key = normalizeCacheKey(url)
+  if (!key) return null
   const inMemory = memoryBlobUrls.get(key)
   if (inMemory) return inMemory
 
@@ -119,6 +121,7 @@ export async function hasCachedModel(url) {
   if (url.startsWith('blob:')) return true
 
   const key = normalizeCacheKey(url)
+  if (!key) return false
   if (memoryBlobUrls.has(key)) return true
 
   const db = await getDB()
@@ -144,6 +147,7 @@ export async function saveModelToCache(url, blobOrBuffer) {
   if (!url || !blobOrBuffer || url.startsWith('blob:')) return
 
   const key = normalizeCacheKey(url)
+  if (!key) return
   const blob = blobOrBuffer instanceof Blob
     ? blobOrBuffer
     : new Blob([blobOrBuffer], { type: 'model/gltf-binary' })

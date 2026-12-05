@@ -64,7 +64,7 @@ def _normalize_design(
             continue
 
         room.setdefault("id", f"room_{idx}")
-        room.setdefault("type", "Room")
+        room.setdefault("type", room.get("name") or "")
 
         try:
             room["width"] = max(1.5, float(room.get("width", 8.0)))

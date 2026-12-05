@@ -41,6 +41,186 @@ def validate(design):
 
 
 class StairGeometryTests(unittest.TestCase):
+    COMPACT_INTEGRATED_PROMPT = (
+        "Design a two-story home on a 30 ft wide x 40 ft deep plot. "
+        "Integrate the staircase into an existing living, dining, or circulation area. "
+        "Do not create a separate stair room."
+    )
+
+    def test_a_lobby_door_beyond_a_void_needs_a_walkable_bypass(self):
+        design = two_storey_fixture()
+        lower, upper = design["floors"]
+        upper["stair_core"] = {}
+        lower["stair_core"] = {}
+        upper["stair_core"]["placement"] = "dedicated"
+        upper["rooms"][0]["dimensions"]["width"] = 3.1
+        upper["doors"] = [{"id": "rear_exit", "position": {"x": 1.5, "y": 7, "z": 3},
+                           "width": .9, "connected_room_ids": ["lobby_1"], "swing": "outward_right"}]
+        self.assertTrue(any("continuous 0.80 m walking path" in error for error in validate(design)))
+        upper["rooms"][0]["dimensions"]["width"] = 4
+        self.assertFalse(any("continuous 0.80 m walking path" in error for error in validate(design)))
+        guards = upper["stair_openings"][0]["guard_edges"]
+        south = [edge for edge in guards if edge["start"]["y"] == edge["end"]["y"] == 1.2]
+        self.assertEqual(1, len(south))
+        self.assertLessEqual(south[0]["end"]["x"], 1.59)
+
+    def test_stair_host_choices_do_not_become_an_exact_room_program(self):
+        from utils.gemini_prompt import build_generation_prompt, infer_layout_constraints
+
+        for instruction in (self.COMPACT_INTEGRATED_PROMPT, self.COMPACT_INTEGRATED_PROMPT.upper(),
+                            "Place the stairs in the living room or a hallway."):
+            with self.subTest(instruction=instruction):
+                constraints = infer_layout_constraints(instruction)
+                self.assertEqual("integrated", constraints["stair_placement"])
+                self.assertEqual({}, constraints["room_counts"])
+                self.assertFalse(constraints["replace_room_program"])
+                self.assertNotIn("EXACT ROOM PROGRAM", build_generation_prompt(instruction))
+
+        constraints = infer_layout_constraints(
+            "Design a two-story house with two bedrooms, a living room and a kitchen. "
+            "Place the stairs inside the living room or dining area."
+        )
+        self.assertEqual({"bedroom": 2, "kitchen": 1, "living_room": 1}, constraints["room_counts"])
+        self.assertTrue(constraints["replace_room_program"])
+        self.assertNotIn("infer_integrated_home_program", constraints)
+        self.assertNotIn("infer_integrated_home_program", infer_layout_constraints(
+            self.COMPACT_INTEGRATED_PROMPT + " Include a laundry."
+        ))
+
+    def test_compact_integrated_prompt_generates_usable_rooms_and_clear_stairs(self):
+        from utils.architectural_preflight import validate_and_repair_design
+        from utils.gemini import generate_home_design
+
+        # Reproduce the incomplete provider inventory that used to fill an
+        # entire storey with each room mentioned as a possible stair host.
+        seed = '{"rooms":[{"type":"living_room"},{"type":"dining_room"}]}'
+        for suffix, stair_type in (("", "u_shaped"), (" Use a SINGLE-FLIGHT staircase.", "straight"),
+                                   (" Use a DOUBLE-FLIGHT staircase.", "u_shaped")):
+            with self.subTest(stair_type=stair_type), patch("utils.gemini._generate_gemini_text", return_value=seed):
+                design = generate_home_design(self.COMPACT_INTEGRATED_PROMPT + suffix)
+                self.assertEqual({"width": 9.14, "depth": 12.19}, design["site"]["plot"])
+                lower, upper = design["floors"]
+                stair, = lower["stairs"]
+                self.assertEqual("integrated", stair["placement"])
+                self.assertEqual(stair_type, stair["type"])
+                self.assertEqual(stair["id"], upper["stair_openings"][0]["serves_stair_id"])
+                if stair_type == "u_shaped":
+                    self.assertEqual("right", stair["start_side"])
+                    self.assertEqual(stair["start_side"], upper["stair_openings"][0]["start_side"])
+                    stair_edge = stair["position"]["x"] + stair["dimensions"]["width"]
+                    for floor in (lower, upper):
+                        host_id = stair["room_ids_by_level"][str(floor["level"])]
+                        host = next(room for room in floor["rooms"] if room["id"] == host_id)
+                        wall_edge = host["position"]["x"] + host["dimensions"]["width"]
+                        self.assertAlmostEqual(.20, wall_edge - stair_edge, places=2)
+                types = {room["type"] for room in design["rooms"]}
+                self.assertTrue({"living_room", "kitchen", "bedroom", "bathroom", "hallway"} <= types)
+                self.assertNotIn("stair_lobby", types)
+                self.assertNotIn("dining_room", types)
+                for floor in (lower, upper):
+                    self.assertTrue(all(room["width"] * room["length"] < 35 for room in floor["rooms"]))
+                _, report = validate_and_repair_design(design)
+                self.assertEqual([], report["critical_errors"])
+
+    def test_integrated_first_flight_starts_at_the_wall(self):
+        from utils.layout_engine import ArchitecturalLayoutEngine
+
+        rooms = [[{"id": f"living_{level}", "type": "living_room", "position": {"x": .73, "y": 1},
+                   "dimensions": {"width": 8.37, "depth": 7}}] for level in (0, 1)]
+        engine = ArchitecturalLayoutEngine(unit="meters")
+        wall_stair = engine._find_aligned_stair_core(rooms, .73, 1, 8.37, 7, 3,
+                                                   placement="integrated", prefer_wall=True)
+        wall_gap = 9.10 - wall_stair["position"]["x"] - wall_stair["dimensions"]["width"]
+        self.assertAlmostEqual(.20, wall_gap, places=2)
+        self.assertEqual("right", wall_stair["start_side"])
+
+        # The upper hall can be offset over the lower host. If it leaves the
+        # opposite wall unavailable, put the first flight by the left wall.
+        rooms[1][0]["dimensions"]["width"] = 5.5
+        left_stair = engine._find_aligned_stair_core(rooms, .73, 1, 8.37, 7, 3,
+                                                   placement="integrated", prefer_wall=True)
+        self.assertAlmostEqual(.93, left_stair["position"]["x"], places=2)
+        self.assertEqual("left", left_stair["start_side"])
+
+    def test_prompt_generation_places_flights_and_keeps_approaches_clear(self):
+        from utils.gemini import generate_home_design
+
+        brief = (
+            "Design a house on a 20 x 23 m south-facing plot, with 2 floors total. "
+            "Rooms: one living room on ground floor, one kitchen on ground floor, "
+            "one bathroom on ground floor, one living room on first floor, "
+            "two bedrooms on first floor, one bathroom on first floor. Architectural style: modern."
+        )
+        cases = (
+            ("", "dedicated", "u_shaped"),
+            (" INTEGRATED DOUBLE-FLIGHT STAIRS.", "integrated", "u_shaped"),
+            (" Integrated single stair.", "integrated", "straight"),
+            (" DEDICATED SINGLE-FLIGHT STAIRS.", "dedicated", "straight"),
+            (" SEPARATE DOUBLE STAIRS.", "dedicated", "u_shaped"),
+            (" Dedicated L-shaped staircase.", "dedicated", "l_shaped"),
+        )
+        for instruction, placement, stair_type in cases:
+            with self.subTest(instruction=instruction):
+                design = generate_home_design(brief + instruction)
+                lower, upper = design["floors"]
+                stair, = lower["stairs"]
+                opening, = upper["stair_openings"]
+                self.assertEqual(placement, stair["placement"])
+                self.assertEqual(stair_type, stair["type"])
+                self.assertEqual(stair["id"], opening["serves_stair_id"])
+                self.assertEqual([], upper["stairs"])
+                self.assertEqual([], validate(design))
+                self.assertGreaterEqual(stair["landing_depth"], stair["clear_width"])
+                for floor in (lower, upper):
+                    host_id = stair["room_ids_by_level"][str(floor["level"])]
+                    host = next(room for room in floor["rooms"] if room["id"] == host_id)
+                    self.assertEqual(placement == "dedicated", host["type"] == "stair_lobby")
+                    self.assertEqual(placement == "dedicated", any(
+                        room["type"] == "stair_lobby" for room in floor["rooms"]
+                    ))
+                bottom = stair_approach_box(stair)
+                top = stair_approach_box(stair, upper=True)
+                if stair_type == "u_shaped":
+                    self.assertEqual(bottom, top)
+                    self.assertGreaterEqual(bottom[3] - bottom[1] + 1e-6, stair["clear_width"])
+                if stair_type == "straight":
+                    self.assertLess(bottom[3], top[1])
+
+    def test_storey_count_and_stair_preferences_are_independent(self):
+        from utils.gemini import generate_home_design
+        from utils.gemini_prompt import infer_layout_constraints
+
+        constraints = infer_layout_constraints("DESIGN A DOUBLE STOREY HOME")
+        self.assertEqual(2, constraints["floors_count"])
+        self.assertNotIn("stair_type", constraints)
+        self.assertNotIn("stair_placement", constraints)
+        design = generate_home_design("DESIGN A SINGLE STORY HOME")
+        self.assertEqual(1, len(design["floors"]))
+        self.assertEqual([], design["floors"][0]["stairs"])
+        self.assertEqual([], design["floors"][0]["stair_openings"])
+
+        specified = infer_layout_constraints(
+            "Design a two-storey home. STAIRCASE PREFERENCE: INTEGRATED. STAIR TYPE: DOUBLE FLIGHT."
+        )
+        self.assertEqual("integrated", specified["stair_placement"])
+        self.assertEqual("u_shaped", specified["stair_type"])
+
+    def test_intermediate_floor_keeps_both_straight_stair_approaches_clear(self):
+        from utils.gemini import generate_home_design
+
+        design = generate_home_design(
+            "Design a house on a 20 x 23 m south-facing plot, with 3 floors total. "
+            "Rooms: one living room on ground floor, one kitchen on ground floor, "
+            "one living room on first floor, two bedrooms on first floor, "
+            "one living room on second floor, one bathroom on second floor. "
+            "Architectural style: modern. Integrated single-flight stairs."
+        )
+        lower, middle, upper = design["floors"]
+        self.assertEqual(lower["stairs"][0]["id"], middle["stair_openings"][0]["serves_stair_id"])
+        self.assertEqual(middle["stairs"][0]["id"], upper["stair_openings"][0]["serves_stair_id"])
+        self.assertEqual([], upper["stairs"])
+        self.assertEqual([], validate(design))
+
     def test_minimum_footprints_meet_tread_landing_and_riser_targets(self):
         for kind in ("u_shaped", "l_shaped", "straight"):
             with self.subTest(kind=kind):
@@ -212,7 +392,9 @@ class StairGeometryTests(unittest.TestCase):
             setattr(runtime, name, None)
         materials = types.ModuleType("generate_house_materials")
         materials.apply_box_uv_mapping = None
+        materials.apply_ceiling_finish = lambda *args: None
         materials.create_pbr_material = lambda *args: None
+        materials.charcoal_stair_rail_material = lambda: None
         opening_models = types.ModuleType("generate_house_opening_models")
         opening_models._try_import_gate_model = None
         script = Path(__file__).resolve().parents[2] / "blender/scripts/generate_house_vertical.py"

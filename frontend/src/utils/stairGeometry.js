@@ -14,6 +14,7 @@ export function stairMetrics(stair, rise = stair.dimensions?.height ?? 3) {
   const type = stair.type || stair.configuration || 'u_shaped';
   const width = Number(stair.dimensions?.width), depth = Number(stair.dimensions?.depth);
   const acrossPlot = stair.run_axis === 'x', localWidth = acrossPlot ? depth : width, localDepth = acrossPlot ? width : depth;
+  const startsOnRight = type === 'u_shaped' && stair.start_side === 'right';
   const requestedRisers = finite(stair.steps ?? stair.risers, defaultStairRisers(rise));
   const risers = Number.isFinite(requestedRisers) ? Math.ceil(Math.max(16, Math.trunc(requestedRisers)) / 2) * 2 : NaN;
   const availableWidth = type === 'u_shaped' ? (localWidth - STAIR_GAP) / 2 : type === 'l_shaped' ? Math.min(localWidth, localDepth) : localWidth;
@@ -27,7 +28,7 @@ export function stairMetrics(stair, rise = stair.dimensions?.height ?? 3) {
   const minimumAcross = type === 'u_shaped' ? 2 * requestedClearWidth + STAIR_GAP : type === 'l_shaped' ? minimumRun : requestedClearWidth;
   const minimumDepth = acrossPlot ? minimumAcross : minimumRun;
   const minimumWidth = acrossPlot ? minimumRun : minimumAcross;
-  return { type, width, depth, localWidth, localDepth, acrossPlot, risers, requestedRisers, flightRisers, clearWidth, requestedClearWidth, availableWidth, landingDepth, runs, tread, riserHeight: Number(rise) / risers, minimumDepth, minimumWidth };
+  return { type, width, depth, localWidth, localDepth, acrossPlot, startsOnRight, risers, requestedRisers, flightRisers, clearWidth, requestedClearWidth, availableWidth, landingDepth, runs, tread, riserHeight: Number(rise) / risers, minimumDepth, minimumWidth };
 }
 
 export function stairAccessBox(stair, destination = false) {
@@ -73,5 +74,7 @@ export function stairPlanGeometry(stair) {
     const y = run * i / m.flightRisers;
     line(0, y, fw, y); line(fw + STAIR_GAP, y, w, y);
   }
-  return { lines, flights, arrow: [{ x: fw / 2, y: .2 }, { x: fw / 2, y: run + m.landingDepth / 2 }, { x: w - fw / 2, y: run + m.landingDepth / 2 }, { x: w - fw / 2, y: .2 }] };
+  const start = m.startsOnRight ? w - fw / 2 : fw / 2;
+  const end = w - start, turn = run + m.landingDepth / 2;
+  return { lines, flights, arrow: [{ x: start, y: .2 }, { x: start, y: turn }, { x: end, y: turn }, { x: end, y: .2 }] };
 }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Tuple
 
+from utils.architectural_concepts import rectangle_cover
 from utils.stair_geometry import stair_approach_box, stair_metrics
 
 
@@ -228,6 +229,79 @@ def validate_vertical_circulation(
     ordered = sorted(floors, key=lambda item: int(item.get("level", 0)))
     public_types = {"stair_lobby", "hallway", "corridor", "foyer", "living_room", "dining_room"}
 
+    def mark_opening_guards(floor, opening, stair, metrics):
+        x0, y0, x1, y1 = _box(opening)
+        sx, sy, _, _ = _box(stair)
+        width = metrics["flight_width"]
+        placement = metrics["type"]
+        mirrored = stair.get("start_side") == "right"
+        if metrics["run_axis"] == "x":
+            exit_side = "east"
+            exit_span = (sy, sy+width) if mirrored else (sy+metrics["depth"]-width, sy+metrics["depth"])
+        elif placement == "straight":
+            exit_side, exit_span = "north", (sx, sx+metrics["width"])
+        elif placement == "l_shaped":
+            exit_side, exit_span = "east", (sy+metrics["depth"]-metrics["clear_width"], sy+metrics["depth"])
+        else:
+            exit_side = "south"
+            exit_span = (sx, sx+width) if mirrored else (sx+metrics["width"]-width, sx+metrics["width"])
+        guards = []
+        for side, edge, a, b in (("south", y0, x0, x1), ("north", y1, x0, x1), ("west", x0, y0, y1), ("east", x1, y0, y1)):
+            horizontal = side in {"south", "north"}
+            fixed, along = ("y", "x") if horizontal else ("x", "y")
+            covered = [exit_span] if side == exit_side else []
+            for wall in floor.get("walls", []):
+                start, end = wall.get("start", {}), wall.get("end", {})
+                limit = _number(wall.get("thickness"), .2)/2 + .07
+                if all(abs(_number(point.get(fixed), float("inf"))-edge) <= limit for point in (start, end)):
+                    covered.append(tuple(sorted((_number(start.get(along)), _number(end.get(along))))))
+            points = sorted({a, b, *(value for pair in covered for value in pair if a < value < b)})
+            for left, right in zip(points, points[1:]):
+                if right-left >= .12 and not any(lo <= (left+right)/2 <= hi for lo, hi in covered):
+                    start, end = ((left, edge), (right, edge)) if horizontal else ((edge, left), (edge, right))
+                    guards.append({"start": dict(zip(("x", "y"), start)), "end": dict(zip(("x", "y"), end))})
+        opening["guard_edges"] = guards
+
+    def validate_landing_route(floor, stair, obstruction, *, upper=False):
+        """A door in the lobby graph must lead to actual landing floor area."""
+        if not floor.get("stair_core") or not _number(stair.get("access_depth")):
+            return
+        approach = stair_approach_box(stair, upper=upper)
+        host = next((room for room in floor["rooms"] if _contains(_box(room), approach)), None)
+        if not host:
+            return
+        x0, y0, x1, y1 = _box(host)
+        # A walking centre needs 0.80 m clearance in the conservative
+        # orthogonal test. Wall centre lines also consume half the wall.
+        radius = .40
+        inset = radius + _number(design.get("building", {}).get("wall_thickness"), .20)/2
+        free = (x0+inset, y0+inset, x1-inset, y1-inset)
+        blockers = [obstruction]
+        blockers.extend(_box(item) for item in floor.get("stair_openings", []))
+        expanded = [(a-radius, b-radius, c+radius, d+radius) for a, b, c, d in blockers]
+        free_cells = rectangle_cover([free], expanded) if free[2] > free[0] and free[3] > free[1] else []
+        pending = [cell for cell in free_cells if _boxes_overlap(cell, approach, 0)]
+        reached = set()
+        while pending:
+            cell = pending.pop()
+            if cell in reached:
+                continue
+            reached.add(cell)
+            for peer in free_cells:
+                x_span = min(cell[2], peer[2])-max(cell[0], peer[0])
+                y_span = min(cell[3], peer[3])-max(cell[1], peer[1])
+                if min(x_span, y_span) >= -EPS and max(x_span, y_span) > EPS:
+                    pending.append(peer)
+        doors = [door for door in floor["doors"] if host["id"] in (door.get("connected_room_ids") or [])]
+        if not doors and len(floor["rooms"]) == 1 and upper and reached:
+            return
+        if not any(_boxes_overlap(cell, zone, 0) for cell in reached for door in doors
+                   for zone in _door_approach_boxes(floor, door)):
+            report["critical_errors"].append(
+                f"Stair '{stair['id']}' has no continuous 0.80 m walking path "
+                f"from its {'upper landing' if upper else 'lower approach'} to a doorway on floor '{floor['id']}'."
+            )
+
     def validate_zone(floor, box, label, *, approach=False):
         rooms = [room for room in floor.get("rooms", []) if isinstance(room, dict)]
         hosts = [room for room in rooms if _contains(_box(room), box)]
@@ -277,6 +351,7 @@ def validate_vertical_circulation(
                 if abs(_position(stair)["z"] - _number(floor.get("elevation"))) > 0.05:
                     report["critical_errors"].append(f"Stair '{stair_id}' does not start at its lower floor elevation.")
                 validate_zone(floor, _box(stair), f"Stair '{stair_id}'")
+                validate_landing_route(floor, stair, _box(stair))
                 if _number(stair.get("access_depth")) > 0:
                     validate_zone(floor, stair_approach_box(stair), f"Stair '{stair_id}' approach", approach=True)
                 connects = stair.get("connects", {})
@@ -294,6 +369,9 @@ def validate_vertical_circulation(
                     )
                     continue
                 validate_zone(upper, _box(matching), f"Stair opening '{matching.get('id')}'")
+                validate_landing_route(upper, stair, _box(matching), upper=True)
+                if not metrics["errors"]:
+                    mark_opening_guards(upper, matching, stair, metrics)
                 if _number(stair.get("access_depth")) > 0:
                     validate_zone(upper, stair_approach_box(stair, upper=True), f"Stair '{stair_id}' upper approach", approach=True)
                 stair_position, stair_dimensions = _position(stair), _dimensions(stair)

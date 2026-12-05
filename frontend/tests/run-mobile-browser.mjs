@@ -11,6 +11,54 @@ const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const assets = path.resolve(frontend, '../blender/assets')
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'archigen-editor-browser-'))
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const guestMode = process.argv.includes('--guest')
+const guestSamples = path.resolve(frontend, '../images/projects')
+const guestFolders = { 'single-storey': 'guest_single_storey', 'double-storey': 'guest_double_storey' }
+const guestCopies = new Map()
+const guestExp = Math.floor(Date.now() / 1000) + 3600
+const guestToken = `header.${Buffer.from(JSON.stringify({ exp: guestExp })).toString('base64url')}.signature`
+
+function guestFixture(request, response, next) {
+  const url = request.url.split('?')[0]
+  if (!url.startsWith('/api/')) return next()
+  const json = (data, status = 200) => {
+    response.statusCode = status
+    response.setHeader('Content-Type', 'application/json')
+    response.end(JSON.stringify(data))
+  }
+  if (url === '/api/auth/guest' && request.method === 'POST') {
+    return json({ token: guestToken, user: { id: 'test-guest', role: 'guest', name: 'Guest',
+      expires_at: new Date(guestExp * 1000).toISOString() } }, 201)
+  }
+  const sample = url.match(/^\/api\/guest\/samples\/([^/]+)(?:\/(showcase-v2\.glb|open))?$/)
+  const folder = guestFolders[sample?.[1]]
+  if (folder && sample[2] === 'showcase-v2.glb') {
+    response.setHeader('Content-Type', 'model/gltf-binary')
+    return fs.createReadStream(path.join(guestSamples, folder, 'model.glb')).pipe(response)
+  }
+  if (request.headers.authorization !== 'Bearer ' + guestToken) return json({ error: 'Guest token required' }, 401)
+  if (folder) {
+    const slug = sample[1]
+    const name = slug === 'single-storey' ? 'Single-Storey House' : 'Double-Storey House'
+    const design = JSON.parse(fs.readFileSync(path.join(guestSamples, folder, 'design.json'), 'utf8'))
+    Object.assign(design, { layout_approved: true, glb_url: `/api/guest/samples/${slug}/showcase-v2.glb` })
+    if (sample[2] === 'open') {
+      const version = { id: slug + '-v1', project_id: slug, version_num: 1, prompt: name, design, glb_url: design.glb_url }
+      guestCopies.set(slug, { id: slug, name, version_count: 1, versions: [version], latest_version: version })
+      return json({ project_id: slug, version_id: version.id })
+    }
+    return json({ design, name })
+  }
+  if (url === '/api/projects') return json({ projects: [...guestCopies.values()] })
+  if (url === '/api/assets/catalog') return json({ assets: [] })
+  const copies = [...guestCopies.values()]
+  const project = copies.find(item => url.startsWith(`/api/projects/${item.id}`))
+  const version = copies.flatMap(item => item.versions).find(item => url === `/api/versions/${item.id}`)
+  if (version) return json({ version })
+  if (project) return json({ project, versions: project.versions })
+  return json({ error: 'Not found' }, 404)
+}
+
 const server = await createServer({ root: frontend, configFile: false, plugins: [react(), {
   name: 'editor-test-assets', enforce: 'pre',
   transform(code, id) {
@@ -23,6 +71,7 @@ const server = await createServer({ root: frontend, configFile: false, plugins: 
   },
   configureServer(instance) {
     instance.middlewares.use((request, response, next) => {
+      if (guestMode) return guestFixture(request, response, next)
       if (request.url.startsWith('/api/assets/catalog')) {
         response.setHeader('Content-Type', 'application/json')
         response.end(JSON.stringify({ assets: [
@@ -88,7 +137,7 @@ try {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
   const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value
   await send('Runtime.enable', {}, sessionId)
-  const until = async (expression) => { for (let i = 0; i < 150; i++) { if (await evaluate(`Boolean(${expression})`)) return; await wait(100) } throw new Error(`Timed out: ${expression}`) }
+  const until = async (expression) => { for (let i = 0; i < (guestMode ? 450 : 150); i++) { if (await evaluate(`Boolean(${expression})`)) return; await wait(100) } throw new Error(`Timed out: ${expression}`) }
   const metrics = async (width, height, touch = true) => {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }, sessionId)
     await send('Emulation.setTouchEmulationEnabled', { enabled: touch, maxTouchPoints: 5 }, sessionId)
@@ -99,12 +148,81 @@ try {
   const click = async (selector) => { await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`); await wait(200) }
   const capture = async (name) => { const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId); fs.writeFileSync(path.join(temp, name + '.png'), Buffer.from(shot.data, 'base64')) }
   const rect = async (selector) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom } })()`)
+  if (guestMode) {
+    const button = (label) => `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)})`
+    const press = async (label) => {
+      await until(button(label))
+      await evaluate(`${button(label)}.click()`)
+    }
+    const chooseView = async (mode) => {
+      const menu = '[aria-label^="Current view:"]'
+      await until(`document.querySelector(${JSON.stringify(menu)})`)
+      await click(menu)
+      const row = `[data-view-mode="${mode}"]`
+      await until(`document.querySelector(${JSON.stringify(row)})`)
+      await click(row)
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 1220, height: 844, deviceScaleFactor: 1, mobile: false }, sessionId)
+    await send('Page.navigate', { url: 'http://127.0.0.1:5189/' }, sessionId)
+    await press('Continue as Guest')
+    await until('location.pathname === "/app" && document.body.textContent.includes("Guest Mode")')
+    await send('Page.reload', {}, sessionId)
+    await until('document.body.textContent.includes("Guest Mode")')
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(\'[aria-label="Sample designs"] button\')].map(b => b.textContent.trim())'),
+      ['Double-Storey House', 'Single-Storey House'])
+    for (const name of ['Single-Storey House', 'Double-Storey House']) {
+      await press(name)
+      await until('document.body.textContent.includes("Read-only sample") && document.querySelector("canvas")')
+      await until('!document.querySelector(".viewer-loading-card")')
+      assert.equal(guestCopies.size, 0)
+      assert.equal(await evaluate('Boolean(document.querySelector(".viewer-edit-toggle"))'), false)
+      if (name === 'Single-Storey House') await press('Close sample')
+    }
+    await chooseView('front')
+    await until('!document.querySelector(".viewer-loading-card")')
+    await wait(700)
+    await capture('guest-double-storey-exterior')
+    await chooseView('walkthrough')
+    await until('document.querySelector(".viewer-container.walkthrough-active")')
+    await until('document.querySelector(".room-navigator > button")')
+    await click('.room-navigator > button')
+    const diningRoom = '[...document.querySelectorAll(".room-navigator button")].find(b => /Dining Room/i.test(b.textContent))'
+    await until(diningRoom)
+    await evaluate(`${diningRoom}.click()`)
+    await wait(700)
+    await capture('guest-double-storey-dining')
+    await chooseView('plan')
+    const cadButton = '[...document.querySelectorAll("button")].find(b => b.textContent.includes("2D CAD Plan"))'
+    await until(cadButton)
+    await evaluate(`${cadButton}.click()`)
+    await until('document.querySelector(".cad-canvas")')
+    const floors = 'select[aria-label="Active floor"]'
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(floors)}).options.length`), 2)
+    await evaluate(`{
+      const select = document.querySelector(${JSON.stringify(floors)})
+      select.value = "1"
+      select.dispatchEvent(new Event("change", { bubbles: true }))
+    }`)
+    await until(`document.querySelector(${JSON.stringify(floors)}).value === "1"`)
+    assert.equal(await evaluate('Boolean(document.querySelector(\'[aria-label="Add floor"]\'))'), false)
+    await press('Edit a copy')
+    await until('location.pathname === "/app/projects/double-storey/versions/double-storey-v1" && document.querySelector(".viewer-container")')
+    assert.equal(guestCopies.size, 1)
+    await until('document.querySelector(".viewer-edit-toggle")')
+    await send('Page.reload', {}, sessionId)
+    await until('document.body.textContent.includes("Guest Mode") && document.querySelector(".viewer-container")')
+    await evaluate('document.querySelector(\'a[href="/auth?mode=signup"]\').click()')
+    await until('document.body.textContent.includes("Keep my guest projects")')
+    assert.equal(errors.length, 0, JSON.stringify(errors))
+    console.log(`Guest workspace passed. Exterior and dining screenshots: ${temp}`)
+  } else {
   await metrics(390, 844)
   await send('Page.navigate', { url: 'http://127.0.0.1:5189/tests/mobile-regression.html' }, sessionId)
   await until(`document.querySelector('.viewer-container [aria-busy="true"]')`)
   assert.equal(await evaluate(visible('.viewer-editor-actions')), false)
   await until("document.querySelector('.viewer-loading-card')")
   assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.viewer-loading-card [role="status"]'), node => node.textContent)`), ['Opening 3D model…'])
+  assert.equal(await evaluate(`Boolean(document.querySelector('[title="Generate a new Blender 3D model"]'))`), false)
   const loader = await rect('.viewer-loading-card'), loadingViewport = await rect('.viewer-container')
   assert.ok(Math.abs(loader.x + loader.width / 2 - loadingViewport.x - loadingViewport.width / 2) < 2, JSON.stringify({loader,loadingViewport}))
   assert.ok(Math.abs(loader.y + loader.height / 2 - loadingViewport.y - loadingViewport.height / 2) < 2, JSON.stringify({loader,loadingViewport}))
@@ -269,7 +387,11 @@ try {
       return result
     },
   })`)
-  const switchToPrompt = '[title="Switch to quick prompt box"]'
+  const switchToPrompt = '.topbar [title="Switch to prompt"]'
+  await until(visible(switchToPrompt))
+  await click(switchToPrompt)
+  await until(visible('.topbar [title="Open Design Wizard"]'))
+  await click('.topbar [title="Open Design Wizard"]')
   await until(visible(switchToPrompt))
   await click(switchToPrompt)
   await click('[aria-label="Model, Gemini"]')
@@ -292,4 +414,5 @@ try {
   await until("document.querySelector('#design-prompt-input')?.value === ''")
   assert.equal(errors.length,0,JSON.stringify(errors))
   console.log(JSON.stringify({ loading:'passed', responsiveSheets:'5 sizes passed', multitouchMovementAndLook:'passed', stopOnRelease:'passed', mobileFov:'passed', pinchAndWheelZoom:'passed with limits and unchanged camera position', loadedDesignChatHidden:'passed', navigationFooter:'passed', desktopLens:'passed', artifacts:temp },null,2))
+  }
 } finally { socket?.close(); browser?.kill(); await server.close() }

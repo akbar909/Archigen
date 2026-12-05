@@ -105,6 +105,77 @@ class RefinementMixin:
 
         return selected
 
+    def _try_full_bathroom_plan(self, requirements: Dict[str, Any], constraints: Dict[str, Any]) -> Optional[dict]:
+        """Try a public/private layout with room for full shared bathrooms."""
+        from utils.architectural_preflight import validate_and_repair_design
+        from utils.residential_room_sizing import TARGET_SPANS
+
+        rooms = copy.deepcopy(requirements["rooms"])
+        baths = [room for room in rooms if room["type"] == "bathroom"]
+        plot = requirements["plot"]
+        if len(baths) < 2 or min(plot["width"], plot["depth"]) < 13 or constraints.get("layout_strategy"):
+            return None
+        for room in rooms:
+            room.pop("ensuite_id", None)
+            kind = room["type"]
+            if kind == "bathroom":
+                room.pop("ensuite_for_room_id", None)
+                room.update(access="shared", preferred_location="back", planning_minimum=TARGET_SPANS["bathroom"])
+            elif "bedroom" in kind:
+                room["preferred_location"] = "back"
+            elif kind in {"living_room", "dining_room"}:
+                room["preferred_location"] = "front"
+        connections = constraints.get("connections", []) + [
+            pair for pair in requirements["connection_preferences"] if "bathroom" not in pair
+        ]
+        try:
+            design = self.generate_layout({**requirements, "layout_strategy": "central", "rooms": rooms,
+                                           "connection_preferences": connections})
+        except ValueError:
+            return None
+        design, report = validate_and_repair_design(design, generated_furniture=True)
+        if report["critical_errors"]:
+            return None
+        floor = design["floors"][0]
+        full_baths = {item["room_id"] for item in floor["furniture"] if item.get("category") == "shower"}
+        if not {room["id"] for room in floor["rooms"] if room["type"] == "bathroom"} <= full_baths:
+            return None
+        return design
+
+    def _solve_inferred_integrated_home(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
+        """Fit a complete starter home when the brief leaves its room list open."""
+        types = {
+            self._classify_room_type(str(room.get("type", room.get("name", ""))))
+            for room in requirements["rooms"] if isinstance(room, dict)
+        }
+        if {"living_room", "kitchen", "bathroom"} <= types and any("bedroom" in kind for kind in types):
+            try:
+                design = self.generate_layout(requirements)
+                if all(len(floor["rooms"]) > 1 for floor in design["floors"]):
+                    return design
+            except ValueError:
+                # The provider's suggested inventory can exceed the footprint.
+                # Fall back only when the user left the room program open.
+                pass
+
+        ground = [("living_room", "Living / Dining"), ("kitchen", "Kitchen")]
+        bath = ("bathroom", "Shared Bathroom")
+        programs = (
+            (ground + [("bedroom", "Bedroom 1")], [("bedroom", "Bedroom 2"), bath]),
+            (ground, [("bedroom", "Bedroom"), bath]),
+        )
+        for attempt, program in enumerate(programs, start=1):
+            rooms = [
+                {"type": kind, "name": name, "floor": level, "strict_floor": True,
+                 **({"access": "shared"} if kind == "bathroom" else {})}
+                for level, floor in enumerate(program) for kind, name in floor
+            ]
+            try:
+                return self.generate_layout({**requirements, "rooms": rooms, "strict_room_program": True})
+            except ValueError:
+                if attempt == len(programs):
+                    raise
+
     def solve_or_refine_design(
         self,
         design_data: Dict[str, Any],
@@ -151,6 +222,25 @@ class RefinementMixin:
             strict_room_program = True
         elif strict_room_program:
             raw_rooms = self._rooms_for_explicit_program(raw_rooms, constraints)
+        explicit_bedroom_bath = any(
+            "bathroom" in pair and any("bedroom" in kind for kind in pair)
+            for pair in constraints.get("connections", [])
+        )
+        if not (
+            requested_plot or constraints.get("attached_baths") or explicit_bedroom_bath
+            or constraints.get("requested_rooms") or constraints.get("single_room")
+        ):
+            raw_rooms = copy.deepcopy(raw_rooms)
+            for room in raw_rooms:
+                if not isinstance(room, dict):
+                    continue
+                room.pop("ensuite_id", None)
+                room_type = self._classify_room_type(str(room.get("type", "")))
+                if room_type in {"bathroom", "master_bathroom"}:
+                    room.pop("ensuite_for_room_id", None)
+                    room.update(type="bathroom", access="shared")
+                    if room_type == "master_bathroom" or "ensuite" in str(room.get("name", "")).lower():
+                        room["name"] = "Shared Bathroom"
         style = constraints.get("style") or constraints.get("preferred_style") or design_data.get("style") or house_info.get("style") or "modern"
         concept = design_data.get("architecture")
         concept = concept if isinstance(concept, dict) else {}
@@ -170,9 +260,12 @@ class RefinementMixin:
                 pair for pair in adjacency if isinstance(pair, list) and len(pair) == 2 and all(isinstance(item, str) for item in pair)
                 and "garage" not in pair
             ],
+            "open_plan": constraints.get("open_plan", False),
             "room_dimensions": constraints.get("room_dimensions", []),
             "strict_room_program": strict_room_program,
             "strict_floor_program": bool(constraints.get("floor_room_counts")),
+            "stair_placement": constraints.get("stair_placement", "auto"),
+            "stair_type": constraints.get("stair_type", "u_shaped"),
             "compact_layout": bool(constraints.get("compact_layout")) and strategy in (None, "open_plan") and not constraints.get("attached_baths") and constraints.get("source") not in {"home_wizard", "structured_prompt"},
             "layout_strategy": strategy,
             "upper_projection": projection_from_prompt(prompt) or projection_from_prompt(constraints.get("special_requirements")),
@@ -188,8 +281,19 @@ class RefinementMixin:
                 for _ in range(count):
                     requirements["rooms"].append({"type": rtype, "name": rtype.replace("_", " ").title()})
 
-        # Run deterministic constraint engine
-        solved_doc = self.generate_layout(requirements)
+        # Fit full shared bathrooms around the private zone on an ordinary
+        # single-storey brief before allowing compact fixture layouts.
+        solved_doc = None
+        if (floors_cnt == 1 and strict_room_program and not requirements["room_dimensions"]
+                and not constraints.get("attached_baths") and not explicit_bedroom_bath
+                and constraints.get("source") not in {"home_wizard", "structured_prompt"}):
+            solved_doc = self._try_full_bathroom_plan(requirements, constraints)
+        if (solved_doc is None and constraints.get("infer_integrated_home_program") and not strict_room_program
+                and constraints.get("source") not in {"home_wizard", "structured_prompt"}
+                and not constraints.get("reference_design")):
+            solved_doc = self._solve_inferred_integrated_home(requirements)
+        elif solved_doc is None:
+            solved_doc = self.generate_layout(requirements)
 
         # Preserve non-geometric wizard selections as canonical design
         # metadata. Renderers may adopt these fields incrementally, while the

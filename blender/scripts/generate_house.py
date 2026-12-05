@@ -35,6 +35,7 @@ from generate_house_structure import (
     _select_house_wall_config,
     _wall_specific_override,
     build_floor_slab,
+    build_stair_opening_guards,
     build_foundation_and_patio,
     build_walls,
     build_walls_from_network,
@@ -131,7 +132,9 @@ def generate_house_from_layout(
             adapted_opening = dict(opening)
             adapted_opening["floor_level"] = level
             stair_openings.append(adapted_opening)
-    build_floor_slab(rooms, slab_thickness=slab_t, stair_openings=stair_openings)
+    build_floor_slab(rooms, slab_thickness=slab_t, stair_openings=stair_openings,
+                     ceiling_color=architecture.get("ceiling_color"))
+    build_stair_opening_guards(stair_openings)
 
     # 5. Walls with Baseboard Skirting and Dollhouse Caps
     print(f"[ARCHGEN] Constructing architectural walls (height={wall_h}m)...")
@@ -159,14 +162,16 @@ def generate_house_from_layout(
     if len(floors) > 1:
         print("[ARCHGEN] Building aligned stair flights for every adjacent floor pair...")
         default_floor_height = float(bldg.get("floor_height", wall_h))
-        for floor_index, floor in enumerate(floors):
+        for floor_index, (floor, upper) in enumerate(zip(floors, floors[1:])):
             lower_elevation = float(floor.get("elevation", floor_index * default_floor_height))
-            upper_elevation = lower_elevation + float(floor.get("floor_height", default_floor_height))
+            upper_elevation = float(upper.get("elevation", lower_elevation + float(floor.get("floor_height", default_floor_height))))
+            openings_by_stair = {opening.get("serves_stair_id"): opening for opening in upper.get("stair_openings", [])}
             for stair_def in floor.get("stairs", []):
                 build_staircase(
                     stair_def,
                     lower_elevation=lower_elevation,
                     upper_elevation=upper_elevation,
+                    upper_opening=openings_by_stair.get(stair_def.get("id")),
                 )
         # Upper room slabs already exist; build_floor_slab carved their
         # canonical stair openings, so no duplicate bounding slab is needed.
@@ -199,7 +204,7 @@ def generate_house_from_layout(
 
     # 9. Roof Generation
     if "roof_sections" in architecture and not dollhouse_mode:
-        build_architectural_envelope(architecture)
+        build_architectural_envelope(architecture, wall_objs)
     elif roof_data:
         top_elev = max(
             (float(r.get("bounds", {}).get("z", 0.0)) + float(r.get("height", wall_h)) for r in rooms),
