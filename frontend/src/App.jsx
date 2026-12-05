@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuthStore } from './store'
-import { AuthPage, DashboardPage, LandingPage, ModelGalleryPage } from './pages'
+import AuthPage from './pages/AuthPage'
+import LandingPage from './pages/LandingPage'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ModelGalleryPage = lazy(() => import('./pages/ModelGalleryPage'))
 
 function ProtectedRoute({ children }) {
   const isAuthed = useAuthStore((state) => state.isAuthed)
@@ -12,7 +17,11 @@ function ProtectedRoute({ children }) {
     return <Navigate to={`/auth?redirect=${encodeURIComponent(returnPath)}`} replace />
   }
 
-  return children
+  return (
+    <Suspense fallback={<p className="grid min-h-screen place-items-center" role="status">Loading workspace…</p>}>
+      {children}
+    </Suspense>
+  )
 }
 
 function App() {
@@ -42,7 +51,14 @@ function App() {
         <Route path="/" element={<LandingPage />} />
 
         {/* 3D Model gallery inspection */}
-        <Route path="/models" element={<ModelGalleryPage />} />
+        <Route
+          path="/models"
+          element={
+            <Suspense fallback={<p className="grid min-h-screen place-items-center" role="status">Loading models…</p>}>
+              <ModelGalleryPage />
+            </Suspense>
+          }
+        />
 
         {/* Auth page */}
         <Route path="/auth" element={<AuthPage />} />
