@@ -89,7 +89,7 @@ export default function Viewer3D({ design, interactionBlocked = false, onRequest
   const controlsBlocked = interactionBlocked || sidebarOpen
 
   const rawGlbUrl = design?.glb_url || design?.model_url || null
-  const { uploadedAssets, assetCatalogReady, replaceUploadedAsset, editableFurniture, hiddenBlenderFurnitureIds } = useViewerAssets(design)
+  const { uploadedAssets, assetCatalogReady, replaceUploadedAsset, editableFurniture, hiddenBlenderFurnitureIds } = useViewerAssets(design, !readOnly)
   const glbUrl = useCachedModelUrl(rawGlbUrl)
   // Exclusively use Cloud Blender 3D photorealistic model
   const [viewSource, setViewSource] = useState('blender')

@@ -251,6 +251,7 @@ export default function ViewerStage({ state }) {
                   design={design}
                   uploadedAssets={uploadedAssets}
                   assetCatalogReady={state.assetCatalogReady}
+                  preserveExportedFurniture={readOnly}
                   hiddenFurnitureIds={hiddenBlenderFurnitureIds}
                   selectedEntity={selectedEntity}
                   onSelectEntity={handleSelectEntity}

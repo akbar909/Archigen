@@ -29,10 +29,13 @@ _inventory_lock = Lock()
 _inventory_keys: list[str] = []
 _inventory_refresh_at = 0.0
 RETIRED_ASSET_IDS = {"wall_art_01"}
+FREESTANDING_SINK_ID = "sink_001_kitchen"
+FREESTANDING_SINK_PATH = "furniture/kitchen/sink_001.glb"
+RETIRED_SINK_PATH = "furniture/bathroom/vanities/sink_001.glb"
+_LEGACY_SINK_IDS = {"sink_001", "bathroom_sink_001", "kitchen_sink_001"}
 
 
-def remove_retired_furniture(design: dict[str, Any]) -> list[str]:
-    """Strip retired catalog models from old drafts and mark their baked nodes hidden."""
+def _furniture_containers(design: dict[str, Any]):
     containers = []
     exterior = design.get("exterior")
     if isinstance(exterior, dict):
@@ -42,15 +45,48 @@ def remove_retired_furniture(design: dict[str, Any]) -> list[str]:
             continue
         containers.append((parent, "furniture"))
         containers.extend((room, "furniture") for room in (parent.get("rooms") or []) if isinstance(room, dict))
+    return containers
+
+
+def _asset_stem(value: Any) -> str:
+    return Path(str(value or "").replace("\\", "/").split("?", 1)[0]).stem.lower()
+
+
+def replace_legacy_sinks(design: dict[str, Any]) -> None:
+    for container, key in _furniture_containers(design):
+        items = container.get(key)
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            legacy_id = any(_asset_stem(item.get(field)) in _LEGACY_SINK_IDS for field in ("asset_id", "model_id", "asset"))
+            retired_path = any(
+                str(item.get(field) or "").replace("\\", "/").split("?", 1)[0].lower().endswith(
+                    (f"/{RETIRED_SINK_PATH}", "/bathroom__sink_001.glb")
+                ) for field in ("s3_key", "model_path")
+            )
+            if not (legacy_id or retired_path):
+                continue
+            item.update(asset_id=FREESTANDING_SINK_ID, model_id=FREESTANDING_SINK_ID,
+                        s3_key=f"assets/{FREESTANDING_SINK_PATH}", model_path="/models/kitchen__sink_001.glb")
+            if _asset_stem(item.get("asset")) in _LEGACY_SINK_IDS:
+                item["asset"] = "sink"
+            for field in ("canonical_yaw_offset_deg", "canonical_pitch_offset_deg", "mounting"):
+                item.pop(field, None)
+
+
+def remove_retired_furniture(design: dict[str, Any]) -> list[str]:
+    """Strip retired catalog models from old drafts and mark their baked nodes hidden."""
     removed = set()
-    for container, key in containers:
+    for container, key in _furniture_containers(design):
         items = container.get(key)
         if not isinstance(items, list):
             continue
         keep = []
         for item in items:
             if isinstance(item, dict) and any(
-                Path(str(item.get(field) or "").replace("\\", "/").split("?", 1)[0]).stem.lower() in RETIRED_ASSET_IDS
+                _asset_stem(item.get(field)) in RETIRED_ASSET_IDS
                 for field in ("asset_id", "model_id", "s3_key", "model_path", "asset")
             ):
                 if item.get("id"):
@@ -158,6 +194,8 @@ def _metadata_by_id() -> dict[str, dict[str, Any]]:
 def _entry(key: str, source: str) -> dict[str, Any] | None:
     normalized = key.replace("\\", "/").lstrip("/")
     relative = normalized[len("assets/"):] if normalized.startswith("assets/") else normalized
+    if relative.lower() == RETIRED_SINK_PATH:
+        return None
     suffix = Path(relative).suffix.lower()
     if suffix not in MODEL_EXTENSIONS | IMAGE_EXTENSIONS:
         return None
@@ -165,6 +203,8 @@ def _entry(key: str, source: str) -> dict[str, Any] | None:
     if group == "other":
         return None
     asset_id = Path(relative).stem
+    if relative.lower() == FREESTANDING_SINK_PATH:
+        asset_id = FREESTANDING_SINK_ID
     if asset_id.lower() in RETIRED_ASSET_IDS:
         return None
     metadata = _metadata_by_id().get(asset_id.lower(), {})

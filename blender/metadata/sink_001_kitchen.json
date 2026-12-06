@@ -1,8 +1,8 @@
 {
   "id": "sink_001_kitchen",
-  "name": "Sink 001",
+  "name": "Freestanding Double-Basin Sink",
   "category": "sink",
-  "room": "bathroom",
+  "room": "general",
   "style": [
     "modern",
     "contemporary",

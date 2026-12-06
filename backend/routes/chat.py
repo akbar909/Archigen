@@ -13,7 +13,7 @@ from pymongo import ReturnDocument
 # pyrefly: ignore [missing-import]
 from routes.chat_project_routes import register_project_routes
 from flask import Blueprint, Response, has_request_context, jsonify, request, send_from_directory, url_for
-from routes.guest_samples import sample_model_url
+from routes.guest_samples import sample_model_url, SHOWCASE_MODEL_PREFIX, RETIRED_SHOWCASE_MODEL_PREFIX
 
 from utils.db import designs_collection, projects_collection, versions_collection
 from utils.blender_service import generate_3d_house_model, BlenderGenerationError
@@ -38,7 +38,7 @@ from utils.architectural_preflight import validate_and_repair_design
 from utils.architectural_refinement import apply_targeted_refinement, apply_layout_refinement, is_explicit_full_redesign
 from utils.architectural_schema_v3 import validate_schema_v3
 from utils.versioning import summarize_design_changes
-from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets, remove_retired_furniture
+from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets, remove_retired_furniture, replace_legacy_sinks
 from utils.wizard_constraints import build_prompt_layout_constraints, build_wizard_layout_constraints
 
 
@@ -64,7 +64,8 @@ def _serialize_version(doc, resolve_glb: bool = True):
     raw_glb = doc.get("glb_url") or (doc.get("design") or {}).get("glb_url")
     kind = str(raw_glb or "")
     private = kind.startswith("guest-projects/")
-    sample = kind.startswith(("sample-model:", "sample-model-v2:"))
+    retired_sample = kind.startswith(RETIRED_SHOWCASE_MODEL_PREFIX)
+    sample = kind.startswith(("sample-model:", SHOWCASE_MODEL_PREFIX, RETIRED_SHOWCASE_MODEL_PREFIX))
     resolved_glb = None
     if resolve_glb:
         if private:
@@ -77,6 +78,7 @@ def _serialize_version(doc, resolve_glb: bool = True):
     if isinstance(design, dict):
         design = copy.deepcopy(design)
         remove_retired_furniture(design)
+        replace_legacy_sinks(design)
         if private or sample:
             design.pop("glb_url", None)
             design.pop("model_url", None)
@@ -94,7 +96,7 @@ def _serialize_version(doc, resolve_glb: bool = True):
         "style":       doc.get("style", "modern"),
         "design":      design,
         "glb_url":     resolved_glb,
-        "has_glb":     bool(raw_glb),
+        "has_glb":     bool(raw_glb) and not retired_sample,
         "generation_3d": _generation_status(doc),
         "created_at":  doc["created_at"].isoformat() if doc.get("created_at") else None,
         "updated_at":  doc["updated_at"].isoformat() if doc.get("updated_at") else None,

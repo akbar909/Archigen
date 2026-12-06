@@ -84,6 +84,21 @@ def load_model(file_path: str, name_prefix: Optional[str] = None) -> Any:
     if not mesh_objects:
         raise RuntimeError(f"Imported asset contains no mesh objects: {file_path}")
 
+    if os.getenv("ARCHIGEN_GUEST_SAMPLE") == "1":
+        # Bound the decoded geometry of scanned assets before measuring their
+        # footprint and seating them on the floor.
+        max_faces = 45_000
+        for obj in mesh_objects:
+            faces = len(obj.data.polygons)
+            if faces <= max_faces:
+                continue
+            if obj.data.users > 1:
+                obj.data = obj.data.copy()
+            modifier = obj.modifiers.new(name="Guest Sample Mesh Simplification", type="DECIMATE")
+            modifier.ratio = max_faces / faces
+            with bpy.context.temp_override(object=obj, active_object=obj):
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+
     corners = [
         obj.matrix_world @ mathutils.Vector(corner)
         for obj in mesh_objects

@@ -15,15 +15,16 @@ from utils.middleware import require_auth
 guest_samples_bp = Blueprint("guest_samples", __name__)
 _ROOT = Path(__file__).resolve().parents[2] / "images" / "projects"
 _SAMPLES = {
-    "single-storey": ("Single-Storey House", "test_1_single_storey"),
-    "double-storey": ("Double-Storey House", "test_2_two_storey"),
+    "single-storey": "test_1_single_storey",
+    "double-storey": "test_2_two_storey",
 }
-_SHOWCASE_PREFIX = "sample-model-v2:"
+SHOWCASE_MODEL_PREFIX = "sample-model-v3:"
+RETIRED_SHOWCASE_MODEL_PREFIX = "sample-model-v2:"
 
 
 def sample_model_url(value):
-    showcase = value.startswith(_SHOWCASE_PREFIX)
-    slug = value.removeprefix(_SHOWCASE_PREFIX if showcase else "sample-model:")
+    showcase = value.startswith(SHOWCASE_MODEL_PREFIX)
+    slug = value.removeprefix(SHOWCASE_MODEL_PREFIX if showcase else "sample-model:")
     if slug not in _SAMPLES:
         return None
     # Local development uses the Flask HTTP server; deployed API links use TLS.
@@ -36,10 +37,10 @@ def sample_model_url(value):
 def sample_model(slug):
     if slug not in _SAMPLES:
         return jsonify({"error": "Sample not found"}), 404
-    return _send_model(_ROOT / _SAMPLES[slug][1] / "model.glb")
+    return _send_model(_ROOT / _SAMPLES[slug] / "model.glb")
 
 
-@guest_samples_bp.get("/guest/samples/<slug>/showcase-v2.glb")
+@guest_samples_bp.get("/guest/samples/<slug>/showcase-v3.glb")
 def showcase_model(slug):
     if slug not in _SAMPLES:
         return jsonify({"error": "Sample not found"}), 404
@@ -75,8 +76,8 @@ def preview_sample(slug):
     design = _sample_design(slug)
     if design is None:
         return jsonify({"error": "Sample is temporarily unavailable."}), 503
-    design["glb_url"] = sample_model_url(f"{_SHOWCASE_PREFIX}{slug}")
-    return jsonify({"name": _SAMPLES[slug][0], "design": design})
+    design["glb_url"] = sample_model_url(f"{SHOWCASE_MODEL_PREFIX}{slug}")
+    return jsonify({"name": design["project"]["name"], "design": design})
 
 
 @guest_samples_bp.post("/guest/samples/<slug>/open")
@@ -84,13 +85,14 @@ def preview_sample(slug):
 def open_sample(slug):
     if request.user.get("kind") != "guest" or slug not in _SAMPLES:
         return jsonify({"error": "Sample not found"}), 404
-    name = _SAMPLES[slug][0]
     design = _sample_design(slug)
     if design is None:
         return jsonify({"error": "Sample is temporarily unavailable."}), 503
+    name = design["project"]["name"]
     owner = request.user["_id"]
-    project_id = ObjectId(hashlib.sha256(f"guest-showcase-v2:{owner}:{slug}".encode()).digest()[:12])
-    version_id = ObjectId(hashlib.sha256(f"guest-showcase-v2-initial:{owner}:{slug}".encode()).digest()[:12])
+    model_reference = f"{SHOWCASE_MODEL_PREFIX}{slug}"
+    project_id = ObjectId(hashlib.sha256(f"{model_reference}:{owner}".encode()).digest()[:12])
+    version_id = ObjectId(hashlib.sha256(f"{model_reference}:{owner}:initial".encode()).digest()[:12])
     now = dt.datetime.utcnow()
     style = design.get("project", {}).get("style", "modern")
     projects_collection().update_one({"_id": project_id, "user_id": owner}, {"$setOnInsert": {
@@ -99,7 +101,7 @@ def open_sample(slug):
     versions_collection().update_one({"_id": version_id, "project_id": project_id, "user_id": owner},
                                      {"$setOnInsert": {
         "version_num": 1, "created_at": now, "prompt": name, "style": style,
-        "design": design, "layout_approved": True, "glb_url": f"{_SHOWCASE_PREFIX}{slug}",
+        "design": design, "layout_approved": True, "glb_url": model_reference,
     }}, upsert=True)
     latest = versions_collection().find_one({"project_id": project_id, "user_id": owner}, sort=[("version_num", -1)])
     return jsonify({"success": True, "project_id": str(project_id), "version_id": str(latest["_id"])})

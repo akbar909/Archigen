@@ -7,6 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 from unittest.mock import Mock, patch
 
 import jwt
@@ -188,7 +189,12 @@ class GuestWorkspaceTests(unittest.TestCase):
             self.assertEqual(1, len(dining))
             self.assertIn("with_chairs", dining[0]["asset_id"])
             self.assertTrue(any(item["category"] == "plant" for item in res.json["design"]["exterior"]["assets"]))
-            model = self.client.get(route + "/showcase-v2.glb", headers={"Range": "bytes=0-11"})
+            sinks = [item for item in res.json["design"]["furniture"] if item["category"] == "sink"]
+            self.assertEqual({"bathroom_sink", "kitchen_sink"}, {item["asset"] for item in sinks})
+            self.assertEqual({"sink_001_kitchen"}, {item["asset_id"] for item in sinks})
+            model_path = urlsplit(res.json["design"]["glb_url"]).path
+            self.assertEqual(route + "/showcase-v3.glb", model_path)
+            model = self.client.get(model_path, headers={"Range": "bytes=0-11"})
             self.assertEqual(206, model.status_code)
             self.assertEqual(b"glTF", model.data[:4])
             model.close()
@@ -196,7 +202,36 @@ class GuestWorkspaceTests(unittest.TestCase):
             copy_b = self.client.post(route + "/open", headers=b).json
             self.assertNotEqual(copy_a["project_id"], copy_b["project_id"])
             self.assertEqual(copy_a, self.client.post(route + "/open", headers=a).json)
+            saved = self.client.get(f"/api/versions/{copy_a['version_id']}", headers=a).json["version"]
+            self.assertEqual(res.json["design"]["glb_url"], saved["glb_url"])
             self.assertEqual(404, self.client.get(f"/api/versions/{copy_a['version_id']}", headers=b).status_code)
+
+    def test_retired_showcase_copy_keeps_its_plan_and_updates_legacy_sinks(self):
+        owner, guest = self.start()
+        version_id = self.db["versions"].insert_one({
+            "user_id": owner, "project_id": ObjectId(), "glb_url": "sample-model-v2:single-storey",
+            "design": {"layout_approved": True, "furniture": [
+                {"id": "vanity", "asset_id": "sink_001", "position": {"x": 1, "y": 2, "z": 0}},
+                {"id": "toilet", "asset_id": "toilet_001"},
+            ]},
+        }).inserted_id
+        version = self.client.get(f"/api/versions/{version_id}", headers=guest).json["version"]
+        self.assertFalse(version["has_glb"])
+        self.assertTrue(version["design"]["layout_approved"])
+        sink, toilet = version["design"]["furniture"]
+        self.assertEqual("sink_001_kitchen", sink["asset_id"])
+        self.assertEqual({"x": 1, "y": 2, "z": 0}, sink["position"])
+        self.assertEqual("toilet_001", toilet["asset_id"])
+
+    def test_asset_catalog_uses_the_freestanding_sink_during_inventory_refresh(self):
+        _, guest = self.start()
+        standing = "assets/furniture/kitchen/sink_001.glb"
+        stale = "assets/furniture/bathroom/vanities/sink_001.glb"
+        with patch("utils.asset_catalog._s3_keys", return_value=[standing, stale]):
+            assets = self.client.get("/api/assets/catalog", headers=guest).json["assets"]
+        self.assertEqual([(standing, "sink_001_kitchen", "sink")], [
+            (asset["s3_key"], asset["id"], asset["category"]) for asset in assets
+        ])
 
     def test_signup_preserves_owner_and_revokes_guest_token(self):
         owner, guest = self.start()

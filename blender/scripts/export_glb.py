@@ -99,6 +99,11 @@ def export_scene_to_glb(
         "export_draco_normal_quantization": 10,
         "export_draco_texcoord_quantization": 12,
     }
+    guest_sample = os.getenv("ARCHIGEN_GUEST_SAMPLE") == "1"
+    if guest_sample:
+        # Keep guest previews on glTF's built-in image formats so the viewer
+        # can load them without a texture transcoder.
+        export_kwargs.update(export_image_format="JPEG", export_jpeg_quality=85, export_image_quality=85)
 
     # 1. Explicitly apply all modifiers (Boolean cuts) while target cutter objects still exist
     for obj in list(bpy.data.objects):
@@ -126,13 +131,13 @@ def export_scene_to_glb(
         except Exception:
             pass
 
-    # 3. Downsample oversized 4K/2K textures to web-optimized 1024px resolution
-    # Reduces GLB file size from 250MB+ down to ~15-20MB for fast 1-second web loading
+    # 3. Downsample oversized textures before embedding them in the GLB.
+    texture_limit = 512 if guest_sample else 1024
     for img in list(bpy.data.images):
         try:
             w, h = img.size[0], img.size[1]
-            if w > 1024 or h > 1024:
-                scale = min(1024.0 / float(w), 1024.0 / float(h))
+            if w > texture_limit or h > texture_limit:
+                scale = min(texture_limit / float(w), texture_limit / float(h))
                 new_w = max(int(w * scale), 64)
                 new_h = max(int(h * scale), 64)
                 print(f"[OPTIMIZE] Resizing texture '{img.name}' from {w}x{h} to {new_w}x{new_h}")
@@ -162,7 +167,7 @@ def export_scene_to_glb(
             bpy.ops.export_scene.gltf(**compatible_kwargs)
         finally:
             tempfile.TemporaryDirectory = original_temporary_directory
-        encoder = shutil.which("toktx") if export_materials and os.getenv("ARCHIGEN_KTX2") == "1" else None
+        encoder = shutil.which("toktx") if export_materials and not guest_sample and os.getenv("ARCHIGEN_KTX2") == "1" else None
         if encoder:
             try:
                 from compress_glb_textures import compress_glb_textures

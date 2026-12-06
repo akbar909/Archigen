@@ -1,8 +1,8 @@
 {
   "summary": {
-    "models": 168,
-    "metadata_records": 182,
-    "models_with_metadata": 166,
+    "models": 167,
+    "metadata_records": 180,
+    "models_with_metadata": 165,
     "wall_assets": 18,
     "verified_wall_assets": 18,
     "duplicate_content_groups": 6,
@@ -1402,23 +1402,6 @@
         "width": 0.89185,
         "depth": 0.55664,
         "height": 1.0
-      },
-      "mounting": {}
-    },
-    {
-      "path": "assets/furniture/bathroom/vanities/sink_001.glb",
-      "has_metadata": true,
-      "source_dimensions": {
-        "width": 0.5193873047828674,
-        "height": 0.5300353765487671,
-        "depth": 1.0037664771080017
-      },
-      "catalog_group": "furniture",
-      "catalog_category": "bathroom_sink",
-      "effective_dimensions": {
-        "width": 0.51744,
-        "depth": 1.0,
-        "height": 0.52805
       },
       "mounting": {}
     },
