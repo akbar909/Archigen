@@ -259,6 +259,16 @@ def _wall_specific_override(wall_data: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
+def _covers_wall_end(spans, start, end):
+    for lo, hi in sorted(spans):
+        if lo > start + .0001:
+            return False
+        start = max(start, hi)
+        if start >= end - .0001:
+            return True
+    return False
+
+
 def _wall_segments_at_junctions(walls, default_thickness):
     """Allocate each corner or T joint to one wall, keeping faces disjoint."""
     segments = {}
@@ -278,6 +288,7 @@ def _wall_segments_at_junctions(walls, default_thickness):
             "axis": axis, "lo": lo, "hi": hi, "fixed": y1 if axis == 0 else x1,
             "z": float(a.get("z", wall.get("position", {}).get("z", 0))),
             "half": float(wall.get("thickness", default_thickness))/2,
+            "height": wall.get("height", wall.get("dimensions", {}).get("height")),
             "priority": (wall.get("type") == "exterior", axis == 0),
             "outward": outward.get(wall.get("side")) if wall.get("type") == "exterior" else None,
         }
@@ -290,10 +301,13 @@ def _wall_segments_at_junctions(walls, default_thickness):
             joints = [p for p in peers if p["axis"] != segment["axis"]
                       and abs(p["fixed"]-edge) < epsilon
                       and p["lo"]-epsilon <= segment["fixed"] <= p["hi"]+epsilon]
-            receiving = [p for p in joints if p["priority"] > segment["priority"]]
             inline = any(p["axis"] == segment["axis"] and abs(p["fixed"]-segment["fixed"]) < epsilon
                          and (p["lo"] < edge-epsilon if sign < 0 else p["hi"] > edge+epsilon)
                          and p["lo"]-epsilon <= edge <= p["hi"]+epsilon for p in peers)
+            receiving = [p for p in joints if p["priority"] > segment["priority"] or (
+                not inline and p["priority"][0] == segment["priority"][0]
+                and p["lo"] + epsilon < segment["fixed"] < p["hi"] - epsilon
+            )]
             if receiving:
                 fit = min(p["fixed"]+p["half"] for p in receiving) if sign < 0 else max(
                     p["fixed"]-p["half"] for p in receiving)
@@ -305,8 +319,84 @@ def _wall_segments_at_junctions(walls, default_thickness):
             else:
                 fit = edge
             ends.append(fit)
-        result[index] = (ends[0], ends[1], caps)
+        result[index] = (*ends, caps, set())
+
+    # Separately exported wall meshes can pull apart slightly during Draco
+    # quantization. Seal aligned butt joints with a recessed overlap on one side.
+    for index, segment in segments.items():
+        lo, hi, caps, joins = result[index]
+        for next_index, peer in segments.items():
+            if (next_index == index or peer["axis"] != segment["axis"]
+                    or peer["height"] != segment["height"]
+                    or any(abs(peer[key]-segment[key]) > .0001 for key in ("fixed", "z", "half"))):
+                continue
+            next_lo, next_hi, next_caps, next_joins = result[next_index]
+            if not -.0001 <= next_lo-hi < epsilon or next_hi <= hi + .01:
+                continue
+            seam = (hi+next_lo)/2
+            result[index] = (lo, seam, caps, joins | {1})
+            result[next_index] = (seam, next_hi, next_caps, next_joins)
+            break
+
+    # Test the fitted ends against perpendicular wall faces. This also catches
+    # authored partitions that already stop at the face, short of the centreline.
+    fitted = result.copy()
+    for index, segment in segments.items():
+        lo, hi, caps, joins = fitted[index]
+        ends = {-1: lo, 1: hi}
+        across_lo = segment["fixed"] - segment["half"]
+        across_hi = segment["fixed"] + segment["half"]
+        for sign, edge in ends.items():
+            spans_by_face = {}
+            for peer_index, peer in segments.items():
+                if (peer["axis"] == segment["axis"] or abs(peer["z"] - segment["z"]) > .0001
+                        or (peer["height"] is not None and segment["height"] is not None
+                            and float(peer["height"]) < float(segment["height"]) - .0001)):
+                    continue
+                peer_lo, peer_hi, _, _ = fitted[peer_index]
+                if peer_lo >= across_hi or peer_hi <= across_lo:
+                    continue
+                face = peer["fixed"] - sign * peer["half"]
+                if -.0001 <= sign * (face - edge) < epsilon:
+                    spans_by_face.setdefault(face, []).append((peer_lo, peer_hi))
+            faces = [face for face, spans in spans_by_face.items()
+                     if _covers_wall_end(spans, across_lo, across_hi)]
+            if faces:
+                ends[sign] = min(faces, key=lambda face: abs(face - edge))
+                joins = joins | {sign}
+        result[index] = (ends[-1], ends[1], caps, joins)
     return result
+
+
+def _build_joined_wall(center, horizontal, length, thickness, height, joins):
+    """Make a closed wall mesh with a recessed extension at each joined end."""
+    half_width, half_height = thickness/2, height/2
+    recess = min(.002, half_width/2, half_height/2)
+    rings = [(-length/2, half_width, half_height), (length/2, half_width, half_height)]
+    if -1 in joins:
+        rings[:0] = [(-length/2-.004, half_width-recess, half_height-recess),
+                     (-length/2, half_width-recess, half_height-recess)]
+    if 1 in joins:
+        rings.extend([(length/2, half_width-recess, half_height-recess),
+                      (length/2+.004, half_width-recess, half_height-recess)])
+    vertices = []
+    for along, width, rise in rings:
+        for cross, z in ((-width, -rise), (width, -rise), (width, rise), (-width, rise)):
+            vertices.append((along, cross, z) if horizontal else (cross, along, z))
+    last = 4 * (len(rings) - 1)
+    faces = [(3, 2, 1, 0), tuple(range(last, last+4))]
+    for base in range(0, last, 4):
+        for index in range(4):
+            a, b = base+index, base+(index+1)%4
+            faces.append((a, b, b+4, a+4))
+    if not horizontal:
+        faces = [tuple(reversed(face)) for face in faces]
+    mesh = bpy.data.meshes.new("JoinedWallMesh")
+    mesh.from_pydata(vertices, [], faces)
+    wall = bpy.data.objects.new("JoinedWall", mesh)
+    bpy.context.collection.objects.link(wall)
+    wall.location = center
+    return wall
 
 
 def build_walls_from_network(
@@ -352,8 +442,9 @@ def build_walls_from_network(
         horizontal = abs(x2 - x1) >= abs(y2 - y1)
         center = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
         caps = set()
+        joins = set()
         if index in junctions:
-            lo, hi, caps = junctions[index]
+            lo, hi, caps, joins = junctions[index]
             if hi-lo <= .006:
                 # The receiving wall covers this short return entirely.
                 continue
@@ -362,6 +453,8 @@ def build_walls_from_network(
             center = (along, center[1]) if horizontal else (center[0], along)
         if guard:
             wall = _build_balcony_rail(center, horizontal, length, base_z, height)
+        elif joins:
+            wall = _build_joined_wall((*center, base_z + height / 2.0), horizontal, length, thickness, height, joins)
         else:
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=(*center, base_z + height / 2.0))
             wall = bpy.context.active_object

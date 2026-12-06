@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 
 export default function WizardNavigation({ currentStep, totalSteps, onNext, onBack, onGenerate, loading, isLastStep }) {
   return (
-    <div className="flex items-center justify-between px-4 sm:px-6 py-2 border-t border-white/[0.08] bg-[#121212]/95 backdrop-blur-md flex-shrink-0">
+    <div className="flex items-center justify-between px-4 sm:px-6 py-2 border-t border-white/[0.08] bg-ink backdrop-blur-md flex-shrink-0">
       <button
         type="button"
         className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium
@@ -26,10 +26,8 @@ export default function WizardNavigation({ currentStep, totalSteps, onNext, onBa
         <button
           type="button"
           className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold
-            bg-gradient-to-r from-emerald-600 to-emerald-500 text-white
-            hover:from-emerald-500 hover:to-emerald-400
+            bg-accent text-accent-ink hover:bg-accent-hover
             disabled:opacity-50 disabled:cursor-not-allowed
-            shadow-[0_0_15px_rgba(16,163,127,0.3)]
             transition-all active:scale-[0.98] cursor-pointer"
           onClick={onGenerate}
           disabled={loading}

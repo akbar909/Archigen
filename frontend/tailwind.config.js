@@ -7,10 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#171717',
+        ink: 'var(--bg-secondary)',
         mist: '#e2e8f0',
-        accent: '#10a37f',
-        surface: '#0d0d0d',
+        accent: 'var(--accent)',
+        'accent-hover': 'var(--accent-hover)',
+        'accent-ink': 'var(--accent-ink)',
+        surface: 'var(--bg-primary)',
       },
       boxShadow: {
         soft: '0 10px 30px rgba(0, 0, 0, 0.25)',

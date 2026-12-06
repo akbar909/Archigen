@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 
 MIN_CLEAR_WIDTH = 0.90
+STAIR_SIDE_WALL_ALLOWANCE = 0.10
+STAIR_OPENING_GUARD_ALLOWANCE = 0.045
 MIN_TREAD_DEPTH = 0.25
 MAX_RISER_HEIGHT = 0.19
 TARGET_RISER_HEIGHT = 0.175
@@ -141,3 +143,16 @@ def stair_approach_box(stair, upper=False):
     if upper and metrics["type"] == "l_shaped":
         return x + width, y + depth - clear, x + width + access, y + depth
     return x, y - access, x + (clear if metrics["type"] == "l_shaped" else width), y
+
+
+def stair_side_passage_boxes(stair, upper=False):
+    """Required room extents for a clear lane to either side of a lengthwise U stair."""
+    pos = stair["position"]
+    span = stair["opening_dimensions"] if upper else stair["dimensions"]
+    x, y = pos["x"], pos["y"]
+    right, end = x + span["width"], y + span["depth"]
+    lane = MIN_CLEAR_WIDTH + STAIR_SIDE_WALL_ALLOWANCE
+    if upper:
+        # The Blender opening guard is centred on the slab edge.
+        lane += STAIR_OPENING_GUARD_ALLOWANCE
+    return (x - lane, y, x, end), (right, y, right + lane, end)

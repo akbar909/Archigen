@@ -143,8 +143,8 @@ def charcoal_stair_rail_material():
 
 def apply_ceiling_finish(obj, color):
     """Finish the underside of a slab without adding a coplanar ceiling mesh."""
-    if not color:
-        return
+    # Designs without a ceiling override still need a distinct underside.
+    color = color or "#FAFAF8"
     finish = create_pbr_material(f"mat_ceiling_{color.lstrip('#')}", "solid", hex_to_rgb(color), roughness=.84)
     if finish:
         slot = len(obj.data.materials)

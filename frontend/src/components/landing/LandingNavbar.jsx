@@ -28,7 +28,7 @@ export default function LandingNavbar() {
 
         {isAuthed
           ? <Link className="landing-button landing-button-secondary" to="/app">My workspace</Link>
-          : <div className="flex flex-wrap items-center justify-end gap-2">
+          : <div className="landing-nav-actions">
               <Link className="landing-button landing-button-secondary" to="/auth">Sign in</Link>
               <button className="landing-button landing-button-primary" type="button" onClick={enter} disabled={starting}>
                 {starting ? 'Opening workspace…' : 'Continue as Guest'}

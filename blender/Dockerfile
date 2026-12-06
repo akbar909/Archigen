@@ -10,6 +10,7 @@ FROM ubuntu:22.04
 # Prevent interactive prompts during apt install
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
+ENV ARCHIGEN_KTX2=1
 ENV BLENDER_MAJOR=3.6
 ENV BLENDER_VERSION=3.6.14
 ENV BLENDER_TAR_URL=https://ftp.nluug.nl/pub/graphics/blender/release/Blender${BLENDER_MAJOR}/blender-${BLENDER_VERSION}-linux-x64.tar.xz
@@ -38,6 +39,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxinerama1 \
     libxrandr2 \
     && rm -rf /var/lib/apt/lists/*
+
+# KTX2 texture encoding is independent of the Blender version.
+RUN curl -fsSL https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.deb -o /tmp/archigen-ktx.deb && \
+    echo 'ca635ed489d8bf54fac8d7687056c651193de0740830a7738cc034adc63e3027  /tmp/archigen-ktx.deb' | sha256sum -c - && \
+    apt-get update && apt-get install -y --no-install-recommends /tmp/archigen-ktx.deb && \
+    toktx --version && rm -f /tmp/archigen-ktx.deb && rm -rf /var/lib/apt/lists/*
 
 # Download and install Blender
 WORKDIR /opt

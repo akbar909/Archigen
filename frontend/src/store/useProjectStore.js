@@ -324,7 +324,8 @@ export const useProjectStore = create((set, get) => ({
     }
   },
 
-  generate: async ({ prompt, style, timeout = 120, wizard, provider }) => {
+  generate: async ({ prompt, style, timeout = 120, wizard, provider, isGuest = false }) => {
+    if (get().loading) return null
     if (get().isDirty) {
       toast.error('Save or discard your draft changes before generating a new version')
       return null
@@ -332,13 +333,21 @@ export const useProjectStore = create((set, get) => ({
     const { activeProjectId, activeVersionId, loadProjectsList } = get()
     set({ loading: true })
 
+    let resultProjectId = activeProjectId
     try {
       let data
-      let resultProjectId = activeProjectId
       let resultVersionId = null
 
-      if (activeProjectId) {
-        data = await apiGenerateVersion(activeProjectId, {
+      if (isGuest && !resultProjectId) {
+        const name = prompt.trim().slice(0, 30).trimEnd()
+        const { project } = await apiCreateProject({ name: name.length >= 2 ? name : 'New Project', style })
+        resultProjectId = project.id
+        // Keep the empty project selected if generation fails so a retry reuses it.
+        set({ activeProjectId: resultProjectId })
+      }
+
+      if (resultProjectId) {
+        data = await apiGenerateVersion(resultProjectId, {
           prompt,
           style,
           timeout,
@@ -384,6 +393,10 @@ export const useProjectStore = create((set, get) => ({
       return { projectId: resultProjectId, versionId: resultVersionId }
     } catch (err) {
       toast.error(getGenerationErrorMessage(err))
+      if (isGuest && resultProjectId && !activeProjectId) {
+        void loadProjectsList({ showLoader: false })
+        return { projectId: resultProjectId }
+      }
       return null
     } finally {
       set({ loading: false })

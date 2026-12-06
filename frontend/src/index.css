@@ -7,18 +7,19 @@
 /* ── CSS Variables ── */
 :root {
   --sidebar-width: 260px;
-  --bg-primary: #0d0d0d;
-  --bg-secondary: #171717;
-  --bg-tertiary: #1e1e1e;
-  --bg-input: #2a2a2a;
-  --border: rgba(255,255,255,0.08);
-  --border-hover: rgba(255,255,255,0.15);
-  --text-primary: #ececec;
-  --text-secondary: #8e8ea0;
-  --text-muted: #565869;
-  --accent: #10a37f;
-  --accent-hover: #1a7a61;
-  --accent-glow: rgba(16,163,127,0.15);
+  --bg-primary: #0e1412;
+  --bg-secondary: #161e1a;
+  --bg-tertiary: #1d2822;
+  --bg-input: #202d26;
+  --border: #2e3b34;
+  --border-hover: #47584d;
+  --text-primary: #f3f7f4;
+  --text-secondary: #b3c3b9;
+  --text-muted: #8b9e93;
+  --accent: #8be8b8;
+  --accent-hover: #a9f3ca;
+  --accent-ink: #10231a;
+  --accent-glow: rgb(139 232 184 / 15%);
   --blue: #2563eb;
   --blue-glow: rgba(37,99,235,0.2);
   --danger: #ef4444;
@@ -259,13 +260,13 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), #2563eb);
+  background: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: white;
+  color: var(--accent-ink);
   flex-shrink: 0;
 }
 .sidebar-user-info { flex: 1; min-width: 0; }
@@ -604,8 +605,8 @@ body {
 .save-version-cancel, .save-version-submit { min-height: 38px; padding: 8px 14px; border-radius: 9px; font: 600 .78rem 'Inter', sans-serif; cursor: pointer; }
 .save-version-cancel { border: 1px solid var(--border); background: transparent; color: var(--text-secondary); }
 .save-version-cancel:hover { border-color: var(--border-hover); color: var(--text-primary); }
-.save-version-submit { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #10a37f; background: #10a37f; color: white; }
-.save-version-submit:hover { background: #0d8f6e; }
+.save-version-submit { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.save-version-submit:hover { background: var(--accent-hover); }
 .save-version-cancel:disabled, .save-version-submit:disabled { opacity: .55; cursor: not-allowed; }
 @keyframes save-version-fade { from { opacity: 0; } }
 @keyframes save-version-rise { from { opacity: 0; transform: translateY(10px) scale(.985); } }
@@ -876,13 +877,13 @@ body {
 .send-btn {
   width: 34px; height: 34px; border-radius: 8px;
   background: var(--accent);
-  color: white; border: none; cursor: pointer;
+  color: var(--accent-ink); border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   transition: background 0.15s, opacity 0.15s, transform 0.1s;
   touch-action: manipulation;
 }
-.send-btn:hover:not(:disabled) { background: #0d8f6e; transform: scale(1.05); }
+.send-btn:hover:not(:disabled) { background: var(--accent-hover); transform: scale(1.05); }
 .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
 /* Mobile send button - larger for touch */
@@ -1135,13 +1136,13 @@ body {
 
 .auth-submit-btn {
   width: 100%; padding: 12px;
-  background: var(--accent); color: white;
+  background: var(--accent); color: var(--accent-ink);
   border: none; border-radius: var(--radius-sm);
   font-size: 0.9375rem; font-weight: 600;
   cursor: pointer; transition: background 0.15s, transform 0.1s;
   font-family: 'Inter', sans-serif;
 }
-.auth-submit-btn:hover { background: #0d8f6e; transform: translateY(-1px); }
+.auth-submit-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
 .auth-switch {
   text-align: center; font-size: 0.875rem; color: var(--text-secondary);
@@ -1151,7 +1152,7 @@ body {
   cursor: pointer; font-size: 0.875rem; font-weight: 600;
   text-decoration: underline; text-underline-offset: 2px;
 }
-.auth-switch-btn:hover { color: #1a7a61; }
+.auth-switch-btn:hover { color: var(--accent-hover); }
 
 .auth-divider { display: flex; align-items: center; gap: 12px; }
 .auth-divider::before, .auth-divider::after {
@@ -1194,7 +1195,7 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
   padding: 52px clamp(20px, 5vw, 76px) 72px;
-  background: radial-gradient(circle at 85% 0%, rgba(16, 163, 127, 0.12), transparent 30%), #0d0d0d;
+  background: radial-gradient(circle at 85% 0%, var(--accent-glow), transparent 30%), var(--bg-primary);
 }
 .gallery-header, .gallery-filters, .model-grid { max-width: 1440px; margin-inline: auto; }
 .gallery-header { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 30px; }

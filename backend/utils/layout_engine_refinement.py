@@ -301,6 +301,9 @@ class RefinementMixin:
         if constraints.get("source") == "home_wizard":
             preferences = copy.deepcopy(constraints.get("design_preferences") or {})
             features = copy.deepcopy(constraints.get("features") or {})
+            gate_enabled = bool(features.get("entrance_gate"))
+            if gate_enabled:
+                features["boundary_wall"] = True
             solved_doc["design_preferences"] = preferences
             solved_doc["features"] = features
             solved_doc["feature_configs"] = copy.deepcopy(constraints.get("feature_configs") or {})
@@ -311,7 +314,6 @@ class RefinementMixin:
 
             exterior = solved_doc.setdefault("exterior", {})
             exterior.setdefault("boundary_wall", {})["enabled"] = bool(features.get("boundary_wall"))
-            gate_enabled = bool(features.get("entrance_gate"))
             exterior.setdefault("gate", {})["enabled"] = gate_enabled
             exterior.setdefault("entrance_path", {})["enabled"] = True
             ground_rooms = (solved_doc.get("floors") or [{}])[0].get("rooms", [])

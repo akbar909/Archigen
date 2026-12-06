@@ -94,7 +94,7 @@ def export_scene_to_glb(
         "export_yup": True,          # glTF / Three.js standard Y-up coordinate orientation
         "export_extras": True,       # Preserve custom object metadata for Three.js (room_id, floor_level)
         "export_draco_mesh_compression_enable": use_draco,
-        "export_draco_mesh_compression_level": 5,
+        "export_draco_mesh_compression_level": 6,
         "export_draco_position_quantization": 14,
         "export_draco_normal_quantization": 10,
         "export_draco_texcoord_quantization": 12,
@@ -162,6 +162,13 @@ def export_scene_to_glb(
             bpy.ops.export_scene.gltf(**compatible_kwargs)
         finally:
             tempfile.TemporaryDirectory = original_temporary_directory
+        encoder = shutil.which("toktx") if export_materials and os.getenv("ARCHIGEN_KTX2") == "1" else None
+        if encoder:
+            try:
+                from compress_glb_textures import compress_glb_textures
+                compress_glb_textures(output_path, encoder)
+            except Exception as error:
+                print(f"[WARN] KTX2 optimization skipped; keeping the original GLB: {error}")
         file_size_mb = os.path.getsize(output_path) / (1024 * 1024)
         print(f"[EXPORT] Successfully generated GLB ({file_size_mb:.2f} MB): {output_path}")
         return output_path

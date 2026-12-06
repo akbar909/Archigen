@@ -39,7 +39,7 @@ export default function DashboardPage() {
   } = useProjectStore()
 
   // Track mode when no design is loaded (wizard vs prompt box)
-  const [wizardActive, setWizardActive] = useState(true)
+  const [wizardActive, setWizardActive] = useState(false)
   // Track modal wizard when viewing an existing 3D design
   const [showWizardModal, setShowWizardModal] = useState(false)
   const [showSaveModal, setShowSaveModal] = useState(false)
@@ -181,15 +181,19 @@ export default function DashboardPage() {
   }, [design, projects])
 
   const handleGenerate = async (params) => {
-    const result = await generate(params)
+    const result = await generate({ ...params, isGuest })
     if (result?.projectId && result?.versionId) {
+      setChatOpen(false)
       setShowWizardModal(false)
       navigate(`/app/projects/${result.projectId}/versions/${result.versionId}`)
+    } else if (result?.projectId) {
+      navigate(`/app/projects/${result.projectId}`, { replace: true })
     }
     return result
   }
 
   const handleOpenWizard = () => {
+    setChatOpen(false)
     if (!design) {
       setWizardActive(true)
     } else {
@@ -231,8 +235,8 @@ export default function DashboardPage() {
           <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 text-sm" style={{ borderColor: 'var(--border)' }}>
             <strong>Guest Mode</strong>
             {user.expires_at && <span className="text-slate-400">Expires {new Date(user.expires_at).toLocaleString()}</span>}
-            <Link className="text-emerald-400" to="/auth?mode=signup">Sign up</Link>
-            <Link className="text-emerald-400" to="/auth">Log in</Link>
+            <Link className="text-accent" to="/auth?mode=signup">Sign up</Link>
+            <Link className="text-accent" to="/auth">Log in</Link>
           </div>
         )}
 
@@ -282,7 +286,7 @@ export default function DashboardPage() {
           )}
 
           {/* No Design loaded & not loading anything */}
-          {!samplePreview && !design && !loading && !isVersionLoading && !activeVersionId && (
+          {!samplePreview && !design && (wizardActive || !loading) && !isVersionLoading && !activeVersionId && (
             <>
               {wizardActive ? (
                 <div className="flex flex-col flex-1 h-full min-h-0 w-full overflow-hidden">
@@ -305,14 +309,14 @@ export default function DashboardPage() {
                   <div className="empty-state-sub">
                     {activeProject
                       ? 'Ready to generate Version 1. Describe your space below or launch our guided wizard.'
-                      : 'Select a project or create a new one to start designing architectural layouts.'}
+                      : 'Describe your plot and the rooms you want to generate a floor plan.'}
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setWizardActive(true)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:from-emerald-500 hover:to-emerald-400 shadow-[0_0_20px_rgba(16,163,127,0.3)] transition-all cursor-pointer"
+                      onClick={handleOpenWizard}
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-accent text-accent-ink hover:bg-accent-hover transition-colors cursor-pointer"
                     >
                       <Sparkles size={16} />
                       <span>Start Guided Design Wizard</span>
@@ -359,7 +363,7 @@ export default function DashboardPage() {
           <>
           <button type="button" className="mobile-chat-launcher mobile-only" aria-label="Open AI chat"
             aria-expanded={chatOpen} aria-controls="design-chat" onClick={() => setChatOpen(true)}>
-            <MessageCircle size={20} /><span>Chat</span>
+            <MessageCircle size={20} /><span>Describe your design</span>
           </button>
           <section id="design-chat" className={`design-chat ${chatOpen ? 'open' : ''}`} aria-label="AI design chat">
           <div className="mobile-chat-header mobile-only">
@@ -384,7 +388,7 @@ export default function DashboardPage() {
       {/* Modal Wizard for generating a new design while viewing an existing 3D model */}
       {showWizardModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-6 animate-fadeIn">
-          <div className="relative w-full max-w-5xl h-full max-h-[92vh] bg-[#0d0d0d] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div className="relative w-full max-w-5xl h-full max-h-[92vh] bg-surface border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <HomeWizard
               onGenerate={handleGenerate}
               loading={loading}

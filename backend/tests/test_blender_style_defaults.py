@@ -26,9 +26,55 @@ class BlenderStyleDefaultsTests(unittest.TestCase):
             {"type":"interior", "start":{"x":2, "y":0}, "end":{"x":2, "y":3}},
         ]
         joined = _wall_segments_at_junctions(walls, .2)
-        self.assertEqual((0, 4.1, {(0, 1)}), joined[0])
-        self.assertEqual((.1, 3, set()), joined[1])
-        self.assertEqual((.1, 3, set()), joined[2])
+        self.assertEqual((0, 4.1, {(0, 1)}, set()), joined[0])
+        self.assertEqual((.1, 3, set(), {-1}), joined[1])
+        self.assertEqual((.1, 3, set(), {-1}), joined[2])
+
+    def test_only_aligned_wall_ends_share_a_closed_seam(self):
+        walls = [
+            {"start": {"x": 0, "y": 0}, "end": {"x": 4, "y": 0}},
+            {"start": {"x": 8, "y": 0}, "end": {"x": 4.01, "y": 0}},
+            {"start": {"x": 8.1, "y": 0}, "end": {"x": 10, "y": 0}},
+            {"start": {"x": 0, "y": 0, "z": 3}, "end": {"x": 4, "y": 0, "z": 3}},
+            {"start": {"x": 4, "y": .01}, "end": {"x": 8, "y": .01}},
+        ]
+        joined = _wall_segments_at_junctions(walls, .2)
+        self.assertAlmostEqual(4.005, joined[0][1])
+        self.assertEqual(joined[0][1], joined[1][0])
+        self.assertEqual({1}, joined[0][3])
+        self.assertEqual((8.1, 10, set(), set()), joined[2])
+        self.assertTrue(all(not joined[i][3] for i in (1, 2, 3, 4)))
+
+    def test_perpendicular_wall_ends_join_the_face_of_the_through_wall(self):
+        walls = [
+            {"start": {"x": 4, "y": 0}, "end": {"x": 4, "y": 6}, "thickness": .2},
+            {"start": {"x": 0, "y": 2}, "end": {"x": 4, "y": 2}, "thickness": .15},
+            {"start": {"x": 8, "y": 4}, "end": {"x": 4.108, "y": 4}, "thickness": .15},
+            {"start": {"x": 0, "y": 5}, "end": {"x": 3.86, "y": 5}, "thickness": .15},
+        ]
+        joined = _wall_segments_at_junctions(walls, .2)
+        self.assertEqual((0, 6, set(), set()), joined[0])
+        self.assertEqual((0, 3.9, set(), {1}), joined[1])
+        self.assertEqual((4.1, 8, set(), {-1}), joined[2])
+        self.assertEqual((0, 3.86, set(), set()), joined[3])
+
+    def test_wall_can_join_perpendicular_walls_at_both_ends(self):
+        walls = [
+            {"start": {"x": 0, "y": 0}, "end": {"x": 5, "y": 0}},
+            {"start": {"x": 0, "y": 4}, "end": {"x": 5, "y": 4}},
+            {"start": {"x": 2, "y": 0}, "end": {"x": 2, "y": 4}, "thickness": .15},
+        ]
+        joined = _wall_segments_at_junctions(walls, .2)
+        self.assertEqual((.1, 3.9, set(), {-1, 1}), joined[2])
+
+    def test_split_through_wall_covers_the_full_width_of_a_t_joint(self):
+        walls = [
+            {"start": {"x": 0, "y": 0}, "end": {"x": 2, "y": 0}},
+            {"start": {"x": 2, "y": 0}, "end": {"x": 5, "y": 0}},
+            {"start": {"x": 2, "y": 0}, "end": {"x": 2, "y": 3}, "thickness": .15},
+        ]
+        joined = _wall_segments_at_junctions(walls, .2)
+        self.assertEqual((.1, 3, set(), {-1}), joined[2])
 
     def test_one_dominant_wall_style_is_used_for_the_house(self):
         rooms = [
