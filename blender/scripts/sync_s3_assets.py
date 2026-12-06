@@ -324,6 +324,9 @@ def download_assets(
     retired_assets = {
         "decorations/wall_art/wall_art_01.glb": ("assets", "decorations", "wall_art", "wall_art_01.glb"),
         "metadata/wall_art_01.json": ("metadata", "wall_art_01.json"),
+        "furniture/bathroom/vanities/sink_001.glb": ("assets", "furniture", "bathroom", "vanities", "sink_001.glb"),
+        "metadata/sink_001.json": ("metadata", "sink_001.json"),
+        "metadata/bathroom_sink_001.json": ("metadata", "bathroom_sink_001.json"),
     }
     try:
         paginator = s3_client.get_paginator("list_objects_v2")

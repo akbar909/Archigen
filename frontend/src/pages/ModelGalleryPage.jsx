@@ -8,16 +8,16 @@ import Seo from '../components/Seo'
 import { ROUTE_SEO } from '../seo/seoConfig'
 
 const MODELS = [
-  ['bathroom', 'bathtub_001.glb'], ['bathroom', 'sink_001.glb'], ['bathroom', 'toilet_001.glb'],
+  ['bathroom', 'bathtub_001.glb'], ['bathroom', 'sink_001.glb', 'kitchen'], ['bathroom', 'toilet_001.glb'],
   ['bedroom', 'bedside_table_001.glb'], ['bedroom', 'bed_02.glb'], ['bedroom', 'desk_001.glb'], ['bedroom', 'ArmChair_01.glb'], ['bedroom', 'GothicBed_01.glb'], ['bedroom', 'modren_wooden_cabinet_01.glb'],
   ['dining_room', 'dining_chair_001.glb'], ['dining_room', 'dining_table_001.glb'], ['dining_room', 'sideboard_001.glb'],
   ['kitchen', 'cabinet_001.glb'], ['kitchen', 'kitchen_island_001.glb'], ['kitchen', 'refrigerator_001.glb'], ['kitchen', 'sink_001.glb'], ['kitchen', 'vintage_microwave_1.glb'],
   ['living_room', 'floor_lamp.glb'], ['living_room', 'ArmChair_01.glb'], ['living_room', 'CoffeeTable_01.glb'], ['living_room', 'modren_wooden_cabinet_01.glb'],
-].map(([category, file]) => ({
+].map(([category, file, modelCategory = category]) => ({
   category,
   file,
-  name: file.replace('.glb', '').replaceAll('_', ' '),
-  url: `/models/${category}__${file}`,
+  name: file === 'sink_001.glb' ? 'Freestanding Double-Basin Sink' : file.replace('.glb', '').replaceAll('_', ' '),
+  url: `/models/${modelCategory}__${file}`,
 }))
 
 function PreviewModel({ url }) {
@@ -141,7 +141,7 @@ export default function ModelGalleryPage() {
 
       <section className="model-grid">
         {visibleModels.map((model) => (
-          <article className="model-card" key={model.url}>
+          <article className="model-card" key={`${model.category}/${model.file}`}>
             <div className="model-preview">
               <ModelErrorBoundary>
                 <Suspense fallback={<div className="model-loading">Loading model...</div>}>

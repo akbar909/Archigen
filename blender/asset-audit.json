@@ -1,6 +1,6 @@
 {
   "counts": {
-    ".glb": 168,
+    ".glb": 167,
     ".gltf": 2,
     ".md": 1,
     ".orig": 1,
@@ -964,18 +964,6 @@
         "depth": 1.6756856013941221
       },
       "meshes": 3,
-      "skins": 0,
-      "animations": 0
-    },
-    {
-      "path": "assets/furniture/bathroom/vanities/sink_001.glb",
-      "sha256": "18675c3f661c3f193349b5c4153cf29c9800e3f3c68efed1ca2eebaebc121e0b",
-      "dimensions": {
-        "width": 0.5193873047828674,
-        "height": 0.5300353765487671,
-        "depth": 1.0037664771080017
-      },
-      "meshes": 1,
       "skins": 0,
       "animations": 0
     },

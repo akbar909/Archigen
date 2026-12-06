@@ -43,7 +43,6 @@ CATEGORY_DEFAULTS = {
 
 KNOWN_PRESETS: Dict[str, Dict[str, Any]] = {
     "bathtub_001": {"category": "bathtub", "room": "bathroom", "width": 1.75, "depth": 0.85, "height": 0.65},
-    "sink_001": {"category": "sink", "room": "bathroom", "width": 0.90, "depth": 0.55, "height": 0.85},
     "toilet_001": {"category": "toilet", "room": "bathroom", "width": 0.45, "depth": 0.70, "height": 0.80},
     "bed_02": {"category": "bed", "room": "bedroom", "width": 2.10, "depth": 2.20, "height": 1.10},
     "gothicbed_01": {"category": "bed", "room": "bedroom", "width": 1.80, "depth": 2.10, "height": 1.35},
@@ -152,12 +151,17 @@ def generate_all_metadata():
             full_path = os.path.join(root, f)
             rel_path = os.path.relpath(full_path, BLENDER_ROOT).replace("\\", "/")
             base_name = os.path.splitext(f)[0]
+            if rel_path == "assets/furniture/bathroom/vanities/sink_001.glb":
+                continue
 
-            asset_id = sanitize_id(base_name)
+            shared_sink = rel_path == "assets/furniture/kitchen/sink_001.glb"
+            asset_id = "sink_001_kitchen" if shared_sink else sanitize_id(base_name)
             if asset_id in seen_ids:
                 folder_tag = sanitize_id(os.path.basename(root))
                 asset_id = f"{asset_id}_{folder_tag}"
             seen_ids.add(asset_id)
+            if shared_sink and os.path.isfile(os.path.join(METADATA_DIR, f"{asset_id}.json")):
+                continue
 
             category, room, (width, depth, height) = infer_category_and_room(rel_path, f)
 
@@ -170,7 +174,7 @@ def generate_all_metadata():
 
             meta_content = {
                 "id": asset_id,
-                "name": human_name(base_name),
+                "name": "Freestanding Double-Basin Sink" if shared_sink else human_name(base_name),
                 "category": category,
                 "room": room,
                 "style": ["modern", "contemporary", "scandinavian"],

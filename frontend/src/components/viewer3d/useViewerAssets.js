@@ -3,7 +3,7 @@ import { fetchUploadedAssetCatalog } from '../../services'
 import { alignWallFurniture, ceilingMountedPosition, findRoomById, roomHasUpperFloor } from '../../utils/designEditing'
 import { furnitureCatalogAsset, mountWallFixture } from '../../utils/fixtureMounting'
 
-export default function useViewerAssets(design) {
+export default function useViewerAssets(design, loadCatalog = true) {
   const [uploadedAssets, setUploadedAssets] = useState([])
   const [assetCatalogReady, setAssetCatalogReady] = useState(false)
   const replaceUploadedAsset = useCallback((fresh) => {
@@ -12,6 +12,7 @@ export default function useViewerAssets(design) {
   }, [])
 
   useEffect(() => {
+    if (!loadCatalog) return undefined
     let cancelled = false
     fetchUploadedAssetCatalog()
       .then((data) => {
@@ -20,7 +21,7 @@ export default function useViewerAssets(design) {
       .catch(() => {})
       .finally(() => { if (!cancelled) setAssetCatalogReady(true) })
     return () => { cancelled = true }
-  }, [])
+  }, [loadCatalog])
 
   const hiddenBlenderFurnitureIds = useMemo(() => (
     Array.isArray(design?.deleted_furniture_ids) ? design.deleted_furniture_ids : []

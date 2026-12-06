@@ -361,7 +361,8 @@ class FurnitureCatalog:
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         data = json.load(f)
-                        if "id" in data and not data.get('is_template'):
+                        if ("id" in data and not data.get('is_template')
+                                and data.get("model_file") != "assets/furniture/bathroom/vanities/sink_001.glb"):
                             self.catalog[data["id"]] = data
                 except Exception as e:
                     print(f"[WARN] Failed to parse metadata file {fname}: {e}")
@@ -373,6 +374,8 @@ class FurnitureCatalog:
             if preferred_id in shower_ids and preferred_id in self.catalog:
                 return self.catalog[preferred_id]
             return next((self.catalog[asset_id] for asset_id in shower_ids if asset_id in self.catalog), None)
+        if preferred_id in {"sink_001", "bathroom_sink_001", "kitchen_sink_001"}:
+            preferred_id = "sink_001_kitchen"
         if preferred_id and preferred_id in self.catalog:
             return self.catalog[preferred_id]
 
@@ -429,6 +432,8 @@ class FurnitureCatalog:
         }
 
         normalized_cat = synonyms.get(cat_clean, cat_clean)
+        if normalized_cat == "sink":
+            return self.catalog.get("sink_001_kitchen")
 
         # 1. Exact match on category + room
         for item_id, meta in self.catalog.items():

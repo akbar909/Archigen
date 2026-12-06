@@ -77,7 +77,7 @@ The defaults are 24 hours per session, 5 project creations, 5 layout generations
 
 Schedule `flask --app app cleanup-guests` hourly from the backend directory with the production environment. This removes expired anonymous projects, their versions, and private model files. Accounts created with **Keep my guest projects** retain their data. The sample GLBs are bundled with the API image and serve only the two approved originals.
 
-The Guest Mode sidebar previews Juniper House (double-storey) and Cedar Court (single-storey). Rebuild their paired CAD plans and GLBs with `python -B images/_tools/build_guest_samples.py --blender "<path to Blender>"` from the repository root. Their design and model files are versioned separately from the thesis evidence fixtures.
+The Guest Mode sidebar previews Willow House (double-storey) and Maple House (single-storey). Rebuild their paired CAD plans and compressed GLBs with `python -B images/_tools/build_guest_samples.py --blender "<path to Blender>"` from the repository root. The GLBs use Draco geometry and embedded JPEG and PNG textures. The design and model files are versioned separately from the thesis evidence fixtures.
 
 ## Tests and documentation
 

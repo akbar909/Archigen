@@ -23,3 +23,9 @@ test('room names work without type metadata and unknown room types keep assets a
   assert.equal(isAssetRecommendedForRoom({ category: 'bed' }, { name: 'Guest Bathroom' }), false)
   assert.equal(isAssetRecommendedForRoom({ category: 'custom_asset' }, { type: 'custom_room' }), true)
 })
+
+test('the freestanding sink is recommended in kitchens and bathrooms', () => {
+  const sink = { id: 'sink_001_kitchen', category: 'sink', group: 'furniture' }
+  assert.equal(isAssetRecommendedForRoom(sink, { type: 'kitchen' }), true)
+  assert.equal(isAssetRecommendedForRoom(sink, { type: 'bathroom' }), true)
+})

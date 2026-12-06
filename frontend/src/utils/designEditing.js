@@ -19,7 +19,6 @@ export function furnitureCategory(item) {
     sofa_3seater: 'sofa',
     sofa_sectional: 'sofa',
     kitchen_counter: 'kitchen_island',
-    sink: raw.includes('bath') ? 'bathroom_sink' : 'kitchen_sink',
     bathroom_vanity: 'bathroom_sink',
   }
   return aliases[raw] || raw

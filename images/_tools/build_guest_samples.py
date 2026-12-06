@@ -17,12 +17,18 @@ from run_blender_integration import exported_nodes
 from utils.architectural_preflight import _door_clearance_boxes, _room_box, _rotated_footprint, validate_and_repair_design
 from utils.architectural_schema_v3 import validate_schema_v3
 from utils.blender_service import adapt_gemini_to_blender_layout
+from utils.layout_engine import ArchitecturalLayoutEngine
 
 
 PROJECTS = ROOT / "images" / "projects"
 SAMPLES = {
-    "single-storey": ("test_1_single_storey", "Cedar Court", "modern_minimalist", "01", (1.16, 1.52, .96)),
-    "double-storey": ("test_2_two_storey", "Juniper House", "contemporary", "02", (1.67, 2.72, .83)),
+    "single-storey": ("Maple House", "scandinavian", (12, 15), (
+        ("living_room", "dining_room", "kitchen", "bedroom", "bedroom", "bathroom"),
+    ), "01", (1.16, 1.52, .96)),
+    "double-storey": ("Willow House", "contemporary", (13, 17), (
+        ("living_room", "dining_room", "kitchen", "bathroom"),
+        ("bedroom", "bedroom", "bathroom", "study_room"),
+    ), "02", (1.67, 2.72, .83)),
 }
 
 
@@ -72,16 +78,16 @@ def available_position(floor, room, asset, category, dimensions, *, avoid_furnit
 
 
 def design_showcase(slug):
-    source, name, style, table, dining_dims = SAMPLES[slug]
-    design = json.loads((PROJECTS / source / "design.json").read_text(encoding="utf-8"))
-    design["project"].update(name=name, style=style)
-    design["style"] = style
-    if "house" in design:
-        design["house"]["style"] = style
-    design["roof"].update(type="parapet", height=.72, overhang=.12, material="concrete_slab")
-    design["architecture"] = {"layout_strategy": "central" if slug == "single-storey" else "mixed",
-                              "ceiling_color": "#EEE9DF"}
-    design["design_preferences"] = {"wall_material": "plaster", "exterior_color": "cream"}
+    name, style, plot, program, table, dining_dims = SAMPLES[slug]
+    design = ArchitecturalLayoutEngine(unit="meters").generate_layout({
+        "project_name": name, "style": style, "floors": len(program), "roof_type": "parapet",
+        "plot": {"width": plot[0], "depth": plot[1]}, "strict_floor_program": True,
+        "stair_placement": "dedicated", "rooms": [
+            {"id": f"r{level}_{index}", "type": kind, "floor": level}
+            for level, types in enumerate(program) for index, kind in enumerate(types)
+        ],
+    })
+    design["architecture"]["ceiling_color"] = "#EEE9DF"
     required = set()
 
     for floor in design["floors"]:
@@ -149,21 +155,27 @@ def build(slug, blender):
             [blender, "--background", "--factory-startup", "--python-exit-code", "1",
              "--python", str(ROOT / "blender" / "scripts" / "generate_house.py"),
              "--", "--input", str(temp / "input.json"), "--output", str(temp / "model.glb")],
-            env={**os.environ, "TEMP": directory, "TMP": directory, "TMPDIR": directory},
+            env={**os.environ, "TEMP": directory, "TMP": directory, "TMPDIR": directory,
+                 "ARCHIGEN_GUEST_SAMPLE": "1"},
             text=True, capture_output=True, timeout=600,
         )
         if process.returncode:
             raise RuntimeError(f"{slug}: Blender failed\n{process.stdout[-4000:]}\n{process.stderr[-2000:]}")
         nodes = exported_nodes(temp / "model.glb")
-        instances = {node.get("extras", {}).get("archgen_instance_id") for node in nodes}
-        if not set(layout["expected_inventory"]["furniture_ids"]) <= instances or not dining <= instances:
+        instances = {extras["archgen_instance_id"]: extras for node in nodes
+                     if (extras := node.get("extras", {})).get("archgen_instance_id")}
+        if not set(layout["expected_inventory"]["furniture_ids"]) <= instances.keys() or not dining <= instances.keys():
             raise ValueError(f"{slug}: the export lost reviewed furniture")
+        sinks = [item for item in design["furniture"] if item["category"] == "sink"]
+        if any(instances[item["id"]].get("archgen_id") != item["asset_id"]
+               or not instances[item["id"]].get("archgen_floor_clearance") for item in sinks):
+            raise ValueError(f"{slug}: a freestanding sink failed to export on the floor")
         if slug == "double-storey" and not any(node.get("extras", {}).get("archgen_stair_guard_for") for node in nodes):
             raise ValueError(f"{slug}: the export lost its upper stair guards")
         output.mkdir(exist_ok=True)
         (temp / "model.glb").replace(output / "model.glb")
         (output / "design.json").write_text(json.dumps(design, separators=(",", ":")) + "\n", encoding="utf-8")
-        print(f"{slug}: {len(instances - {None})} furniture instances, {len(nodes)} GLB nodes", flush=True)
+        print(f"{slug}: {len(instances)} furniture instances, {len(nodes)} GLB nodes", flush=True)
 
 
 if __name__ == "__main__":

@@ -305,7 +305,7 @@ class FurnitureMixin:
                     {
                         "id": f"sink_{rid}",
                         "asset": "kitchen_sink",
-                        "asset_id": "sink_001",
+                        "asset_id": "sink_001_kitchen",
                         "category": "sink",
                         "roomId": rid,
                         "room_id": rid,
@@ -354,7 +354,7 @@ class FurnitureMixin:
                     {
                         "id": f"vanity_{rid}",
                         "asset": "bathroom_sink",
-                        "asset_id": "sink_001",
+                        "asset_id": "sink_001_kitchen",
                         "category": "sink",
                         "roomId": rid,
                         "room_id": rid,

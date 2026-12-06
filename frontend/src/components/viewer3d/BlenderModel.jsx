@@ -535,6 +535,7 @@ export function BlenderHouseModel({
 
   const replacementItems = useMemo(
     () => {
+      if (preserveExportedFurniture) return []
       const suppressed = new Set(furnitureItems.flatMap((item) => item.suppressed_furniture_ids || []))
       return furnitureItems.filter((item) => item?.id && !suppressed.has(item.id)).map((item) => {
         if (isBrowserModel(item.model_path)) return item
@@ -553,7 +554,7 @@ export function BlenderHouseModel({
           mounting: asset.mounting }
       }).filter(Boolean)
     },
-    [furnitureItems, cloneBundle, uploadedAssets, rooms],
+    [furnitureItems, cloneBundle, uploadedAssets, rooms, preserveExportedFurniture],
   )
   const openingLayoutKey = JSON.stringify(canonicalOpenings(design))
   const openingRoots = useMemo(() => cloneBundle
@@ -561,8 +562,9 @@ export function BlenderHouseModel({
   const replacementKey = replacementItems.map((item) => item.id).sort().join('|')
 
   useEffect(() => {
-    if (!cloneBundle || !assetCatalogReady) return
-    if (!design) { setPreparedScene(cloneBundle); return }
+    if (!cloneBundle) return
+    if (!design || preserveExportedFurniture) { setPreparedScene(cloneBundle); return }
+    if (!assetCatalogReady) return
     let cancelled = false
     const pending = []
     const urlByKey = new Map(uploadedAssets.flatMap((asset) => [asset.s3_key, ...(asset.alias_s3_keys || [])].map((key) => [key, asset.url])))
@@ -645,7 +647,7 @@ export function BlenderHouseModel({
     })
     Promise.allSettled(pending).then(() => { if (!cancelled) setPreparedScene(cloneBundle) })
     return () => { cancelled = true }
-  }, [cloneBundle, design, uploadedAssets, rooms, assetCatalogReady])
+  }, [cloneBundle, design, uploadedAssets, rooms, assetCatalogReady, preserveExportedFurniture])
 
   const assetsSettled = replacementItems.every((item) =>
     Object.hasOwn(replacementReady, `${item.id}:${item.model_path}`))
@@ -675,7 +677,7 @@ export function BlenderHouseModel({
   }, [cloneBundle, hiddenFurnitureIds, replacementItems, replacementKey, furnitureItems, replacementReady, showRoof, preserveExportedFurniture])
 
   useEffect(() => {
-    if (!cloneBundle) return
+    if (!cloneBundle || preserveExportedFurniture) return
     furnitureItems.forEach((item) => {
       if (!item?.id || !item.client_edited_3d || item.model_path) return
       const root = cloneBundle.furnitureRoots.get(item.id)
@@ -696,7 +698,7 @@ export function BlenderHouseModel({
       }
       root.updateMatrixWorld(true)
     })
-  }, [cloneBundle, furnitureItems])
+  }, [cloneBundle, furnitureItems, preserveExportedFurniture])
 
   useEffect(() => {
     if (!selectedEntity?.id || selectedEntity.source !== 'blender' || !cloneBundle) return

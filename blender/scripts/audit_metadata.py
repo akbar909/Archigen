@@ -35,11 +35,11 @@ for path in sorted((ROOT / 'metadata').glob('*.json')):
 models = []
 wall_assets = []
 for model in inventory['models']:
-    asset_id = Path(model['path']).stem.lower()
+    entry = _entry(model['path'], 'local_audit')
+    asset_id = entry['asset_id'].lower() if entry else Path(model['path']).stem.lower()
     record = metadata.get(asset_id)
     if not record:
         issues.append({'path': model['path'], 'warning': 'No source metadata; catalog uses measured proportions and category defaults'})
-    entry = _entry(model['path'], 'local_audit')
     row = {'path': model['path'], 'has_metadata': bool(record), 'source_dimensions': model.get('dimensions'),
            'catalog_group': (entry or {}).get('group'), 'catalog_category': (entry or {}).get('category'),
            'effective_dimensions': (entry or {}).get('dimensions'), 'mounting': (entry or {}).get('mounting', {})}
