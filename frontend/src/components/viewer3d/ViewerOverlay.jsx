@@ -544,7 +544,7 @@ export default function ViewerOverlay({
               border: `1px solid ${isMouseLookLocked ? 'var(--accent)' : 'rgba(255, 255, 255, 0.15)'}`,
               borderRadius: 999,
               padding: '5px 11px',
-              color: isMouseLookLocked ? '#ffffff' : 'var(--text-primary)',
+              color: isMouseLookLocked ? 'var(--accent-ink)' : 'var(--text-primary)',
               fontSize: '0.74rem',
               fontWeight: 600,
               cursor: 'pointer',

@@ -142,6 +142,41 @@ class StairGeometryTests(unittest.TestCase):
         self.assertAlmostEqual(.93, left_stair["position"]["x"], places=2)
         self.assertEqual("left", left_stair["start_side"])
 
+    def test_generated_dedicated_stair_leaves_a_side_passage_on_both_storeys(self):
+        from utils.architectural_preflight import validate_and_repair_design
+        from utils.gemini import generate_home_design
+        from utils.wizard_constraints import build_wizard_layout_constraints
+
+        brief = {
+            "plot": {"width": 35, "length": 50, "unit": "ft", "floors": 2},
+            "rooms": [{"type": kind, "count": count, "floor": level} for kind, count, level in (
+                ("living_room", 1, 0), ("kitchen", 1, 0), ("dining_room", 1, 0),
+                ("bedroom", 2, 1), ("bathroom", 1, 1),
+            )],
+        }
+        design = generate_home_design(
+            "Design a modern house on a 35 x 50 ft north-facing plot with two floors.",
+            layout_constraints=build_wizard_layout_constraints(brief),
+        )
+        _, report = validate_and_repair_design(design)
+        self.assertFalse(report["critical_errors"], report["critical_errors"])
+        lower, upper = design["floors"]
+        stair, = lower["stairs"]
+        opening, = upper["stair_openings"]
+        self.assertEqual("dedicated", stair["placement"])
+        self.assertEqual("y", stair.get("run_axis", "y"))
+        clear_widths = []
+        for floor, obstruction in ((lower, stair), (upper, opening)):
+            host_id = stair["room_ids_by_level"][str(floor["level"])]
+            lobby = next(room for room in floor["rooms"] if room["id"] == host_id)
+            room_x = lobby["position"]["x"]
+            stair_x = obstruction["position"]["x"]
+            edge_allowance = .145 if floor["level"] else .10
+            left_gap = stair_x - room_x - edge_allowance
+            right_gap = room_x + lobby["dimensions"]["width"] - stair_x - obstruction["dimensions"]["width"] - edge_allowance
+            clear_widths.append((left_gap, right_gap))
+        self.assertGreaterEqual(max(min(side) for side in zip(*clear_widths)) + .001, .90, clear_widths)
+
     def test_prompt_generation_places_flights_and_keeps_approaches_clear(self):
         from utils.gemini import generate_home_design
 

@@ -143,6 +143,11 @@ AWS configuration is read from the current environment and then from `backend/ap
 
 After downloading an updated `worker_server.py`, the `/sync-assets` response sets `restart_required` to `true`. Restart the worker container to activate that file. When enabling worker-server sync on an existing worker for the first time, call `/sync-assets` twice: the first call installs the updated sync script, and the second places `worker_server.py` in `/app/blender/worker_server.py`.
 
+The worker image includes `toktx` for KTX2 texture compression. Deploy the
+frontend with KTX2 decoding before replacing the worker image. Existing GLBs
+still load, and builds on older workers use the original texture format until
+`toktx` is available. Rebuild a saved model to generate the compressed version.
+
 For timeout checks, captured Blender errors, missing glTF dependencies, and EC2
 update commands, see [worker troubleshooting](../docs/blender-worker-troubleshooting.md).
 

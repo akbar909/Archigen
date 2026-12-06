@@ -13,7 +13,7 @@ from utils.architectural_schema_v3 import (
     ft_to_m,
     m_to_ft,
 )
-from utils.stair_geometry import minimum_stair_dimensions, stair_approach_box
+from utils.stair_geometry import minimum_stair_dimensions, stair_approach_box, stair_side_passage_boxes
 from utils.compact_home_layout import plan_across_plot_stair, plan_compact_home, plan_compact_landing_home
 from utils.architectural_concepts import STRATEGIES, STYLE_PROFILES, design_similarity, normalize_style
 from utils.layout_concept_packing import pack_concept
@@ -224,6 +224,11 @@ class LayoutGenerationMixin:
         stair_placement = requirements.get("stair_placement", "auto")
         stair_type = requirements.get("stair_type", "u_shaped")
         access_depth = 1.35 if size_residential_rooms else 1.0
+        multiple_upper_bathrooms = [sum(room["type"] == "bathroom" for room in group) >= 2
+                                    for group in room_groups[1:]]
+        prefer_side_passage = (size_residential_rooms and requirements.get("strict_floor_program")
+                               and not requirements.get("room_dimensions") and stair_type == "u_shaped"
+                               and stair_placement != "integrated" and not any(multiple_upper_bathrooms))
         if floors_count > 1:
             # Reserve circulation before packing the occupied rooms. Searching
             # afterwards used to put the upper-floor void inside a bedroom.
@@ -245,12 +250,13 @@ class LayoutGenerationMixin:
                                 max(2.7, minimum["width"] + 0.9 + (access_depth if stair_type == "l_shaped" else 0)),
                                 minimum["depth"] + access_depth * (2 if stair_type == "straight" else 1) + 0.6,
                             )}
-                elif level > 0 and sum(room["type"] == "bathroom" for room in group) >= 2:
+                elif prefer_side_passage or (level > 0 and multiple_upper_bathrooms[level - 1]):
+                    lobby_width = 3.50 if prefer_side_passage else 3.60
                     for room in group:
                         if room["type"] == "stair_lobby":
                             # Leave a side route to the shared hall beyond the
                             # void and the rear flight, including wall faces.
-                            room["raw"] = {**room["raw"], "stair_lobby_minimum": (3.60, 4.7)}
+                            room["raw"] = {**room["raw"], "stair_lobby_minimum": (lobby_width, 4.7)}
         compact_plan = None
         if compact_landing:
             compact_plan = plan_compact_landing_home(self, room_groups, bldg_w, bldg_d, sb_left, sb_front, floor_h, orientation)
@@ -302,6 +308,7 @@ class LayoutGenerationMixin:
             rooms_by_level, sb_left, sb_front, bldg_w, bldg_d, floor_h,
             access_depth=access_depth, stair_type=stair_type, placement=stair_placement,
             entry_side=orientation if integrated_host_band else None, prefer_wall=prefer_stair_wall,
+            prefer_side_passage=prefer_side_passage,
         ) if floors_count > 1 else None
         if compact_plan and stair_core:
             stair_core.setdefault("placement", "dedicated")
@@ -310,7 +317,7 @@ class LayoutGenerationMixin:
                 for level, rooms in enumerate(rooms_by_level[1:], 1):
                     add_upper_gallery(self, rooms, stair_core, level)
             size_rooms(rooms_by_level, stair_core, orientation, conservative=floors_count == 1 and not strategy,
-                       requested=requirements.get("room_dimensions") or ())
+                       requested=requirements.get("room_dimensions") or (), preserve_stair_side_passage=prefer_side_passage)
         elif not compact_plan and any(len(shared_bathrooms(rooms)) >= 2 for rooms in rooms_by_level[1:]):
             # Retain automatic sizing on the fallback for floors whose shared
             # bathrooms would otherwise span a whole packing band.
@@ -815,6 +822,7 @@ class LayoutGenerationMixin:
         placement: str = "auto",
         entry_side: Optional[str] = None,
         prefer_wall: bool = False,
+        prefer_side_passage: bool = False,
     ) -> Dict[str, Any]:
         """Find one clear vertical core contained inside a room on every floor."""
         minimum = minimum_stair_dimensions(stair_type, rise=floor_height, clear_width=1.0)
@@ -826,6 +834,7 @@ class LayoutGenerationMixin:
         stair = {
             "position": {"x": 0.0, "y": 0.0, "z": 0.0},
             "dimensions": {"width": stair_w, "depth": stair_d, "height": floor_height},
+            "opening_dimensions": {"width": stair_w + opening_clearance, "depth": stair_d + opening_clearance},
             "type": stair_type,
             "steps": minimum["steps"],
             "clear_width": minimum["clear_width"],
@@ -847,12 +856,13 @@ class LayoutGenerationMixin:
         def right_edge(room):
             return float(room["position"]["x"]) + float(room["dimensions"]["width"])
 
-        if prefer_wall:
+        if prefer_wall or prefer_side_passage:
             # Sample the exact offset from either wall as well as the grid.
-            for room in rooms_by_level[0]:
-                if room.get("type") in host_types:
-                    x_positions.add(round(float(room["position"]["x"]) + margin, 2))
-                    x_positions.add(round(right_edge(room) - stair_w - margin, 2))
+            for rooms in rooms_by_level if prefer_side_passage else rooms_by_level[:1]:
+                for room in rooms:
+                    if room.get("type") in host_types:
+                        x_positions.add(round(float(room["position"]["x"]) + margin, 2))
+                        x_positions.add(round(right_edge(room) - stair_w - margin, 2))
         for x in sorted(x_positions):
             if not min_x - .001 <= x <= max_x + .001:
                 continue
@@ -891,6 +901,13 @@ class LayoutGenerationMixin:
                     cross_penalty = (x - sb_left if entry_side and stair_type == "straight" else
                                      abs((x + stair_w / 2) - (sb_left + bldg_w / 2))) * .05
                     score = (use_penalty * 10 + front_penalty + cross_penalty,)
+                    if prefer_side_passage:
+                        left_deficit, right_deficit = 0, 0
+                        for level, room in enumerate(containing):
+                            left, right = stair_side_passage_boxes(stair, upper=level > 0)
+                            left_deficit = max(left_deficit, float(room["position"]["x"]) - x - left[0])
+                            right_deficit = max(right_deficit, x + right[2] - right_edge(room))
+                        score = (round(min(left_deficit, right_deficit), 3), *score)
                     if prefer_wall:
                         # The climb starts on the ground floor. Put that flight
                         # beside its host wall and keep the return on the open side.
@@ -918,7 +935,6 @@ class LayoutGenerationMixin:
             **stair,
             **start_side,
             "position": {"x": stair_x, "y": stair_y, "z": 0.0},
-            "opening_dimensions": {"width": stair_w + opening_clearance, "depth": stair_d + opening_clearance},
             "opening_clearance": opening_clearance,
             "configuration": stair_type,
             "placement": "integrated" if placement == "integrated" else "dedicated",

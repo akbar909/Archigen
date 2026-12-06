@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { Monitor, Smartphone } from 'lucide-react'
 import HeroSection from '../components/landing/HeroSection'
 import LandingFooter from '../components/landing/LandingFooter'
 import LandingNavbar from '../components/landing/LandingNavbar'
@@ -20,6 +21,29 @@ export default function LandingPage() {
       <main>
         <HeroSection />
         <WorkflowTimeline />
+
+        <section className="landing-container landing-walkthrough" id="walkthrough-guide" aria-labelledby="walkthrough-guide-title">
+          <h2 id="walkthrough-guide-title">Explore a home in Walkthrough</h2>
+          <p>Open a 3D model and choose <strong>Walkthrough</strong> from the view menu.</p>
+          <div className="landing-walkthrough-controls">
+            <div>
+              <h3><Monitor size={20} aria-hidden="true" /> Desktop</h3>
+              <ul>
+                <li>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to walk.</li>
+                <li>Click and drag to look around. Press <kbd>Ctrl</kbd> to turn on Mouse Look and <kbd>Esc</kbd> to release the pointer.</li>
+                <li>Scroll the mouse wheel to zoom.</li>
+              </ul>
+            </div>
+            <div>
+              <h3><Smartphone size={20} aria-hidden="true" /> Phone or tablet</h3>
+              <ul>
+                <li>Drag the on-screen joystick to walk.</li>
+                <li>Drag on the model with one finger to look around.</li>
+                <li>Pinch with two fingers to zoom.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
         <div className="landing-container">
           <section className="landing-cta" aria-labelledby="landing-cta-title">

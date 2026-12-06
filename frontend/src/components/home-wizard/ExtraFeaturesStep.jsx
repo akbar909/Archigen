@@ -9,6 +9,7 @@ export default function ExtraFeaturesStep({
 }) {
   const toggleFeature = (featureId) => {
     const newFeatures = { ...features, [featureId]: !features[featureId] }
+    if (featureId === 'entrance_gate') delete newFeatures.boundary_wall
     onChange({ features: newFeatures, featureConfigs, specialRequirements })
   }
 
@@ -47,9 +48,10 @@ export default function ExtraFeaturesStep({
                       : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.06] hover:text-white'
                   }`}
                   onClick={() => toggleFeature(feat.id)}
+                  aria-pressed={isEnabled}
                 >
                   <span className="text-xl">{feat.icon}</span>
-                  <span className="text-[11px] font-semibold leading-tight line-clamp-1">{feat.label}</span>
+                  <span className="text-[11px] font-semibold leading-tight">{feat.label}</span>
                   {isEnabled && (
                     <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-black text-[9px] font-black flex items-center justify-center">
                       ✓

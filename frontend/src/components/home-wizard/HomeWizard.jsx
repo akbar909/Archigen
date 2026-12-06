@@ -166,11 +166,14 @@ export default function HomeWizard({
     try {
       const prompt = buildPromptFromWizard(wizardState)
       const style = getStyleFromWizard(wizardState)
+      const wizard = wizardState.features.entrance_gate
+        ? { ...wizardState, features: { ...wizardState.features, boundary_wall: true } }
+        : wizardState
 
       // Send the original selections alongside the readable prompt. Floors,
       // room quantities and floor assignments are architectural constraints;
       // they must not depend on prose parsing or an LLM interpretation.
-      await onGenerate({ prompt, style, timeout: 120, wizard: wizardState })
+      await onGenerate({ prompt, style, timeout: 120, wizard })
     } catch {
       // Error handled by store
     } finally {
@@ -182,9 +185,9 @@ export default function HomeWizard({
   const effectiveLoading = loading || isGenerating
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#0d0d0d] overflow-hidden text-[#ececec] select-none">
+    <div className="flex flex-col h-full w-full bg-surface overflow-hidden text-[var(--text-primary)] select-none">
       {/* Top Header */}
-      <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/[0.08] bg-[#141414]">
+      <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-white/[0.08] bg-ink">
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-sm flex-shrink-0">

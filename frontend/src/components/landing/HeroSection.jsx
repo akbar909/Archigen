@@ -50,7 +50,10 @@ export default function HeroSection() {
             Describe your home or start with the Design Wizard. Edit the generated floor plan,
             then build a furnished 3D model you can walk through.
           </p>
-          <Link className="landing-button landing-button-primary landing-hero-cta" to="/app">Open design studio</Link>
+          <div className="landing-hero-cta">
+            <Link className="landing-button landing-button-primary" to="/app">Open design studio</Link>
+            <a className="landing-button landing-button-secondary" href="#walkthrough-guide">Walkthrough controls</a>
+          </div>
         </div>
 
         <figure className="landing-project" id="project-preview" aria-labelledby="landing-project-title">

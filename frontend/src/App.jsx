@@ -62,7 +62,7 @@ function App() {
             fontFamily: 'Inter, sans-serif',
             boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
           },
-          success: { iconTheme: { primary: '#10a37f', secondary: 'white' } },
+          success: { iconTheme: { primary: 'var(--accent)', secondary: 'var(--accent-ink)' } },
           error: { iconTheme: { primary: '#ef4444', secondary: 'white' } },
         }}
       />

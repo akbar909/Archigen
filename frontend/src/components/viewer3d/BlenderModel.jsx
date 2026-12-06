@@ -2,6 +2,10 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
+import basisJsUrl from 'three/examples/jsm/libs/basis/basis_transcoder.js?url'
+import basisWasmUrl from 'three/examples/jsm/libs/basis/basis_transcoder.wasm?url'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
 import { canApplyAccentColor, prepareAssetModel } from '../../utils/assetModel'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -15,6 +19,23 @@ import { roomFloorMeshInfo } from '../../utils/roomFloorDetection'
 
 // Enable Draco decompression via local WASM decoders or Google CDN fallback
 const DRACO_DECODER_PATH = '/draco/gltf/'
+let houseTextureLoader
+
+function configureHouseTextures(loader, renderer) {
+  if (!houseTextureLoader) {
+    const manager = new THREE.LoadingManager()
+    const decoderFiles = new Map([
+      ['basis_transcoder.js', basisJsUrl],
+      ['basis_transcoder.wasm', basisWasmUrl],
+    ])
+    manager.setURLModifier(url => decoderFiles.get(url) ?? url)
+    const hasTouchPointer = window.matchMedia('(pointer: coarse)').matches
+    houseTextureLoader = new KTX2Loader(manager)
+      .setWorkerLimit(hasTouchPointer ? 1 : 2)
+      .detectSupport(renderer)
+  }
+  loader.setKTX2Loader(houseTextureLoader)
+}
 
 // Only self-contained GLB files are safe to load from signed S3 URLs.
 const isBrowserModel = (path) => (
@@ -232,8 +253,8 @@ export function BlenderHouseModel({
   onSelectEntity,
   onSelectionObjectReady,
 }) {
-  // Pass DRACO_DECODER_PATH so Draco-compressed GLB meshes are decoded efficiently via WebAssembly
-  const { scene } = useGLTF(url, DRACO_DECODER_PATH)
+  const renderer = useThree(state => state.gl)
+  const { scene } = useGLTF(url, DRACO_DECODER_PATH, true, loader => configureHouseTextures(loader, renderer))
   const [replacementReady, setReplacementReady] = useState({})
   const [initialContentReady, setInitialContentReady] = useState(false)
 
@@ -819,13 +840,6 @@ export function BlenderHouseModel({
     </group>
     </>
   )
-}
-
-// Preload utility for snappy scene loads with Draco decoder support
-BlenderHouseModel.preload = (url) => {
-  if (url) {
-    useGLTF.preload(url, DRACO_DECODER_PATH)
-  }
 }
 
 BlenderHouseModel.clear = (url) => {

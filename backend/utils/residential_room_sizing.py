@@ -2,7 +2,7 @@
 
 from utils.architectural_concepts import enclosed_voids, rectangle_cover, room_rect
 from utils.architectural_schema_v3 import MIN_ROOM_DIMENSIONS
-from utils.stair_geometry import stair_approach_box
+from utils.stair_geometry import stair_approach_box, stair_side_passage_boxes
 
 
 # Finished room proportions for ordinary residential programs, in metres.
@@ -138,7 +138,8 @@ def add_upper_gallery(engine, rooms, stair, level):
     rooms.append(gallery)
 
 
-def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested=(), room_types=None):
+def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested=(), room_types=None,
+               preserve_stair_side_passage=False):
     """Trim outer room edges and leave unused land outside the footprint."""
     boxes_by_level = [[room_rect(room) for room in rooms] for rooms in rooms_by_level]
     explicit = {}
@@ -184,6 +185,9 @@ def size_rooms(rooms_by_level, stair, orientation, conservative=False, requested
                     zones.append(stair_approach_box(stair))
                 if level > 0:
                     zones.append(stair_approach_box(stair, upper=True))
+                if preserve_stair_side_passage and stair.get("run_axis", "y") == "y":
+                    zones.extend(zone for zone in stair_side_passage_boxes(stair, upper=level > 0)
+                                 if box[0] <= zone[0]+.001 and zone[2] <= box[2]+.001)
                 required = (
                     max(box[0], min(zone[0] for zone in zones) - .12),
                     max(box[1], min(zone[1] for zone in zones) - .12),
