@@ -1,8 +1,11 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import Seo from '../components/Seo'
+import { ROUTE_SEO } from '../seo/seoConfig'
 
 const MODELS = [
   ['bathroom', 'bathtub_001.glb'], ['bathroom', 'sink_001.glb'], ['bathroom', 'toilet_001.glb'],
@@ -103,9 +106,14 @@ export default function ModelGalleryPage() {
 
   return (
     <main className="model-gallery">
+      <Seo {...ROUTE_SEO.models} />
+      <nav aria-label="Gallery navigation" className="max-w-[1440px] mx-auto mb-6 flex items-center justify-between gap-4 text-sm text-[var(--text-secondary)]">
+        <Link to="/" className="hover:text-[var(--accent)] transition-colors">← Back to ArchiGen</Link>
+        <Link to="/app" className="hover:text-[var(--accent)] transition-colors">Open design studio →</Link>
+      </nav>
       <header className="gallery-header">
         <div>
-          <p className="gallery-kicker">ArchGen / asset laboratory</p>
+          <p className="gallery-kicker">ArchiGen / asset laboratory</p>
           <h1>Model test gallery</h1>
           <p className="gallery-description">Inspect every browser-ready furniture asset before adding it to a generated house.</p>
         </div>

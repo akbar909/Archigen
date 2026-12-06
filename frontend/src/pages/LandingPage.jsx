@@ -5,6 +5,8 @@ import HeroSection from '../components/landing/HeroSection'
 import LandingFooter from '../components/landing/LandingFooter'
 import LandingNavbar from '../components/landing/LandingNavbar'
 import WorkflowTimeline from '../components/landing/WorkflowTimeline'
+import Seo from '../components/Seo'
+import { ROUTE_SEO } from '../seo/seoConfig'
 import './landing.css'
 
 export default function LandingPage() {
@@ -16,6 +18,7 @@ export default function LandingPage() {
 
   return (
     <div className="landing" id="top">
+      <Seo {...ROUTE_SEO.home} />
       <LandingNavbar />
 
       <main>

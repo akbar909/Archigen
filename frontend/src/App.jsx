@@ -33,7 +33,8 @@ function ProtectedRoute({ children, adminOnly = false }) {
   return children
 }
 
-function App() {
+// eslint-disable-next-line react/prop-types
+function App({ modelsElement = null }) {
   const guestExpires = useAuthStore(state => state.user?.role === 'guest' ? state.user.expires_at : null)
   useEffect(() => {
     if (!guestExpires) return undefined
@@ -75,9 +76,11 @@ function App() {
         <Route
           path="/models"
           element={
-            <Suspense fallback={<p className="grid min-h-screen place-items-center" role="status">Loading models…</p>}>
-              <ModelGalleryPage />
-            </Suspense>
+            modelsElement || (
+              <Suspense fallback={<p className="grid min-h-screen place-items-center" role="status">Loading models…</p>}>
+                <ModelGalleryPage />
+              </Suspense>
+            )
           }
         />
 

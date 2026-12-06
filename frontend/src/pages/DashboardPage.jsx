@@ -12,6 +12,8 @@ import { DEFAULT_WIZARD_STATE } from '../components/home-wizard/wizard-constants
 import { useAuthStore, useProjectStore } from '../store'
 import { MessageCircle, Sparkles, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import Seo from '../components/Seo'
+import { ROUTE_SEO } from '../seo/seoConfig'
 import { openGuestSample, previewGuestSample } from '../services/authService'
 import { getApiErrorMessage } from '../services'
 
@@ -175,11 +177,6 @@ export default function DashboardPage() {
     return () => window.removeEventListener('beforeunload', warnBeforeUnload)
   }, [isDirty])
 
-  const hasGeneratedAnyDesign = useMemo(() => {
-    if (design) return true
-    return projects.some((project) => Array.isArray(project.versions) && project.versions.length > 0)
-  }, [design, projects])
-
   const handleGenerate = async (params) => {
     const result = await generate({ ...params, isGuest })
     if (result?.projectId && result?.versionId) {
@@ -214,6 +211,10 @@ export default function DashboardPage() {
 
   return (
     <div className={`app-shell ${design || samplePreview ? 'has-design' : ''} ${chatOpen ? 'chat-open' : ''}`}>
+      <Seo
+        {...ROUTE_SEO.workspace}
+        title={activeProject?.name ? `${activeProject.name} | ArchiGen Studio` : ROUTE_SEO.workspace.title}
+      />
       {/* Sidebar */}
       <Sidebar onOpenSample={isGuest ? exploreSample : undefined} activeSample={sampleSlug} loadingSample={loadingSample}
         onNewVersion={async (targetProjectId) => {
@@ -378,7 +379,6 @@ export default function DashboardPage() {
             onOpenWizard={handleOpenWizard}
             loading={loading}
             disabled={false}
-            showQuickPrompts={!hasGeneratedAnyDesign}
           />
           </section>
           </>

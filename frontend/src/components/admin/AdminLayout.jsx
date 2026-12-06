@@ -3,6 +3,8 @@ import { Outlet } from 'react-router-dom'
 import { Menu, PanelLeft } from 'lucide-react'
 import AdminSidebar from './AdminSidebar'
 import AdminLoader from './AdminLoader'
+import Seo from '../Seo'
+import { ROUTE_SEO } from '../../seo/seoConfig'
 import './admin.css'
 
 export default function AdminLayout() {
@@ -11,6 +13,7 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-layout">
+      <Seo {...ROUTE_SEO.admin} />
       <div className={`sidebar-overlay ${mobileOpen ? 'active' : ''}`} onClick={() => setMobileOpen(false)} />
       <AdminSidebar
         collapsed={collapsed}

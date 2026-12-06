@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '../store'
+import Seo from '../components/Seo'
+import { ROUTE_SEO } from '../seo/seoConfig'
 
 export default function AuthPage() {
-  const [isRegister, setIsRegister] = useState(() => new URLSearchParams(window.location.search).get('mode') === 'signup')
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const [isRegister, setIsRegister] = useState(() => searchParams.get('mode') === 'signup')
   const [keepGuest, setKeepGuest] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
   const redirectParam = searchParams.get('redirect')
   const redirectTarget = redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/app'
   const { isAuthed, user, login, register } = useAuthStore()
@@ -46,6 +48,7 @@ export default function AuthPage() {
 
   return (
     <div className="auth-page">
+      <Seo {...ROUTE_SEO.auth} />
       {/* Nav */}
       <nav className="auth-page-nav">
         <button
@@ -65,13 +68,13 @@ export default function AuthPage() {
       </nav>
 
       {/* Body */}
-      <div className="auth-body">
+      <main className="auth-body">
         <div className="auth-card fade-up">
           {/* Header */}
           <div>
-            <div className="auth-card-title">
+            <h1 className="auth-card-title">
               {isRegister ? 'Create your account' : 'Welcome back'}
-            </div>
+            </h1>
             <div className="auth-card-sub">
               {isRegister
                 ? 'Start designing architectural spaces with AI'
@@ -173,7 +176,7 @@ export default function AuthPage() {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

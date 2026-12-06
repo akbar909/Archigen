@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /projects/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /auth
+Disallow: /api/
+
+Sitemap: https://archigen-fyp.vercel.app/sitemap.xml
