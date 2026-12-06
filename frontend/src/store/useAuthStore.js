@@ -26,6 +26,7 @@ export function isTokenValid(token) {
 }
 
 const getInitialToken = () => {
+  if (typeof localStorage === 'undefined') return null
   const token = localStorage.getItem('archigen_token')
   if (!token) return null
   if (!isTokenValid(token)) {
@@ -37,6 +38,7 @@ const getInitialToken = () => {
 }
 
 const getInitialUser = () => {
+  if (typeof localStorage === 'undefined') return null
   const token = getInitialToken()
   if (!token) return null
   const stored = localStorage.getItem('archigen_user')

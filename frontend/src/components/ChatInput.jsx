@@ -27,21 +27,13 @@ const STYLE_CATEGORIES = [
   { id: 'coastal', label: 'Coastal', icon: Waves },
 ]
 
-const QUICK_PROMPTS = [
-  'Cozy 2-bedroom loft with open living area',
-  '5-bedroom coastal villa with breezeways',
-  'Modern penthouse with rooftop terrace',
-  'Compact smart home with modular rooms',
-  'Mediterranean villa with inner courtyard',
-]
-
 const GENERATION_MODELS = [
   { id: 'gemini', label: 'Gemini', icon: Sparkles },
   { id: 'deepseek', label: 'DeepSeek', icon: Cpu },
   { id: 'ollama', label: 'Ollama Local', icon: Monitor },
 ]
 
-export default function ChatInput({ onSend, onOpenWizard, loading, disabled, showQuickPrompts = true }) {
+export default function ChatInput({ onSend, onOpenWizard, loading, disabled }) {
   const [prompt, setPrompt] = useState('')
   const [style, setStyle] = useState('modern')
   const [provider, setProvider] = useState('gemini')
@@ -135,22 +127,6 @@ export default function ChatInput({ onSend, onOpenWizard, loading, disabled, sho
 
   return (
     <div className="input-wrapper">
-      {/* Quick prompt suggestions */}
-      {showQuickPrompts && (
-        <div className="quick-prompts">
-          {QUICK_PROMPTS.map((qp) => (
-            <button
-              key={qp}
-              type="button"
-              className="quick-prompt-btn"
-              onClick={() => setPrompt(qp)}
-            >
-              {qp}
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* Main input container */}
       <div className="input-container">
         <textarea
