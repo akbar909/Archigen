@@ -1,0 +1,33 @@
+{
+  "author": "Rob Tuytel",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_yellow_plaster_wall.jpg": "5e67931012314b632569864200881850b67337360059f995e487f94f594c9353",
+    "assets/textures/walls/ph_yellow_plaster_wall_normal.jpg": "785d8a69535fbae8c38aa80f086c3963f22fbff014638b122368bd7b0aa491ee",
+    "assets/textures/walls/ph_yellow_plaster_wall_roughness.jpg": "1c534787eede81e59ad95914dc872f3da65545eaa0bc5eb43079cf0f11ead8dc"
+  },
+  "format": "jpg",
+  "id": "ph_yellow_plaster_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Yellow Plaster",
+  "polycount": null,
+  "provider_id": "yellow_plaster",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/yellow_plaster",
+  "style": [],
+  "tags": [
+    "yellow",
+    "plastered",
+    "worn",
+    "scratched",
+    "smooth",
+    "concrete",
+    "cement",
+    "moss"
+  ],
+  "texture_file": "assets/textures/walls/ph_yellow_plaster_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/yellow_plaster.png?width=256&height=256&format=webp&v=ef09e8c3"
+}

@@ -1,0 +1,32 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_exterior_wall_cladding_wall.jpg": "7c6d0907ae3be0cd80ba6eacbaa7f51510c42374d5216b1bde77ea558fd069b8",
+    "assets/textures/walls/ph_exterior_wall_cladding_wall_normal.jpg": "d1e06331276c16604eaeb38901299d226d4fdd440602a6cd92b5cc1f12f55e01",
+    "assets/textures/walls/ph_exterior_wall_cladding_wall_roughness.jpg": "494ec29e9ed16458cda2aa87ab6d4dc049a2dd613d3491dce82137bffaa6e742"
+  },
+  "format": "jpg",
+  "id": "ph_exterior_wall_cladding_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Exterior Wall Cladding",
+  "polycount": null,
+  "provider_id": "exterior_wall_cladding",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/exterior_wall_cladding",
+  "style": [],
+  "tags": [
+    "exterior",
+    "cladding",
+    "wall",
+    "brick",
+    "faux brick",
+    "outdoor facade",
+    "building facade"
+  ],
+  "texture_file": "assets/textures/walls/ph_exterior_wall_cladding_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/exterior_wall_cladding.png?width=256&height=256&format=webp&v=7b588a4e"
+}

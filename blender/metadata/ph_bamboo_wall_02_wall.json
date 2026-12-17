@@ -1,0 +1,36 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_bamboo_wall_02_wall.jpg": "a8475d8d68441e18418e6480fa6b5e70032f9509d0cdeb47b98373c37020bc80",
+    "assets/textures/walls/ph_bamboo_wall_02_wall_normal.jpg": "0087470b853bdbd0fcc43062da3ec3bda20382cd924ff8e1bf0b88c529adad45",
+    "assets/textures/walls/ph_bamboo_wall_02_wall_roughness.jpg": "ad78966b5e837f75e87bb057686b5b4273a874e68176830728c8bf2e0c02e276"
+  },
+  "format": "jpg",
+  "id": "ph_bamboo_wall_02_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Bamboo Wall 02",
+  "polycount": null,
+  "provider_id": "bamboo_wall_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/bamboo_wall_02",
+  "style": [],
+  "tags": [
+    "wood",
+    "raw",
+    "bamboo",
+    "wood wall",
+    "wooden",
+    "culm",
+    "bamboo culm",
+    "bamboo pole",
+    "bamboo texture",
+    "organic",
+    "paneling"
+  ],
+  "texture_file": "assets/textures/walls/ph_bamboo_wall_02_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/bamboo_wall_02.png?width=256&height=256&format=webp&v=17e3595a"
+}

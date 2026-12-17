@@ -1,0 +1,32 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_wood_plank_wall_wall.jpg": "680a9959d3f805254e00b3ce9adaffb7b01dccbe84f3e89379bb5f91a116ada5",
+    "assets/textures/walls/ph_wood_plank_wall_wall_normal.jpg": "c0745689b801cd8fa296ed9badf0643cda2f9328ef310636c993cf3c3c413196",
+    "assets/textures/walls/ph_wood_plank_wall_wall_roughness.jpg": "11f02759e2e5f49c9963848ea537a7e020661c4913b734e6be7a432e23b75210"
+  },
+  "format": "jpg",
+  "id": "ph_wood_plank_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Wood Plank Wall",
+  "polycount": null,
+  "provider_id": "wood_plank_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wood_plank_wall",
+  "style": [],
+  "tags": [
+    "planks",
+    "varnished",
+    "dusty",
+    "dirty",
+    "brown",
+    "wood",
+    "cabin"
+  ],
+  "texture_file": "assets/textures/walls/ph_wood_plank_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wood_plank_wall.png?width=256&height=256&format=webp&v=91fbdaf7"
+}

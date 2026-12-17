@@ -1,0 +1,37 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_brick_wall_10_wall.jpg": "6acfca2cecd9861f0531b7bc2179c8ca74c9f8535f53166de676af40f2e8f6df",
+    "assets/textures/walls/ph_brick_wall_10_wall_normal.jpg": "8aa54a734885d7e3a3630629580b63c76418af4af1474fec599f06aa5508d037",
+    "assets/textures/walls/ph_brick_wall_10_wall_roughness.jpg": "d40091cb6cab36af994eda403f5a30abc67ea23cec00b8edbb34b1d38f292fee"
+  },
+  "format": "jpg",
+  "id": "ph_brick_wall_10_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Brick Wall 10",
+  "polycount": null,
+  "provider_id": "brick_wall_10",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/brick_wall_10",
+  "style": [],
+  "tags": [
+    "brick",
+    "bricks",
+    "wall",
+    "brick wall",
+    "dark",
+    "weathered",
+    "walling",
+    "rough surface",
+    "exterior wall",
+    "weather-beaten",
+    "dark brick",
+    "exposed brick"
+  ],
+  "texture_file": "assets/textures/walls/ph_brick_wall_10_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brick_wall_10.png?width=256&height=256&format=webp&v=b5a39200"
+}

@@ -1,0 +1,35 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_brick_wall_12_wall.jpg": "91b76b1542ef8f65636e656ced4ddf7f678dcac339e33dce097c9a22f19517d0",
+    "assets/textures/walls/ph_brick_wall_12_wall_normal.jpg": "d891aadead0643b086bb0ca45a405ad38d2d2ec17871eec1df44407aba940840",
+    "assets/textures/walls/ph_brick_wall_12_wall_roughness.jpg": "958c5a6d7837c8c664f11b5951b460bcf88cdf675b2b5393fe7e690ee0e11e7b"
+  },
+  "format": "jpg",
+  "id": "ph_brick_wall_12_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Brick Wall 12",
+  "polycount": null,
+  "provider_id": "brick_wall_12",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/brick_wall_12",
+  "style": [],
+  "tags": [
+    "rough",
+    "brick",
+    "wall",
+    "brick wall",
+    "coarse",
+    "outdoor",
+    "walling",
+    "masonry",
+    "bricks",
+    "exterior"
+  ],
+  "texture_file": "assets/textures/walls/ph_brick_wall_12_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brick_wall_12.png?width=256&height=256&format=webp&v=14e61e6f"
+}

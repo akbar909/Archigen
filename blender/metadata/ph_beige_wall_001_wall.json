@@ -1,0 +1,31 @@
+{
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_beige_wall_001_wall.jpg": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+    "assets/textures/walls/ph_beige_wall_001_wall_normal.jpg": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+    "assets/textures/walls/ph_beige_wall_001_wall_roughness.jpg": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60"
+  },
+  "format": "jpg",
+  "id": "ph_beige_wall_001_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Beige Wall 001",
+  "polycount": null,
+  "provider_id": "beige_wall_001",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/beige_wall_001",
+  "style": [],
+  "tags": [
+    "beige",
+    "painted",
+    "smooth",
+    "suburb",
+    "house",
+    "home"
+  ],
+  "texture_file": "assets/textures/walls/ph_beige_wall_001_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/beige_wall_001.png?width=256&height=256&format=webp&v=3c72ed3c"
+}

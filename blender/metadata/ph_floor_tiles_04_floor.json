@@ -1,0 +1,35 @@
+{
+  "author": "Rob Tuytel",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_floor_tiles_04_floor.jpg": "064fafb57de6f00d3d8f3b643a6a342c681a53949120b67608d31a54eceac88e",
+    "assets/textures/floors/ph_floor_tiles_04_floor_normal.jpg": "983fbdca6e45fef2a1941b172029080c6ba233be8505bfb73ff49d0c3e628a1e",
+    "assets/textures/floors/ph_floor_tiles_04_floor_roughness.jpg": "bfcb98250d7da42bd89c0a53b66f8c1facabe4ddac68b6c4c8efd500686fdd46"
+  },
+  "format": "jpg",
+  "id": "ph_floor_tiles_04_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Floor Tiles 04",
+  "polycount": null,
+  "provider_id": "floor_tiles_04",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/floor_tiles_04",
+  "style": [],
+  "tags": [
+    "tiles",
+    "floor",
+    "stone blocks",
+    "uneven",
+    "smooth finish",
+    "square",
+    "marble",
+    "masonry",
+    "cracked",
+    "grout lines"
+  ],
+  "texture_file": "assets/textures/floors/ph_floor_tiles_04_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floor_tiles_04.png?width=256&height=256&format=webp&v=6a11cc9d"
+}

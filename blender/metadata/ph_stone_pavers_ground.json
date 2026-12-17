@@ -1,0 +1,36 @@
+{
+  "author": "Amal Kumar",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_stone_pavers_ground.jpg": "1e13349b9b6f956ba6ec8bf5443addde1ad31813879bf646918e7943684bba25",
+    "assets/textures/grounds/ph_stone_pavers_ground_normal.jpg": "b06868bf171c9ffdaee50d08ee65ce8b36cb660ea772d711095a47890ee81deb",
+    "assets/textures/grounds/ph_stone_pavers_ground_roughness.jpg": "801a4bb6878e9584c3b56fc7eb06c4ba96a424b642560832868cc244d8724528"
+  },
+  "format": "jpg",
+  "id": "ph_stone_pavers_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Stone Pavers",
+  "polycount": null,
+  "provider_id": "stone_pavers",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/stone_pavers",
+  "style": [],
+  "tags": [
+    "pavers",
+    "concrete",
+    "cracked",
+    "rough",
+    "coarse",
+    "weathered",
+    "stone",
+    "stonework",
+    "timeworn",
+    "cracks",
+    "paving"
+  ],
+  "texture_file": "assets/textures/grounds/ph_stone_pavers_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/stone_pavers.png?width=256&height=256&format=webp&v=759c1eba"
+}

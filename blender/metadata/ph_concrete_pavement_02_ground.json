@@ -1,0 +1,36 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_concrete_pavement_02_ground.jpg": "e129ee6b59b6ed7f65b4c4c5ba9eb583d13d040ec26bef5d5d4e0080fe342e7a",
+    "assets/textures/grounds/ph_concrete_pavement_02_ground_normal.jpg": "26c09320b3373da7f55edb8165562f16d36c07161c9c715787a09daf5910450c",
+    "assets/textures/grounds/ph_concrete_pavement_02_ground_roughness.jpg": "966ee3d1a6d343e5e72d5536fde7c04ecd32e6e95efc879a102effc527f5b679"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_pavement_02_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Pavement 02",
+  "polycount": null,
+  "provider_id": "concrete_pavement_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_pavement_02",
+  "style": [],
+  "tags": [
+    "concrete",
+    "sidewalk",
+    "urban",
+    "city",
+    "pavement",
+    "street",
+    "cityscape",
+    "infrastructure",
+    "walkway",
+    "sidewalk texture",
+    "footpath"
+  ],
+  "texture_file": "assets/textures/grounds/ph_concrete_pavement_02_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_pavement_02.png?width=256&height=256&format=webp&v=20819352"
+}

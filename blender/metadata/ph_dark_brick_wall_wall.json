@@ -1,0 +1,32 @@
+{
+  "author": "Dario Barresi, Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_dark_brick_wall_wall.jpg": "5ec2718d497fadae9492d0b6977a1de3f0867c9ccbf65a835f9bbe48d632a228",
+    "assets/textures/walls/ph_dark_brick_wall_wall_normal.jpg": "89b4b43655f87ca41734021986ff6261b41e624108eeb17ac24ea67593cb5858",
+    "assets/textures/walls/ph_dark_brick_wall_wall_roughness.jpg": "b9184270464510cef4ca62d7c7eadab54a470f57892a504165a4c2a230d4ff57"
+  },
+  "format": "jpg",
+  "id": "ph_dark_brick_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Dark Brick Wall",
+  "polycount": null,
+  "provider_id": "dark_brick_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/dark_brick_wall",
+  "style": [],
+  "tags": [
+    "rough",
+    "uneven",
+    "wall",
+    "dry",
+    "bricks",
+    "brick",
+    "dark"
+  ],
+  "texture_file": "assets/textures/walls/ph_dark_brick_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dark_brick_wall.png?width=256&height=256&format=webp&v=66ed9ca9"
+}

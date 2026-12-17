@@ -1,0 +1,32 @@
+{
+  "author": "Dario Barresi, Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_slab_tiles_floor.jpg": "e92e60c242e6de1c758419ff04eae005524a09ca0ea4e574fd911586a35e796c",
+    "assets/textures/floors/ph_slab_tiles_floor_normal.jpg": "5b22a5800d9ecf607c9287cb2b7cb2fc845d76101b407829dbfe72f0a6307705",
+    "assets/textures/floors/ph_slab_tiles_floor_roughness.jpg": "e0d0d17112b36d233a7ba5e72171638f840e0abc5a25fdfd0d9eedcab961dcf0"
+  },
+  "format": "jpg",
+  "id": "ph_slab_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Slab Tiles",
+  "polycount": null,
+  "provider_id": "slab_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/slab_tiles",
+  "style": [],
+  "tags": [
+    "flat",
+    "rocks",
+    "smooth",
+    "floor",
+    "stone",
+    "slates",
+    "tiles"
+  ],
+  "texture_file": "assets/textures/floors/ph_slab_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/slab_tiles.png?width=256&height=256&format=webp&v=575c51ba"
+}

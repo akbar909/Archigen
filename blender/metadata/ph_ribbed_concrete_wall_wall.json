@@ -1,0 +1,34 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_ribbed_concrete_wall_wall.jpg": "1614a17791bcc2f0f4267e9687a96c05464670b54117ff347ea72345d75dc94c",
+    "assets/textures/walls/ph_ribbed_concrete_wall_wall_normal.jpg": "df4ae879e5c07e8b3fbed6ceca8dfa14d874a2f8929149f782e5476a49ef5493",
+    "assets/textures/walls/ph_ribbed_concrete_wall_wall_roughness.jpg": "ffdf53f5b043a347357b39e05bd1ec7a1a9a9a6b7939721beb9ed85f8f220001"
+  },
+  "format": "jpg",
+  "id": "ph_ribbed_concrete_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Ribbed Concrete Wall",
+  "polycount": null,
+  "provider_id": "ribbed_concrete_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/ribbed_concrete_wall",
+  "style": [],
+  "tags": [
+    "grooved",
+    "outdoor",
+    "patterned",
+    "patterned concrete",
+    "urban",
+    "vertical lines",
+    "rough concrete",
+    "gritty",
+    "wall"
+  ],
+  "texture_file": "assets/textures/walls/ph_ribbed_concrete_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ribbed_concrete_wall.png?width=256&height=256&format=webp&v=b4a54402"
+}

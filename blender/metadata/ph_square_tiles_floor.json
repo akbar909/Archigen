@@ -1,0 +1,38 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_square_tiles_floor.jpg": "4112faaa94887f6a1d940ebadcc96d9fc1c7aa4ba16f0a236ffe0363e75d3610",
+    "assets/textures/floors/ph_square_tiles_floor_normal.jpg": "eaae39f88374f97e831c1fb24b2fa4c4c3dcdd64e2a706b337a0f8f37fbd45ce",
+    "assets/textures/floors/ph_square_tiles_floor_roughness.jpg": "18587f70fb591f6b02d0d25ec5924a0d19fda186547dfaa78bbd2df3392cd53e"
+  },
+  "format": "jpg",
+  "id": "ph_square_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Square Tiles",
+  "polycount": null,
+  "provider_id": "square_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/square_tiles",
+  "style": [],
+  "tags": [
+    "rough",
+    "sidewalk",
+    "station",
+    "urban",
+    "pavers",
+    "patterned",
+    "city",
+    "pavement patterned",
+    "sidewalk texture",
+    "handmade",
+    "tiles",
+    "square",
+    "walkway"
+  ],
+  "texture_file": "assets/textures/floors/ph_square_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/square_tiles.png?width=256&height=256&format=webp&v=dd624ba3"
+}

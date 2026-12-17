@@ -1,0 +1,29 @@
+{
+  "author": "Rob Tuytel",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_cobblestone_color_ground.jpg": "bcd48286399ad7f5f5690a5b42147e564bc438ba9dd368e4df4999a727914a2a",
+    "assets/textures/grounds/ph_cobblestone_color_ground_normal.jpg": "77f2e4e16726c29a48d855f717c9cd49c3f987d7c0f91114408d30e593bb3a45",
+    "assets/textures/grounds/ph_cobblestone_color_ground_roughness.jpg": "b26f669c56a50505a3be90e93d8e307d1774dc6d49781798e36888adfdfb9475"
+  },
+  "format": "jpg",
+  "id": "ph_cobblestone_color_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Cobblestone Color",
+  "polycount": null,
+  "provider_id": "cobblestone_color",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/cobblestone_color",
+  "style": [],
+  "tags": [
+    "cobblestone",
+    "old",
+    "moss",
+    "pavement"
+  ],
+  "texture_file": "assets/textures/grounds/ph_cobblestone_color_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/cobblestone_color.png?width=256&height=256&format=webp&v=bf0d4a38"
+}

@@ -1,0 +1,37 @@
+{
+  "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_plank_flooring_floor.jpg": "878c8c3f38ff06a34a59fb38141cedfe9e0b15541179fa1a8e86bec9bfd58209",
+    "assets/textures/floors/ph_plank_flooring_floor_normal.jpg": "e63c4c529f0a4b296a24bd1b6b253bcfb8bfdcfe4f7a4127191af74e691e0e2e",
+    "assets/textures/floors/ph_plank_flooring_floor_roughness.jpg": "c18aa6beb5649a51beed6aaf79ff29f22bfb895d00b750b13ce71bb836f23ad7"
+  },
+  "format": "jpg",
+  "id": "ph_plank_flooring_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plank Flooring",
+  "polycount": null,
+  "provider_id": "plank_flooring",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plank_flooring",
+  "style": [],
+  "tags": [
+    "brown",
+    "worn",
+    "dirty",
+    "stained",
+    "damaged",
+    "smooth",
+    "scratched",
+    "floor",
+    "wood",
+    "chipped",
+    "varnished",
+    "flat"
+  ],
+  "texture_file": "assets/textures/floors/ph_plank_flooring_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plank_flooring.png?width=256&height=256&format=webp&v=7eae4be9"
+}

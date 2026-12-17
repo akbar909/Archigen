@@ -1,0 +1,40 @@
+{
+  "author": "Vibrant Nordic",
+  "canonical_yaw_offset_deg": 0,
+  "category": "armchair",
+  "depth": 0.98656,
+  "files": {
+    "assets/furniture/living_room/armchairs/ph_modern_arm_chair_01.glb": "d5f27836cd8869fc4cb30f286ff4ca28ea61e9a7143a6902bd0cf703f30e5a20"
+  },
+  "format": "glb",
+  "height": 1.02285,
+  "id": "ph_modern_arm_chair_01",
+  "imported_yaw_deg": 0,
+  "kind": "model",
+  "license": "CC0",
+  "model_file": "assets/furniture/living_room/armchairs/ph_modern_arm_chair_01.glb",
+  "name": "Modern Arm Chair 01",
+  "polycount": 8916,
+  "provider_id": "modern_arm_chair_01",
+  "room": "living_room",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/modern_arm_chair_01",
+  "style": [
+    "contemporary",
+    "modern"
+  ],
+  "tags": [
+    "wood",
+    "leather",
+    "fancy",
+    "modern",
+    "chair",
+    "contemporary",
+    "wooden",
+    "lounge"
+  ],
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modern_arm_chair_01.png?width=256&height=256&format=webp&v=f0268ac6",
+  "triangles": 8916,
+  "width": 0.82034
+}

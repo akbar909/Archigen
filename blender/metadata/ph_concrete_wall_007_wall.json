@@ -1,0 +1,43 @@
+{
+  "author": "Dario Barresi, Rico Cilliers, Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_concrete_wall_007_wall.jpg": "1a5ff668a66e147d9fb795d8407ca67a144a1ca010779a5b8386137a4917a086",
+    "assets/textures/walls/ph_concrete_wall_007_wall_normal.jpg": "cccb1841908ced8b89b65b5de97c1926f717dab63a14559264703a99639c291f",
+    "assets/textures/walls/ph_concrete_wall_007_wall_roughness.jpg": "5de46a478cbcb4cf4851be9b1dc4a58609c580e498fe758a6959119d45e7a5cb"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_wall_007_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Wall 007",
+  "polycount": null,
+  "provider_id": "concrete_wall_007",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_wall_007",
+  "style": [],
+  "tags": [
+    "rough",
+    "old",
+    "weathered",
+    "wall",
+    "worn",
+    "damaged",
+    "chipped",
+    "discolored",
+    "cracked",
+    "stained",
+    "dirty",
+    "dry",
+    "plaster",
+    "scratched",
+    "concrete",
+    "plastered",
+    "cement",
+    "grey"
+  ],
+  "texture_file": "assets/textures/walls/ph_concrete_wall_007_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_wall_007.png?width=256&height=256&format=webp&v=eac7f867"
+}

@@ -1,0 +1,42 @@
+{
+  "author": "Amal Kumar",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_patterned_concrete_pavers_ground.jpg": "0738df63d1f4825ee718dd4cc1ee443dd6d7a0015ea8fb9e89304f5447b94027",
+    "assets/textures/grounds/ph_patterned_concrete_pavers_ground_normal.jpg": "c7380253a42a950dc22736e2f14b31782d2ebf0f610649e5dc810d2d64aa1431",
+    "assets/textures/grounds/ph_patterned_concrete_pavers_ground_roughness.jpg": "df1be3e4ae32ae47785a8e381ef8d3206623315c605dd9d893dd4ea71c04fee9"
+  },
+  "format": "jpg",
+  "id": "ph_patterned_concrete_pavers_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patterned Concrete Pavers",
+  "polycount": null,
+  "provider_id": "patterned_concrete_pavers",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patterned_concrete_pavers",
+  "style": [],
+  "tags": [
+    "interlocking",
+    "pavement",
+    "pavers",
+    "city",
+    "concrete",
+    "sidewalk",
+    "cement",
+    "paving",
+    "cemented floor",
+    "pavement patterned",
+    "floor",
+    "urban",
+    "outdoor",
+    "synthetic",
+    "stamped concrete",
+    "walkway",
+    "pattern"
+  ],
+  "texture_file": "assets/textures/grounds/ph_patterned_concrete_pavers_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patterned_concrete_pavers.png?width=256&height=256&format=webp&v=290b95f1"
+}

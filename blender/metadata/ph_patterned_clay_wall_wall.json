@@ -1,0 +1,36 @@
+{
+  "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_patterned_clay_wall_wall.jpg": "2119560776b8f3dee4083a6961a7888b83849a2e96b597522811a65285f9e2be",
+    "assets/textures/walls/ph_patterned_clay_wall_wall_normal.jpg": "f75c76b67fc0cc8434ab8e6b0af9a3bfbfb51f9d95dcfc322b694d03da97fa8d",
+    "assets/textures/walls/ph_patterned_clay_wall_wall_roughness.jpg": "529a5f25c08dbb5d103af191a0a0d45b87aeb00d0b92f8022659e67a1138a00f"
+  },
+  "format": "jpg",
+  "id": "ph_patterned_clay_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patterned Clay Wall",
+  "polycount": null,
+  "provider_id": "patterned_clay_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patterned_clay_wall",
+  "style": [],
+  "tags": [
+    "uneven",
+    "weathered",
+    "damaged",
+    "cracked",
+    "worn",
+    "discolored",
+    "chipped",
+    "stained",
+    "dry",
+    "wall",
+    "brown"
+  ],
+  "texture_file": "assets/textures/walls/ph_patterned_clay_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patterned_clay_wall.png?width=256&height=256&format=webp&v=1d56672b"
+}

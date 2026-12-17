@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archigen · Review imports</title>
+<style>
+body{margin:4vw;background:#f5f4ed;color:#143932;font:16px/1.5 system-ui}
+nav{position:sticky;top:0;padding:16px 0;background:#f5f4ed;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(212px,100%),1fr));gap:16px}
+article{background:white;padding:16px;border-radius:14px;overflow-wrap:anywhere}
+article:has(:checked){outline:3px solid #157963}
+label{cursor:pointer}img{width:100%;object-fit:contain;height:160px}
+small,b{display:block}a{color:#176857;font-size:.86em}
+button,input{padding:10px 14px;font:inherit;border:1px solid #acbcb5;border-radius:8px}
+button{background:#145547;color:white;cursor:pointer}button:disabled{opacity:.5}
+</style>
+<h1>Review imports</h1>
+<p>CC0 assets from <a href="https://polyhaven.com/our-api">Poly Haven</a>. Check the scale and front view on the source page before approval. Only thumbnails load here.</p>
+<p>Save your selection as <b>approved.json</b> in the project folder, then run <code>backend\.venv\Scripts\python.exe blender/scripts/import_polyhaven.py --approved approved.json</code> in PowerShell. Cloud publication is optional.</p>
+<nav><input type="search" placeholder="Search room, category or name" aria-label="Search assets">
+<output></output><button disabled>Save approved IDs</button></nav>
+<main><!--cards--></main>
+<script>
+const search=document.querySelector('input'), save=document.querySelector('button')
+const cards=[...document.querySelectorAll('article')]
+const ids=()=>[...document.querySelectorAll(':checked')].map(el=>el.value)
+function update(){
+  for(const card of cards)card.hidden=!search.value.toLowerCase().split(/\s+/).every(word=>card.textContent.toLowerCase().includes(word))
+  document.querySelector('output').textContent=cards.filter(c=>!c.hidden).length+' results · '+ids().length+' selected'
+  save.disabled=!ids().length
+}
+document.addEventListener('input',update)
+save.onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(ids(),null,2)],{type:'application/json'}))
+  a.download='approved.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+update()
+</script>
+</html>

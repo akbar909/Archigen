@@ -1,0 +1,41 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_concrete_tiles_floor.jpg": "9a27af696bf55f65dca0c99c1add9c6c785b7d74fa9e6ec81013218776edef9d",
+    "assets/textures/floors/ph_concrete_tiles_floor_normal.jpg": "c2abce5a979e77540dd954f07cee7f577b4ff1d481563ebcb5bb9541ef24e33f",
+    "assets/textures/floors/ph_concrete_tiles_floor_roughness.jpg": "63533c6837bf2e53c14be2a25c4353970821b70b6ad9c26287a9fd6fb7b9c252"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Tiles",
+  "polycount": null,
+  "provider_id": "concrete_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_tiles",
+  "style": [],
+  "tags": [
+    "rough",
+    "old",
+    "weathered",
+    "concrete",
+    "pattern",
+    "pavement patterned",
+    "coarse",
+    "outdoor flooring",
+    "urban",
+    "outdoor",
+    "exterior",
+    "cement",
+    "pavers",
+    "stamped concrete",
+    "patterned",
+    "worndown"
+  ],
+  "texture_file": "assets/textures/floors/ph_concrete_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_tiles.png?width=256&height=256&format=webp&v=2e5d1e8d"
+}

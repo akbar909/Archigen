@@ -64,6 +64,17 @@ function ThumbnailAsset({ entry, modelUrl, onCapture }) {
 }
 
 export default function ModelThumbnail({ entry }) {
+  const [broken, setBroken] = useState(null)
+  if (entry.thumbnail_url && broken !== entry.thumbnail_url) {
+    return <span className="editor-model-preview">
+      <img loading="lazy" src={entry.thumbnail_url} alt="" onError={() => setBroken(entry.thumbnail_url)}
+        style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    </span>
+  }
+  return <RenderedThumbnail entry={entry} />
+}
+
+function RenderedThumbnail({ entry }) {
   const containerRef = useRef(null)
   const key = `${String(entry?.model_path || '').split('?')[0]}:${assetYawOffset(entry)}:${entry?.canonical_pitch_offset_deg || 0}`
   const [image, setImage] = useState(() => previews.get(key))

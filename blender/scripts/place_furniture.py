@@ -361,7 +361,7 @@ class FurnitureCatalog:
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         data = json.load(f)
-                        if ("id" in data and not data.get('is_template')
+                        if ("id" in data and not data.get('is_template') and data.get("kind") != "texture"
                                 and data.get("model_file") != "assets/furniture/bathroom/vanities/sink_001.glb"):
                             self.catalog[data["id"]] = data
                 except Exception as e:

@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import re
 from functools import lru_cache
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
 from time import monotonic
@@ -23,7 +25,7 @@ METADATA_ROOT = BLENDER_ROOT / "metadata"
 # sibling buffers/textures that do not inherit the parent object's signed URL.
 MODEL_EXTENSIONS = {".glb"}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-_INVENTORY_TTL_SECONDS = 300
+_INVENTORY_TTL_SECONDS = 60
 _FAILURE_RETRY_SECONDS = 60
 _inventory_lock = Lock()
 _inventory_keys: list[str] = []
@@ -149,6 +151,10 @@ def _classification(relative_key: str) -> tuple[str, str]:
         return "floor_overlay", "rug"
     if key.startswith("furniture/outdoor/"):
         return "ground_decor", "outdoor"
+    if key.startswith("decorations/plants_greenery/ph_"):
+        return "furniture", "plant"
+    if key.startswith("lighting/table_lamps/ph_"):
+        return "furniture", "table_lamp"
 
     mappings = (
         ("dining_chairs/", "dining_chair"), ("dining_tables/", "dining_table"),
@@ -191,7 +197,64 @@ def _metadata_by_id() -> dict[str, dict[str, Any]]:
     return result
 
 
-def _entry(key: str, source: str) -> dict[str, Any] | None:
+@lru_cache(maxsize=1024)
+def _published_record(bucket, key):
+    # The selective publisher never overwrites an existing ID.
+    body = get_s3_client(catalog=True).get_object(Bucket=bucket, Key=key)["Body"]
+    try:
+        return json.loads(body.read(65536))
+    finally:
+        body.close()
+
+
+def _read_import(key, source):
+    try:
+        if source == "s3":
+            return _published_record(AWS_S3_BUCKET, key)
+        return json.loads((METADATA_ROOT / Path(key).name).read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"[WARN] Unavailable import {key}: {exc}")
+        return None
+
+
+def _imports(keys, source):
+    """Expose only complete bundles, never individual PBR helper maps."""
+    inventory = set(keys)
+    result = {}
+    records = [key for key in keys if re.fullmatch(r"assets/metadata/ph_[a-z0-9_-]+\.json", key)]
+    if source == "s3" and len(records) > 1:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            values = list(pool.map(lambda key: _read_import(key, source), records))
+    else:
+        values = [_read_import(key, source) for key in records]
+    for key, meta in zip(records, values):
+        if not isinstance(meta, dict):
+            continue
+        ident = Path(key).stem
+        try:
+            if (meta["id"] != ident or meta["source"] != "Poly Haven" or not meta.get("room")
+                    or not meta.get("source_url") or meta["kind"] not in {"model", "texture"}):
+                continue
+            if meta["kind"] == "model":
+                main = meta["model_file"]
+                files = {main}
+                if not main.endswith("/" + ident + ".glb"):
+                    continue
+                if not all(0 < float(meta[k]) < 12 for k in ("width", "depth", "height")):
+                    continue
+            else:
+                main = meta["texture_file"]
+                if not main.endswith("/" + ident + ".jpg"):
+                    continue
+                files = {main, main[:-4] + "_normal.jpg", main[:-4] + "_roughness.jpg"}
+            if files <= inventory and files == set(meta["files"]) and _classification(main[7:])[1] == meta["category"]:
+                result[ident] = meta
+        except Exception as exc:
+            print(f"[WARN] Skipping invalid or unavailable import {ident}: {exc}")
+    return result
+
+
+def _entry(key: str, source: str, imports=None) -> dict[str, Any] | None:
     normalized = key.replace("\\", "/").lstrip("/")
     relative = normalized[len("assets/"):] if normalized.startswith("assets/") else normalized
     if relative.lower() == RETIRED_SINK_PATH:
@@ -207,7 +270,12 @@ def _entry(key: str, source: str) -> dict[str, Any] | None:
         asset_id = FREESTANDING_SINK_ID
     if asset_id.lower() in RETIRED_ASSET_IDS:
         return None
-    metadata = _metadata_by_id().get(asset_id.lower(), {})
+    if asset_id.startswith("ph_"):
+        metadata = (imports or {}).get(asset_id)
+        if not metadata or key not in metadata["files"]:
+            return None
+    else:
+        metadata = _metadata_by_id().get(asset_id.lower(), {})
     mounting = metadata.get('mounting', {})
     if group == 'wall_decor' and mounting.get('surface') in {'floor', 'tabletop'}:
         group = 'furniture'
@@ -259,7 +327,12 @@ def _entry(key: str, source: str) -> dict[str, Any] | None:
         "relative_path": relative,
         "dimensions": dimensions,
         "source": source,
-        "content_hash": _local_texture_hash(relative) if suffix in IMAGE_EXTENSIONS else audit.get('sha256'),
+        "content_hash": metadata.get("files", {}).get(key) or (
+            _local_texture_hash(relative) if suffix in IMAGE_EXTENSIONS else audit.get('sha256')),
+        **({"provider": "Poly Haven", "source_url": metadata["source_url"],
+            "author": metadata.get("author"), "license": "CC0",
+            "room": metadata["room"], "style": metadata.get("style", []),
+            "preview": metadata.get("thumbnail_url", "")} if asset_id.startswith("ph_") else {}),
         "canonical_yaw_offset_deg": yaw,
         "canonical_pitch_offset_deg": pitch,
         "mounting": mounting,
@@ -316,14 +389,16 @@ def _local_keys() -> list[str]:
 def list_uploaded_assets() -> tuple[list[dict[str, Any]], str]:
     """Return actual S3 inventory, falling back to its synchronized local cache."""
     try:
-        keys = _s3_keys()
+        keys = [] if os.getenv("ARCHIGEN_LOCAL_ASSETS") == "1" else _s3_keys()
     except Exception as exc:
         print(f"[WARN] Failed to list S3 asset catalog: {exc}")
         keys = []
     source = "s3" if keys else "local_sync"
     if not keys:
         keys = _local_keys()
-    raw_entries = [entry for key in keys if (entry := _entry(key, source))]
+        keys.extend("assets/metadata/" + p.name for p in METADATA_ROOT.glob("ph_*.json"))
+    imports = _imports(keys, source)
+    raw_entries = [entry for key in keys if (entry := _entry(key, source, imports))]
     # The repaired arched window is bundled with the app, including deployments
     # whose uploaded inventory still contains the mislabeled castle-door file.
     arch_key = "assets/architecture/windows/arched/arched_window_01.glb"
@@ -352,6 +427,51 @@ def list_uploaded_assets() -> tuple[list[dict[str, Any]], str]:
     entries = list(unique.values())
     entries.sort(key=lambda item: (item["group"], item["category"], item["name"]))
     return entries, source
+
+
+def select_imported_furniture(design, style):
+    """Fill only freshly generated slots, keeping the solver's collision envelope."""
+    entries, _ = list_uploaded_assets()
+    models = [e for e in entries if e.get("provider") == "Poly Haven" and e["group"] == "furniture"]
+    if not models:
+        return
+    rooms = {r.get("id"): r.get("type") for floor in [design, *(design.get("floors") or [])]
+             if isinstance(floor, dict) for r in floor.get("rooms") or [] if isinstance(r, dict)}
+    defaults = {"sofa_01_4k", "CoffeeTable_01", "ArmChair_01", "bed_02", "bedside_table_001",
+                "wardrobe_modern_01", "refrigerator_001", "toilet_001", "dining_table_001",
+                "dining_chair_001", "desk_001", "office_chair_01"}
+    for parent, key in _furniture_containers(design):
+        if key != "furniture":
+            continue
+        for item in parent.get(key) or []:
+            if not isinstance(item, dict) or any(item.get(k) for k in (
+                "client_edited_3d", "s3_key", "model_id", "preferred_id", "wall_mounted", "model_path"
+            )) or item.get("placement_hint") in ("user_exact", "wall_exact"):
+                continue
+            category = item.get("category") or item.get("asset")
+            if item.get("asset_id") and item["asset_id"] != category and item["asset_id"] not in defaults:
+                continue
+            room = rooms.get(item.get("room_id") or item.get("roomId")) or parent.get("type")
+            room = {"drawing_room": "living_room", "master_bedroom": "bedroom"}.get(room, room)
+            slot = item.get("dimensions") or {}
+            scores = []
+            for model in models:
+                if model["category"] != category or model["room"] not in (room, "general"):
+                    continue
+                if model["style"] and style not in model["style"]:
+                    continue
+                try:
+                    ratios = [model["dimensions"][k] / float(slot[k]) for k in ("width", "depth", "height")]
+                except (KeyError, ValueError, TypeError, ZeroDivisionError):
+                    continue
+                if not all(.60 <= ratio <= 1.01 for ratio in ratios[:2]) or not .60 <= ratios[2] <= 1.20:
+                    continue
+                # Stable variety across rooms without moving furniture or changing saved designs.
+                tie = hashlib.sha256(f"{room}/{item.get('room_id')}/{model['id']}".encode()).hexdigest()
+                scores.append((not model["style"], round(sum(abs(1-r) for r in ratios), 1), tie, model["id"]))
+            if scores:
+                item["asset_id"] = min(scores)[-1]
+                item["s3_key"] = next(m["s3_key"] for m in models if m["id"] == item["asset_id"])
 
 
 def browser_url(entry: dict[str, Any], local_url: str) -> str:

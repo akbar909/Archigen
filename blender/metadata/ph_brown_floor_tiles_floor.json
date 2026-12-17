@@ -1,0 +1,36 @@
+{
+  "author": "Rob Tuytel",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_brown_floor_tiles_floor.jpg": "64a5e4af8521883fb82a2e17971f785bfedcbb55bc14fa2d339bc806cbea61b6",
+    "assets/textures/floors/ph_brown_floor_tiles_floor_normal.jpg": "d492f802a76c6335dfbed96a1089c88c0143783d19bd9a660cae36b9967f1f4d",
+    "assets/textures/floors/ph_brown_floor_tiles_floor_roughness.jpg": "5824c9c38c8c863b6ce8d58b114c43a33bf7e789020bb55567f526692ace65a0"
+  },
+  "format": "jpg",
+  "id": "ph_brown_floor_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Brown Floor Tilles",
+  "polycount": null,
+  "provider_id": "brown_floor_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/brown_floor_tiles",
+  "style": [],
+  "tags": [
+    "tiles",
+    "ceramic",
+    "square",
+    "outdoor flooring",
+    "flat",
+    "continuous",
+    "consistent",
+    "brown",
+    "terracotta",
+    "grout lines",
+    "grid pattern"
+  ],
+  "texture_file": "assets/textures/floors/ph_brown_floor_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brown_floor_tiles.png?width=256&height=256&format=webp&v=7f8b0617"
+}

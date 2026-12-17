@@ -1,0 +1,38 @@
+{
+  "author": "Rob Tuytel",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_floor_tiles_09_floor.jpg": "a0108d3cbe9a3fab9f0e3e7e52258aba10594aac5976f5c0e2402018b98b2b27",
+    "assets/textures/floors/ph_floor_tiles_09_floor_normal.jpg": "2fb0ce0988eb3c298a9ef7890b2b2877258373e118224b4e3a8aa688e9614f19",
+    "assets/textures/floors/ph_floor_tiles_09_floor_roughness.jpg": "2601f383e1634e11cb9d6e31b7436cd4d7013e997670100a2860bb361fba62b9"
+  },
+  "format": "jpg",
+  "id": "ph_floor_tiles_09_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Floor Tiles 09",
+  "polycount": null,
+  "provider_id": "floor_tiles_09",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/floor_tiles_09",
+  "style": [],
+  "tags": [
+    "regular",
+    "square",
+    "pavement",
+    "soviet",
+    "sidewalk texture",
+    "concrete",
+    "concrete tiles",
+    "grid pattern",
+    "grid",
+    "dirty",
+    "rough",
+    "uneven",
+    "urban"
+  ],
+  "texture_file": "assets/textures/floors/ph_floor_tiles_09_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floor_tiles_09.png?width=256&height=256&format=webp&v=c386dca0"
+}

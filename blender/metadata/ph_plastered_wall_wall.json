@@ -1,0 +1,35 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_plastered_wall_wall.jpg": "73312ebb6eabc8e0a55addd8a82a8924bcd1e717b9488a887cc77f14b6ea554e",
+    "assets/textures/walls/ph_plastered_wall_wall_normal.jpg": "504e1f7baf4b68714c64b6670e7954bebe99efe31c49f7ce5a2089e4b76023b5",
+    "assets/textures/walls/ph_plastered_wall_wall_roughness.jpg": "844aaa32fda1130262ad8a50084aec7bd5ebce272c8af5e6ba076734beedcd66"
+  },
+  "format": "jpg",
+  "id": "ph_plastered_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plastered Wall",
+  "polycount": null,
+  "provider_id": "plastered_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plastered_wall",
+  "style": [],
+  "tags": [
+    "rough",
+    "concrete",
+    "discolored",
+    "damaged",
+    "scratched",
+    "plaster",
+    "plastered",
+    "exterior",
+    "worn",
+    "chipped"
+  ],
+  "texture_file": "assets/textures/walls/ph_plastered_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastered_wall.png?width=256&height=256&format=webp&v=46157bad"
+}

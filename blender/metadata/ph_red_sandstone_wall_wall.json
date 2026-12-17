@@ -1,0 +1,41 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_red_sandstone_wall_wall.jpg": "0b4baed4fa6357aa61c498b5425f46ed771d112270dc54cb7a7343a52f33a6ff",
+    "assets/textures/walls/ph_red_sandstone_wall_wall_normal.jpg": "c7c1a1b7571bfda4fba36f1b93977620633e88188f35e70e86147cdfe486d16e",
+    "assets/textures/walls/ph_red_sandstone_wall_wall_roughness.jpg": "a265e67d3c6454d1b2c77fe641d38964075747b1e26cbd9714729f86f6b87421"
+  },
+  "format": "jpg",
+  "id": "ph_red_sandstone_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Red Sandstone Wall",
+  "polycount": null,
+  "provider_id": "red_sandstone_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/red_sandstone_wall",
+  "style": [],
+  "tags": [
+    "rough",
+    "uneven",
+    "old",
+    "weathered",
+    "wall",
+    "worn",
+    "chipped",
+    "damaged",
+    "cracked",
+    "discolored",
+    "dirty",
+    "concrete",
+    "sandstone",
+    "crumbling",
+    "brown",
+    "dusty"
+  ],
+  "texture_file": "assets/textures/walls/ph_red_sandstone_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/red_sandstone_wall.png?width=256&height=256&format=webp&v=8f310cc1"
+}

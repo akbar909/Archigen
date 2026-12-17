@@ -94,7 +94,7 @@ def apply_box_uv_mapping(obj, tile_meters: float = 1.5):
             uv_layer[loop_idx].uv = (u, v_coord)
 
 
-def _attach_image_texture(mat, bsdf, img_rel_path: str):
+def _attach_image_texture(mat, bsdf, img_rel_path: str, socket="Base Color"):
     """Helper to attach an image texture node to Principled BSDF with UV repeating."""
     if bpy is None or not img_rel_path:
         return
@@ -132,7 +132,14 @@ def _attach_image_texture(mat, bsdf, img_rel_path: str):
         # Connect standard UV coordinates for 100% glTF 2.0 compatibility
         links.new(coord_node.outputs['UV'], map_node.inputs['Vector'])
         links.new(map_node.outputs['Vector'], tex_node.inputs['Vector'])
-        links.new(tex_node.outputs['Color'], bsdf.inputs['Base Color'])
+        output = tex_node.outputs["Color"]
+        if socket != "Base Color":
+            img.colorspace_settings.name = "Non-Color"
+        if socket == "Normal":
+            normal = nodes.new("ShaderNodeNormalMap")
+            links.new(output, normal.inputs["Color"])
+            output = normal.outputs["Normal"]
+        links.new(output, bsdf.inputs[socket])
     except Exception as e:
         print(f"[WARN] Failed to attach texture {img_rel_path}: {e}")
 
@@ -299,6 +306,10 @@ def catalog_texture_material(name, finish):
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     if not bsdf.inputs["Base Color"].is_linked:
         _attach_image_texture(mat, bsdf, key[len("assets/"):])
+    if os.path.basename(key).startswith("ph_") and key.endswith(".jpg"):
+        for socket in ("Normal", "Roughness"):
+            if not bsdf.inputs[socket].is_linked:
+                _attach_image_texture(mat, bsdf, key[len("assets/"):-4] + "_" + socket.lower() + ".jpg", socket)
     return mat if bsdf.inputs["Base Color"].is_linked else None
 
 

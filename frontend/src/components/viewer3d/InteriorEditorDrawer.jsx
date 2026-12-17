@@ -82,7 +82,7 @@ export default function InteriorEditorDrawer({
   useEffect(() => {
     let cancelled = false
     setCatalogState('loading')
-    fetchUploadedAssetCatalog()
+    const reload = () => fetchUploadedAssetCatalog()
       .then((data) => {
         if (cancelled) return
         setAssets(Array.isArray(data?.assets) ? data.assets : [])
@@ -91,7 +91,12 @@ export default function InteriorEditorDrawer({
       .catch(() => {
         if (!cancelled) setCatalogState('error')
       })
-    return () => { cancelled = true }
+    reload()
+    window.addEventListener('focus', reload)
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', reload)
+    }
   }, [])
 
   useEffect(() => setWallTab(['window', 'door'].includes(selection?.type) ? 'opening' : 'finish'), [selection?.id, selection?.type])
@@ -163,6 +168,7 @@ export default function InteriorEditorDrawer({
         <button type="button" key={entry.s3_key} onClick={() => onSelect(entry)} title={entry.name}>
           <img src={entry.thumbnail_url || entry.url} alt="" loading="lazy" />
           <strong>{entry.name}</strong>
+          {entry.provider && <small>{entry.provider}</small>}
         </button>
       ))}
     </div>
@@ -174,7 +180,7 @@ export default function InteriorEditorDrawer({
         <button type="button" key={entry.s3_key} onClick={() => onSelect(entry)} title={entry.name}>
           <ModelThumbnail entry={entry} />
           <span>{entry.name}</span>
-          <small>Uploaded 3D model</small>
+          <small>{entry.provider || 'Uploaded 3D model'}</small>
         </button>
       ))}
     </div>
@@ -392,7 +398,7 @@ export default function InteriorEditorDrawer({
                       >
                         <ModelThumbnail entry={entry} />
                         <span>{entry.name}</span>
-                        <small>{addingModel ? '+ Add to room' : '3D model'}</small>
+                        <small>{entry.provider || (addingModel ? '+ Add to room' : '3D model')}</small>
                       </button>
                     )
                   })}

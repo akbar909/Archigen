@@ -1,0 +1,38 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_concrete_panels_wall.jpg": "f7f9d5102b2daa199b42cae7d67d0b7a2977d98d80f45c302f93454224ebd140",
+    "assets/textures/walls/ph_concrete_panels_wall_normal.jpg": "c971054512ff5e5b7c98db866d6018160161071a730bdfee11cada2d3d5fbcb5",
+    "assets/textures/walls/ph_concrete_panels_wall_roughness.jpg": "256ddcddfdf011be8ba397a3ccc92fd98ba452f57fab44e5db6d1aefb5d9286f"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_panels_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Panels",
+  "polycount": null,
+  "provider_id": "concrete_panels",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_panels",
+  "style": [],
+  "tags": [
+    "rough",
+    "weathered",
+    "wall",
+    "concrete",
+    "stamped concrete",
+    "patterned concrete",
+    "timeworn",
+    "building material",
+    "underpass",
+    "bridge",
+    "weatherbeaten",
+    "pavers",
+    "construction material"
+  ],
+  "texture_file": "assets/textures/walls/ph_concrete_panels_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_panels.png?width=256&height=256&format=webp&v=2dd815a0"
+}

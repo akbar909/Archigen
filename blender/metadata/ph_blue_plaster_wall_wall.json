@@ -1,0 +1,36 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_blue_plaster_wall_wall.jpg": "e578c59abefcc0c2a1f95af5b16b3c3ba561efa5f0bc10d825e3a787fde84924",
+    "assets/textures/walls/ph_blue_plaster_wall_wall_normal.jpg": "e1fa77cbf5beaa8d3eb1803790b17c35cf1254ab002bb6d325e9666b900535af",
+    "assets/textures/walls/ph_blue_plaster_wall_wall_roughness.jpg": "dc41aa47a04e16f0359483ffe775389141f2b329b734babf1dee38b19e780936"
+  },
+  "format": "jpg",
+  "id": "ph_blue_plaster_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Blue Plaster Wall",
+  "polycount": null,
+  "provider_id": "blue_plaster_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/blue_plaster_wall",
+  "style": [],
+  "tags": [
+    "rough",
+    "painted",
+    "cracking paint",
+    "cracks",
+    "bumpy",
+    "cracking",
+    "plaster",
+    "blue",
+    "plastering",
+    "painted concrete",
+    "chalky"
+  ],
+  "texture_file": "assets/textures/walls/ph_blue_plaster_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/blue_plaster_wall.png?width=256&height=256&format=webp&v=7853d265"
+}

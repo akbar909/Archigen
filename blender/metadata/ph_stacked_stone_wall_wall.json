@@ -1,0 +1,33 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_stacked_stone_wall_wall.jpg": "91217c3edf4f288eb8fa31ef208d8f6067d75320a8a66b32cd6f3965b763c45a",
+    "assets/textures/walls/ph_stacked_stone_wall_wall_normal.jpg": "5115f1f61a790a582f7e5713e84f1752591bf2d26229557b418c3afcd99406c3",
+    "assets/textures/walls/ph_stacked_stone_wall_wall_roughness.jpg": "410f94d0c0fd34c76b9d0f1e526652e728df89501ce569b5012e98ad606e6175"
+  },
+  "format": "jpg",
+  "id": "ph_stacked_stone_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Stacked Stone Wall",
+  "polycount": null,
+  "provider_id": "stacked_stone_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/stacked_stone_wall",
+  "style": [],
+  "tags": [
+    "rock",
+    "stonework",
+    "wall",
+    "exterior wall",
+    "stone wall",
+    "stone",
+    "layered rock",
+    "stacked stones"
+  ],
+  "texture_file": "assets/textures/walls/ph_stacked_stone_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/stacked_stone_wall.png?width=256&height=256&format=webp&v=61ae37be"
+}

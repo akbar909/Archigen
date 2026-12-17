@@ -1,0 +1,43 @@
+{
+  "author": "Yann Kervran, Kuutti Siitonen",
+  "canonical_yaw_offset_deg": 0,
+  "category": "table_lamp",
+  "depth": 0.61387,
+  "files": {
+    "assets/lighting/table_lamps/ph_desk_lamp_arm_01.glb": "2b93160ee4c31ca9412ab44907f33449d4f8f89ff0fdb16c9d84ef8f618765c7"
+  },
+  "format": "glb",
+  "height": 0.89261,
+  "id": "ph_desk_lamp_arm_01",
+  "imported_yaw_deg": 0,
+  "kind": "model",
+  "license": "CC0",
+  "model_file": "assets/lighting/table_lamps/ph_desk_lamp_arm_01.glb",
+  "mounting": {
+    "surface": "tabletop"
+  },
+  "name": "Desk Lamp Arm 01",
+  "polycount": 25710,
+  "provider_id": "desk_lamp_arm_01",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/desk_lamp_arm_01",
+  "style": [
+    "industrial",
+    "vintage"
+  ],
+  "tags": [
+    "industrial",
+    "lamp",
+    "mounted",
+    "fixed",
+    "desk",
+    "table",
+    "light",
+    "arm"
+  ],
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/desk_lamp_arm_01.png?width=256&height=256&format=webp&v=59bbc8e7",
+  "triangles": 24102,
+  "width": 0.20173
+}

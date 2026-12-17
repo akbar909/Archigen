@@ -1,0 +1,30 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_brick_wall_08_wall.jpg": "e20bb6a284e612c4b3fd67e501fb1578705de3559872434e98be832c42671b85",
+    "assets/textures/walls/ph_brick_wall_08_wall_normal.jpg": "d35e7be27c840ba20d68d10276a5954190ec5a3b2d8c8fd6672a6f7c6386e1df",
+    "assets/textures/walls/ph_brick_wall_08_wall_roughness.jpg": "6d36270393e4c90ffad99939a192f2f783b3b819ccc5a58c24f19c05c3b0e51d"
+  },
+  "format": "jpg",
+  "id": "ph_brick_wall_08_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Brick Wall 08",
+  "polycount": null,
+  "provider_id": "brick_wall_08",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/brick_wall_08",
+  "style": [],
+  "tags": [
+    "rough",
+    "mortar",
+    "raw",
+    "grey",
+    "coarse"
+  ],
+  "texture_file": "assets/textures/walls/ph_brick_wall_08_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brick_wall_08.png?width=256&height=256&format=webp&v=5ceac5d8"
+}

@@ -1,0 +1,40 @@
+{
+  "author": "Ulan Cabanilla",
+  "canonical_yaw_offset_deg": 0,
+  "category": "coffee_table",
+  "depth": 1.3013,
+  "files": {
+    "assets/furniture/living_room/coffee_tables/ph_coffee_table_round_01.glb": "810abf840e0bf95c746a71a82ee077c58759b6c6ba3d7cb02668b1d727ad0d45"
+  },
+  "format": "glb",
+  "height": 0.49101,
+  "id": "ph_coffee_table_round_01",
+  "imported_yaw_deg": 0,
+  "kind": "model",
+  "license": "CC0",
+  "model_file": "assets/furniture/living_room/coffee_tables/ph_coffee_table_round_01.glb",
+  "name": "Coffee Table Round 01",
+  "polycount": 4044,
+  "provider_id": "coffee_table_round_01",
+  "room": "living_room",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/coffee_table_round_01",
+  "style": [
+    "contemporary",
+    "modern"
+  ],
+  "tags": [
+    "modern",
+    "marble",
+    "tea",
+    "coffee",
+    "metal",
+    "sleek",
+    "contemporary",
+    "cocktail"
+  ],
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/coffee_table_round_01.png?width=256&height=256&format=webp&v=637507a6",
+  "triangles": 4044,
+  "width": 1.3013
+}

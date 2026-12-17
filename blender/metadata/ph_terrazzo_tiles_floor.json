@@ -1,0 +1,36 @@
+{
+  "author": "Amal Kumar",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_terrazzo_tiles_floor.jpg": "462e3e719cda0472a33152523cf5ca2fc660e1c5869348be1609ba3dca12a2ef",
+    "assets/textures/floors/ph_terrazzo_tiles_floor_normal.jpg": "56bbe2d960b47ddb2dc538be2953a1ad07083b017cdada1cdc7958421a6cfcd9",
+    "assets/textures/floors/ph_terrazzo_tiles_floor_roughness.jpg": "cf0cb8525674adeb7da551ed1846c8c4edfd0377a35c6fe94d5f1cb2142c6152"
+  },
+  "format": "jpg",
+  "id": "ph_terrazzo_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Terrazzo Tiles",
+  "polycount": null,
+  "provider_id": "terrazzo_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/terrazzo_tiles",
+  "style": [],
+  "tags": [
+    "floor",
+    "home decor",
+    "flooring",
+    "terrazzo",
+    "decorative tiles",
+    "speckled tiles ",
+    "speckled ",
+    "square tiles",
+    "tiled",
+    "interior",
+    "grid"
+  ],
+  "texture_file": "assets/textures/floors/ph_terrazzo_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/terrazzo_tiles.png?width=256&height=256&format=webp&v=36386cbe"
+}

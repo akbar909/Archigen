@@ -1,0 +1,34 @@
+{
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_laminate_floor_03_floor.jpg": "ce2813cdc714fc5a2d816c9b79a0b4aece71c8d5bf56db52331cf413d950eae3",
+    "assets/textures/floors/ph_laminate_floor_03_floor_normal.jpg": "8fc982ef3aaffcd3ace508334bbefb02ffefa748658914733ad8b235b9522d7a",
+    "assets/textures/floors/ph_laminate_floor_03_floor_roughness.jpg": "ab02e47fcc399e84f99be3c2c99104da944541cdb48ae149da94cee86e67ca67"
+  },
+  "format": "jpg",
+  "id": "ph_laminate_floor_03_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Laminate Floor 03",
+  "polycount": null,
+  "provider_id": "laminate_floor_03",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/laminate_floor_03",
+  "style": [],
+  "tags": [
+    "flat",
+    "planks",
+    "wood",
+    "floor",
+    "even",
+    "lines",
+    "synthetic",
+    "varnished",
+    "wooden"
+  ],
+  "texture_file": "assets/textures/floors/ph_laminate_floor_03_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/laminate_floor_03.png?width=256&height=256&format=webp&v=9a961a6b"
+}

@@ -1,0 +1,31 @@
+{
+  "author": "Rico Cilliers, Charlotte Baglioni, Dario Barresi",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_japanese_stone_wall_wall.jpg": "34d8a9ebf646a2f868cecc085b9aa2e1efb697038542455f0ed8a90fe70f78a9",
+    "assets/textures/walls/ph_japanese_stone_wall_wall_normal.jpg": "585d5078fc40c0d128e23c875bd0d6510e9b91d2a7e163060b4f3c26adb139d5",
+    "assets/textures/walls/ph_japanese_stone_wall_wall_roughness.jpg": "d1796d679a8882866d23404733ae288d5b8970a022b1dc00add74b6bfbe7092e"
+  },
+  "format": "jpg",
+  "id": "ph_japanese_stone_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Japanese Stone Wall",
+  "polycount": null,
+  "provider_id": "japanese_stone_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/japanese_stone_wall",
+  "style": [],
+  "tags": [
+    "uneven",
+    "stones",
+    "wall",
+    "rocks",
+    "stone",
+    "rock"
+  ],
+  "texture_file": "assets/textures/walls/ph_japanese_stone_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/japanese_stone_wall.png?width=256&height=256&format=webp&v=4647d4ed"
+}

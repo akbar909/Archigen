@@ -1,0 +1,33 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_rounded_square_tiled_wall_wall.jpg": "18f75c52bb66e985c21d2ec8770a92227848cef9024a5aa25a39ef13aa0d1450",
+    "assets/textures/walls/ph_rounded_square_tiled_wall_wall_normal.jpg": "7121d66175ffc7676c86b96280efd79ca88049da40f678c16dc2991be9d2e7ec",
+    "assets/textures/walls/ph_rounded_square_tiled_wall_wall_roughness.jpg": "de178e3c7d2fbc65983b4e22ee6d7f9cf70bcd6f8ada3523337bb18baeaf0f95"
+  },
+  "format": "jpg",
+  "id": "ph_rounded_square_tiled_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Rounded Square Tiled Wall",
+  "polycount": null,
+  "provider_id": "rounded_square_tiled_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/rounded_square_tiled_wall",
+  "style": [],
+  "tags": [
+    "wall",
+    "tiles",
+    "rounded square",
+    "ceramic",
+    "building facade",
+    "small tiles",
+    "cladding",
+    "patterned cladding"
+  ],
+  "texture_file": "assets/textures/walls/ph_rounded_square_tiled_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/rounded_square_tiled_wall.png?width=256&height=256&format=webp&v=7088a2f3"
+}

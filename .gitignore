@@ -47,3 +47,6 @@ blender/output/*.mtl
 blender/output/*.png
 blender/output/*.jpg
 !blender/output/.gitkeep
+.agent-cache/
+polyhaven-review.html
+approved.json

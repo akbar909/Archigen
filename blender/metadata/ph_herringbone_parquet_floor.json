@@ -1,0 +1,37 @@
+{
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_herringbone_parquet_floor.jpg": "d6c66492a6c4cfd4e8ed18c9cdd4e0303f3de4e04613d2adca8bc2b8f2dd2350",
+    "assets/textures/floors/ph_herringbone_parquet_floor_normal.jpg": "af6a822100fd6369bb75e43bb764f4a71ca41f521538ac796e92e681e3ad38f5",
+    "assets/textures/floors/ph_herringbone_parquet_floor_roughness.jpg": "6058f5a1d27cef64f40057370188fec65c34998868d202a944f346ad9866ed62"
+  },
+  "format": "jpg",
+  "id": "ph_herringbone_parquet_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Herringbone Parquet",
+  "polycount": null,
+  "provider_id": "herringbone_parquet",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/herringbone_parquet",
+  "style": [],
+  "tags": [
+    "smooth",
+    "wood",
+    "coated",
+    "shiny",
+    "plank",
+    "herringbone",
+    "wooden planks",
+    "parquet flooring",
+    "flooring",
+    "polished",
+    "pattern",
+    "interior design"
+  ],
+  "texture_file": "assets/textures/floors/ph_herringbone_parquet_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/herringbone_parquet.png?width=256&height=256&format=webp&v=b5cd2d3a"
+}

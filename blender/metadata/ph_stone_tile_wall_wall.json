@@ -1,0 +1,33 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_stone_tile_wall_wall.jpg": "3e93afc3a1fe84acba1184d816474166c26e04a3e0cc7d7b6e1097be48b1b90c",
+    "assets/textures/walls/ph_stone_tile_wall_wall_normal.jpg": "a8c93f867e4b8428d7543c4c1146667619311983c60dd9fe524e53c1a365bc49",
+    "assets/textures/walls/ph_stone_tile_wall_wall_roughness.jpg": "416cb51752adbe662034197b6853a4d72c8d5d78e769f038dd32dc763bc87b0e"
+  },
+  "format": "jpg",
+  "id": "ph_stone_tile_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Stone Tile Wall",
+  "polycount": null,
+  "provider_id": "stone_tile_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/stone_tile_wall",
+  "style": [],
+  "tags": [
+    "stone",
+    "wall",
+    "walling",
+    "stonework",
+    "rough",
+    "roughhewn",
+    "exterior",
+    "masonry"
+  ],
+  "texture_file": "assets/textures/walls/ph_stone_tile_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/stone_tile_wall.png?width=256&height=256&format=webp&v=7e923c31"
+}
