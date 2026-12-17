@@ -1,0 +1,35 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_white_stucco_wall.jpg": "5f2d11f5675ffe679155d8e38ed8eaa9b9972126675641e4977c8a4f905f276b",
+    "assets/textures/walls/ph_white_stucco_wall_normal.jpg": "f0d4f34b30093ceca5e58d5168fc06c2f0cd0b81289708aa3eac7d0801bd069d",
+    "assets/textures/walls/ph_white_stucco_wall_roughness.jpg": "04866e5a27a96148a744c526babad0abc27fe8c1b4c0c7edae65583d1ed6afb1"
+  },
+  "format": "jpg",
+  "id": "ph_white_stucco_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "White Stucco",
+  "polycount": null,
+  "provider_id": "white_stucco",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/white_stucco",
+  "style": [],
+  "tags": [
+    "rough",
+    "wall",
+    "painted",
+    "stucco",
+    "white",
+    "granular",
+    "matte",
+    "uneven",
+    "porous",
+    "plaster"
+  ],
+  "texture_file": "assets/textures/walls/ph_white_stucco_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/white_stucco.png?width=256&height=256&format=webp&v=10c37d5f"
+}

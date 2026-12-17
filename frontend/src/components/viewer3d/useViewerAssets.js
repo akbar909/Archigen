@@ -14,13 +14,18 @@ export default function useViewerAssets(design, loadCatalog = true) {
   useEffect(() => {
     if (!loadCatalog) return undefined
     let cancelled = false
-    fetchUploadedAssetCatalog()
+    const reload = () => fetchUploadedAssetCatalog()
       .then((data) => {
         if (!cancelled) setUploadedAssets(Array.isArray(data?.assets) ? data.assets : [])
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setAssetCatalogReady(true) })
-    return () => { cancelled = true }
+    reload()
+    window.addEventListener('focus', reload)
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', reload)
+    }
   }, [loadCatalog])
 
   const hiddenBlenderFurnitureIds = useMemo(() => (

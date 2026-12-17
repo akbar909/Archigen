@@ -1,0 +1,36 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_concrete_tiles_02_floor.jpg": "2b0af74cd45e3e0e31ad309499929b8957eab624994e820ac39ed4c0d1022b39",
+    "assets/textures/floors/ph_concrete_tiles_02_floor_normal.jpg": "4efe50cb11d1443991741d9fa7707332ff2cedb9e77a3726b064068f14b696a4",
+    "assets/textures/floors/ph_concrete_tiles_02_floor_roughness.jpg": "3b81ce1c8e7f6061c8dc2ef79ee17b6484e86b9d2071866deab384b0a8435ae0"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_tiles_02_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Tiles 02",
+  "polycount": null,
+  "provider_id": "concrete_tiles_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_tiles_02",
+  "style": [],
+  "tags": [
+    "concrete",
+    "rough concrete",
+    "outdoor",
+    "pavement",
+    "walkway",
+    "sidewalk texture",
+    "sidewalk",
+    "urban",
+    "outdoor flooring",
+    "pavers",
+    "outdoor walkway"
+  ],
+  "texture_file": "assets/textures/floors/ph_concrete_tiles_02_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_tiles_02.png?width=256&height=256&format=webp&v=05a8f96c"
+}

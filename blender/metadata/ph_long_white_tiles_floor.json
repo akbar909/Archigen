@@ -1,0 +1,41 @@
+{
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_long_white_tiles_floor.jpg": "0aa70e14117e9b1fbf726868675f6afa8fd62a2691f7ba3964f47796df06cd9c",
+    "assets/textures/floors/ph_long_white_tiles_floor_normal.jpg": "a488ee3a2dbb81f334e191b51a43567f4ee6bb8adce5fd3ed85d5a6958fddfc1",
+    "assets/textures/floors/ph_long_white_tiles_floor_roughness.jpg": "2ff3b8a463a80570dca0afbd2e4167db195f1c8d0d919010fa231097a00fdfd3"
+  },
+  "format": "jpg",
+  "id": "ph_long_white_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Long White Tiles",
+  "polycount": null,
+  "provider_id": "long_white_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/long_white_tiles",
+  "style": [
+    "minimalist"
+  ],
+  "tags": [
+    "wall",
+    "weathered",
+    "chipped",
+    "discolored",
+    "damaged",
+    "long",
+    "white",
+    "tiles",
+    "scuffed",
+    "rectangular",
+    "minimalist",
+    "grungy",
+    "aged",
+    "deteriorated"
+  ],
+  "texture_file": "assets/textures/floors/ph_long_white_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/long_white_tiles.png?width=256&height=256&format=webp&v=b2fa208b"
+}

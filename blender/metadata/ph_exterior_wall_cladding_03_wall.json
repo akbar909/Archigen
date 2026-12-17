@@ -1,0 +1,36 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_exterior_wall_cladding_03_wall.jpg": "b284af8fb0d4997c85f172902fcf0a0fa337249f63af1dd9c8f71cb5838df89e",
+    "assets/textures/walls/ph_exterior_wall_cladding_03_wall_normal.jpg": "bdab42092ee8c68c07ed526a047e577e4697d80b3927fdb034db287bbe1d5723",
+    "assets/textures/walls/ph_exterior_wall_cladding_03_wall_roughness.jpg": "2a574c4dc4b681073d382d1b533155aad5c112b7101694509cfde91571905fb4"
+  },
+  "format": "jpg",
+  "id": "ph_exterior_wall_cladding_03_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Exterior Wall Cladding 03",
+  "polycount": null,
+  "provider_id": "exterior_wall_cladding_03",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/exterior_wall_cladding_03",
+  "style": [],
+  "tags": [
+    "rough",
+    "grooved",
+    "concrete",
+    "plaster",
+    "plastered",
+    "painted",
+    "painted concrete",
+    "facade",
+    "cladding",
+    "grainy",
+    "plastering"
+  ],
+  "texture_file": "assets/textures/walls/ph_exterior_wall_cladding_03_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/exterior_wall_cladding_03.png?width=256&height=256&format=webp&v=3e5f393e"
+}

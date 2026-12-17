@@ -1,0 +1,41 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_plastered_wall_05_wall.jpg": "b10e2fc12c6f6bb8a355fe7c5d6eab19222337414ce055df0701e75f5f603764",
+    "assets/textures/walls/ph_plastered_wall_05_wall_normal.jpg": "560ca5b81f8c37a1bf9d44f9d20adc983d1cad3a7c6aa23835a1e1c1b63da98f",
+    "assets/textures/walls/ph_plastered_wall_05_wall_roughness.jpg": "5e9439a03d2895acc902596a6a899509bb2b42dfb16ab4ea10a2a6a22c1329cf"
+  },
+  "format": "jpg",
+  "id": "ph_plastered_wall_05_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plastered Wall 05",
+  "polycount": null,
+  "provider_id": "plastered_wall_05",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plastered_wall_05",
+  "style": [
+    "industrial"
+  ],
+  "tags": [
+    "rough",
+    "scratched",
+    "gray",
+    "plaster",
+    "plastered",
+    "concrete",
+    "plasterconcrete",
+    "industrial",
+    "weathered",
+    "scuffed",
+    "wall",
+    "plastering",
+    "coarse",
+    "bumpy"
+  ],
+  "texture_file": "assets/textures/walls/ph_plastered_wall_05_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastered_wall_05.png?width=256&height=256&format=webp&v=65a7d8a4"
+}

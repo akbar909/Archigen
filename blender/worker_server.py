@@ -23,6 +23,7 @@ import signal
 import datetime as dt
 import subprocess
 import tempfile
+from pathlib import Path
 from typing import Optional
 
 from flask import Flask, request, jsonify, send_from_directory
@@ -260,6 +261,9 @@ def generate_house_endpoint():
     print(f"[WORKER] Starting Blender generation for {house_id} (limit {BLENDER_GENERATION_TIMEOUT_SECONDS}s)...", flush=True)
     start_time = time.time()
     try:
+        if AWS_S3_BUCKET:
+            from scripts.polyhaven_sync import sync_worker
+            sync_worker(get_s3_client(), AWS_S3_BUCKET, Path(BLENDER_DIR), layout_data)
         # Keep Blender's texture-export scratch files on the worker volume. On
         # Windows and hardened containers, the process-global temp directory can
         # be inaccessible during glTF cleanup and otherwise looks like a timeout.

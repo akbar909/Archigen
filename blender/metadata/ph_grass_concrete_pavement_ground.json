@@ -1,0 +1,38 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_grass_concrete_pavement_ground.jpg": "cd9011cc59056d088bbaa5d23f78f0b7b348d873d69312d954d5e0d9a5a75483",
+    "assets/textures/grounds/ph_grass_concrete_pavement_ground_normal.jpg": "f54dc9ca385fef6c9d046a8a04cdc744719171280bd71e8d41ee3cde56fe50a7",
+    "assets/textures/grounds/ph_grass_concrete_pavement_ground_roughness.jpg": "3c2eadae0b5f0ab8ff285d4f086617e69696b053dd869336bf442776d8120d81"
+  },
+  "format": "jpg",
+  "id": "ph_grass_concrete_pavement_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Grass Concrete Pavement",
+  "polycount": null,
+  "provider_id": "grass_concrete_pavement",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/grass_concrete_pavement",
+  "style": [],
+  "tags": [
+    "rough",
+    "uneven",
+    "weathered",
+    "old",
+    "discolored",
+    "grass",
+    "dead grass",
+    "dry",
+    "grey",
+    "pavement",
+    "concrete",
+    "blocks",
+    "worn"
+  ],
+  "texture_file": "assets/textures/grounds/ph_grass_concrete_pavement_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/grass_concrete_pavement.png?width=256&height=256&format=webp&v=4ece8d4c"
+}

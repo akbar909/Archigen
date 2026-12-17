@@ -1,0 +1,37 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_terracotta_floor_tiles_floor.jpg": "966ff423065e4a4ce9490864fba61fdb491985d4a2c60eb2b85181c7e7edcd5d",
+    "assets/textures/floors/ph_terracotta_floor_tiles_floor_normal.jpg": "7d9a6935951f3b2c1f6ae372dd512969dd5c7c27efbbfe6941ed3ec1b7da9758",
+    "assets/textures/floors/ph_terracotta_floor_tiles_floor_roughness.jpg": "df263e7205e36a6249db10e85f4d55b93b3f6793871fc79d2d10531433de109e"
+  },
+  "format": "jpg",
+  "id": "ph_terracotta_floor_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Terracotta Floor Tiles",
+  "polycount": null,
+  "provider_id": "terracotta_floor_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/terracotta_floor_tiles",
+  "style": [],
+  "tags": [
+    "terracotta",
+    "tiles",
+    "ceramic",
+    "square",
+    "consistent",
+    "grout lines",
+    "indoor flooring",
+    "chipped",
+    "ceramic tiles",
+    "uneven",
+    "weathered",
+    "grout"
+  ],
+  "texture_file": "assets/textures/floors/ph_terracotta_floor_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/terracotta_floor_tiles.png?width=256&height=256&format=webp&v=616bffb6"
+}

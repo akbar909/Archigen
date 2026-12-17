@@ -1,0 +1,34 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_marble_tiles_floor.jpg": "679a968691429536b9f39622472380b5b9ced855f6423c4bb51774f4d7818963",
+    "assets/textures/floors/ph_marble_tiles_floor_normal.jpg": "49748a1cfd41795c1cbba2ff70046740e7b08724d32c0499f2036dc9194cabdb",
+    "assets/textures/floors/ph_marble_tiles_floor_roughness.jpg": "7a8418cd54cdb051d0d55d5be9662d1ca188e443d28bd7466aa3606128735a83"
+  },
+  "format": "jpg",
+  "id": "ph_marble_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Marble Tiles",
+  "polycount": null,
+  "provider_id": "marble_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/marble_tiles",
+  "style": [],
+  "tags": [
+    "floor",
+    "tiles",
+    "marble",
+    "dirty",
+    "ceramic",
+    "decorative",
+    "consistent",
+    "square",
+    "waterproof tiles"
+  ],
+  "texture_file": "assets/textures/floors/ph_marble_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/marble_tiles.png?width=256&height=256&format=webp&v=b1cfb966"
+}

@@ -1,0 +1,31 @@
+{
+  "author": "Stephan Seeliger",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_hexagonal_concrete_paving_ground.jpg": "1d89b35e8effa4485158984a3981d4e7d8997ff06539dee48aa43f00974c247a",
+    "assets/textures/grounds/ph_hexagonal_concrete_paving_ground_normal.jpg": "aec58589aa31a6b21f1aaccd9f007edf2634df3b62855cb2976eb928abaa4d0b",
+    "assets/textures/grounds/ph_hexagonal_concrete_paving_ground_roughness.jpg": "8fc6e98ab2a7435e0ae79ce1bcbf66c19f63ba2250c561d1c03cff9207540695"
+  },
+  "format": "jpg",
+  "id": "ph_hexagonal_concrete_paving_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Hexagonal Concrete Paving",
+  "polycount": null,
+  "provider_id": "hexagonal_concrete_paving",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/hexagonal_concrete_paving",
+  "style": [],
+  "tags": [
+    "hexagon",
+    "tiles",
+    "bricks",
+    "pavement",
+    "paving",
+    "courtyard"
+  ],
+  "texture_file": "assets/textures/grounds/ph_hexagonal_concrete_paving_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/hexagonal_concrete_paving.png?width=256&height=256&format=webp&v=18320c0d"
+}

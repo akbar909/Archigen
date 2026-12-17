@@ -1,0 +1,39 @@
+{
+  "author": "Amal Kumar",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_checkered_pavement_tiles_floor.jpg": "5d5215863853738771dc1ef2f96aa5bfb6740e2f98688c53d82f66f20d672588",
+    "assets/textures/floors/ph_checkered_pavement_tiles_floor_normal.jpg": "fb0bb07ea724b2788e13c410477be974ee7a7baf6617f3ccb5b515559eb528f6",
+    "assets/textures/floors/ph_checkered_pavement_tiles_floor_roughness.jpg": "9380b9dc9d307e94afa15a41439fb0fa9ac7f8520f5e8e286cce3c98097503f7"
+  },
+  "format": "jpg",
+  "id": "ph_checkered_pavement_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Checkered Pavement Tiles",
+  "polycount": null,
+  "provider_id": "checkered_pavement_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/checkered_pavement_tiles",
+  "style": [],
+  "tags": [
+    "rough",
+    "outdoor",
+    "outdoor flooring",
+    "concrete",
+    "tiled",
+    "pavement",
+    "urban",
+    "sidewalk",
+    "rough  ",
+    "checkerboard",
+    "sidewalk texture",
+    "pavement patterned",
+    "pavers",
+    "square pattern"
+  ],
+  "texture_file": "assets/textures/floors/ph_checkered_pavement_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/checkered_pavement_tiles.png?width=256&height=256&format=webp&v=fe94904b"
+}

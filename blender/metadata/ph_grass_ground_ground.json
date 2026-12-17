@@ -1,0 +1,32 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_grass_ground_ground.jpg": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+    "assets/textures/grounds/ph_grass_ground_ground_normal.jpg": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+    "assets/textures/grounds/ph_grass_ground_ground_roughness.jpg": "111341f948b7e073edf7ac6add8777e1bf10df8959400df3863243e89bbc8c08"
+  },
+  "format": "jpg",
+  "id": "ph_grass_ground_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Grass Ground",
+  "polycount": null,
+  "provider_id": "grass_ground",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/grass_ground",
+  "style": [],
+  "tags": [
+    "grass",
+    "dry grass",
+    "dirt",
+    "root",
+    "dead grass",
+    "turf",
+    "dry"
+  ],
+  "texture_file": "assets/textures/grounds/ph_grass_ground_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/grass_ground.png?width=256&height=256&format=webp&v=6fb7fdcf"
+}

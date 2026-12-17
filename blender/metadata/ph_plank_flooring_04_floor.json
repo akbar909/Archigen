@@ -1,0 +1,35 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_plank_flooring_04_floor.jpg": "260fc03a322552176b59c8e6dfc463594daf1f15ed3fedb2601053d8dbd2162c",
+    "assets/textures/floors/ph_plank_flooring_04_floor_normal.jpg": "27a21545292901dbb75859efad06179c8ad35e2b705449db41ef195a088adeb4",
+    "assets/textures/floors/ph_plank_flooring_04_floor_roughness.jpg": "6348fad1f576f77ad1094740ae4f5847ce827bcf9443b9a4f8a3f308486eb12f"
+  },
+  "format": "jpg",
+  "id": "ph_plank_flooring_04_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plank Flooring 04",
+  "polycount": null,
+  "provider_id": "plank_flooring_04",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plank_flooring_04",
+  "style": [],
+  "tags": [
+    "wooden planks",
+    "plank flooring ",
+    "wooden flooring ",
+    "plank",
+    "timber",
+    "coated",
+    "varnished",
+    "wooden floor",
+    "wood",
+    "grain"
+  ],
+  "texture_file": "assets/textures/floors/ph_plank_flooring_04_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plank_flooring_04.png?width=256&height=256&format=webp&v=33894c37"
+}

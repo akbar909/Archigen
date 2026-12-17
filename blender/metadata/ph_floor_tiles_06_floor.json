@@ -1,0 +1,33 @@
+{
+  "author": "Rob Tuytel",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_floor_tiles_06_floor.jpg": "ac159ca6072e30dd9d5c65e2d6eae7bb55a7dc9f06e6d141e9119390563511c2",
+    "assets/textures/floors/ph_floor_tiles_06_floor_normal.jpg": "efaff964d5688dd52ea3b876d5dac63ffee76d8d7270e30c11c81095246d5fdd",
+    "assets/textures/floors/ph_floor_tiles_06_floor_roughness.jpg": "9c1996177892f220bcfdbc44675d0cd404482cfa80b1c577c7bcc100637ef8b6"
+  },
+  "format": "jpg",
+  "id": "ph_floor_tiles_06_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Floor Tiles 06",
+  "polycount": null,
+  "provider_id": "floor_tiles_06",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/floor_tiles_06",
+  "style": [],
+  "tags": [
+    "marble",
+    "tiles",
+    "checkerboard",
+    "checkered",
+    "floor",
+    "tiled",
+    "square tiles",
+    "dirty"
+  ],
+  "texture_file": "assets/textures/floors/ph_floor_tiles_06_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floor_tiles_06.png?width=256&height=256&format=webp&v=ae4a445d"
+}

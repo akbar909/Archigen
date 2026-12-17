@@ -1,0 +1,30 @@
+{
+  "author": "Rob Tuytel",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_large_floor_tiles_02_floor.jpg": "3865ed2510bad61c7c62fe9f854d5af57f1bc37e4b6d8931f03b12d033f9e17c",
+    "assets/textures/floors/ph_large_floor_tiles_02_floor_normal.jpg": "80eed7cdd3eedaf0e348f0388eb47bed183b025165433ba0eef2bf2bd2546e47",
+    "assets/textures/floors/ph_large_floor_tiles_02_floor_roughness.jpg": "b1b6f5ebdf29610065ad69f75df37b84da3b384ddd3d394547ddcbb95f4cea33"
+  },
+  "format": "jpg",
+  "id": "ph_large_floor_tiles_02_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Large Floor Tiles 02",
+  "polycount": null,
+  "provider_id": "large_floor_tiles_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/large_floor_tiles_02",
+  "style": [],
+  "tags": [
+    "tiles",
+    "flat",
+    "large",
+    "square",
+    "even"
+  ],
+  "texture_file": "assets/textures/floors/ph_large_floor_tiles_02_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/large_floor_tiles_02.png?width=256&height=256&format=webp&v=804dee0c"
+}

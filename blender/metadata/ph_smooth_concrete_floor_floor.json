@@ -1,0 +1,32 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_smooth_concrete_floor_floor.jpg": "079587ae48fb3e2bfb0d0f9209eb75dc26ee30e213403d96377a30f6f6955092",
+    "assets/textures/floors/ph_smooth_concrete_floor_floor_normal.jpg": "588bdbcc16b8dfa2869a2c154c076a419abb8ed83284691c2dffdddfcf20cc0c",
+    "assets/textures/floors/ph_smooth_concrete_floor_floor_roughness.jpg": "89082ede1efd3a60fd600a49e381a5822c89ee3bf75456ad883b3057190042a5"
+  },
+  "format": "jpg",
+  "id": "ph_smooth_concrete_floor_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Smooth Concrete Floor",
+  "polycount": null,
+  "provider_id": "smooth_concrete_floor",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/smooth_concrete_floor",
+  "style": [],
+  "tags": [
+    "worn",
+    "scratched",
+    "cracked",
+    "dirty",
+    "floor",
+    "scuffed",
+    "grungy"
+  ],
+  "texture_file": "assets/textures/floors/ph_smooth_concrete_floor_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/smooth_concrete_floor.png?width=256&height=256&format=webp&v=2700aa6f"
+}

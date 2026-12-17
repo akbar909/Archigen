@@ -1,0 +1,39 @@
+{
+  "author": "Charlotte Baglioni, Rico Cilliers",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_wooden_floor_01_floor.jpg": "3487144bf5c7d07a5bea07b2b3754420e583d1f3fe128ecf1df25111e50ecbbc",
+    "assets/textures/floors/ph_wooden_floor_01_floor_normal.jpg": "4120ac8d1498132e2e631e71cdfb524f18f2835fb19f12c5b452a8432f3f8b3a",
+    "assets/textures/floors/ph_wooden_floor_01_floor_roughness.jpg": "6fd83a4c6b33f15fe4d4c8f5bd5b03b70215cef2ecba89cb55f300fdf03f989a"
+  },
+  "format": "jpg",
+  "id": "ph_wooden_floor_01_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Wooden Floor 01",
+  "polycount": null,
+  "provider_id": "wooden_floor_01",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_floor_01",
+  "style": [],
+  "tags": [
+    "weathered",
+    "wood",
+    "wooden plank",
+    "lacquered",
+    "coated finish",
+    "coated wood",
+    "coated",
+    "indoor",
+    "natural grain",
+    "grain",
+    "wood grain",
+    "varnished",
+    "interlocking planks",
+    "indoor flooring"
+  ],
+  "texture_file": "assets/textures/floors/ph_wooden_floor_01_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_floor_01.png?width=256&height=256&format=webp&v=0617891a"
+}

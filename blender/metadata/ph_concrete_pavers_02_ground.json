@@ -1,0 +1,43 @@
+{
+  "author": "Amal Kumar",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_concrete_pavers_02_ground.jpg": "483c284c13153b8a8d010dbc58b4e52e65ad2525ddc69b3daf8722c70731730f",
+    "assets/textures/grounds/ph_concrete_pavers_02_ground_normal.jpg": "54eeb307a2f028134382b5e02d4d66b3272d10b8531e6f2b0d59fc466f560d67",
+    "assets/textures/grounds/ph_concrete_pavers_02_ground_roughness.jpg": "8faca37df4653cb093ffb14e8420e0052713f7295bcdc1c7eb91b72a71070378"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_pavers_02_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Pavers 02",
+  "polycount": null,
+  "provider_id": "concrete_pavers_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_pavers_02",
+  "style": [],
+  "tags": [
+    "weathered",
+    "rough",
+    "old",
+    "concrete",
+    "exterior",
+    "cement",
+    "coarse",
+    "outdoor",
+    "outdoor flooring",
+    "weatherbeaten",
+    "paving",
+    "walkway",
+    "sidewalk",
+    "dirty",
+    "pavement patterned",
+    "outdoor walkway",
+    "parking",
+    "driveway texture"
+  ],
+  "texture_file": "assets/textures/grounds/ph_concrete_pavers_02_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_pavers_02.png?width=256&height=256&format=webp&v=7fabf64c"
+}

@@ -1,0 +1,30 @@
+{
+  "author": "Rob Tuytel, Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_brick_wall_003_wall.jpg": "cb691df78201bd292c1004a796b76ef8ee9895548fb545a4a4d6d77903eeec01",
+    "assets/textures/walls/ph_brick_wall_003_wall_normal.jpg": "9bca29b5277b4d5be16ed2198ab705f2d754dfba509e9aec567ab4d2ed8a0981",
+    "assets/textures/walls/ph_brick_wall_003_wall_roughness.jpg": "7fc63700443845bd6065bc47aa79e6782ba555870c23c0e6426638ac15133752"
+  },
+  "format": "jpg",
+  "id": "ph_brick_wall_003_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Brick Wall 003",
+  "polycount": null,
+  "provider_id": "brick_wall_003",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/brick_wall_003",
+  "style": [
+    "modern"
+  ],
+  "tags": [
+    "wall",
+    "modern",
+    "pavement"
+  ],
+  "texture_file": "assets/textures/walls/ph_brick_wall_003_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brick_wall_003.png?width=256&height=256&format=webp&v=1d3ae57c"
+}

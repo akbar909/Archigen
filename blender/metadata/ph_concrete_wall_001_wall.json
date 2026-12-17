@@ -1,0 +1,33 @@
+{
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_concrete_wall_001_wall.jpg": "c3c936da86d57997d9fc4022371c3798c8d438aeecb8f41546104da6d3947c02",
+    "assets/textures/walls/ph_concrete_wall_001_wall_normal.jpg": "6f10711d123c8dff26375555196eae9e16d874c137acdacd44d1ba90168b6d46",
+    "assets/textures/walls/ph_concrete_wall_001_wall_roughness.jpg": "d0964c690a8de99fb4f6657e0d3474eea9f9f293d080f4e5c871a55857d9448b"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_wall_001_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Wall 001",
+  "polycount": null,
+  "provider_id": "concrete_wall_001",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_wall_001",
+  "style": [],
+  "tags": [
+    "cracked",
+    "plaster",
+    "white",
+    "trimsheet",
+    "painted",
+    "chipped",
+    "clean",
+    "damaged"
+  ],
+  "texture_file": "assets/textures/walls/ph_concrete_wall_001_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_wall_001.png?width=256&height=256&format=webp&v=3abf5d3b"
+}

@@ -1,0 +1,34 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_whitewashed_brick_wall.jpg": "a2cb551d73a4488cc5816c1ca48e9114875d8c2f3f0f39947b6dfcd913d792f3",
+    "assets/textures/walls/ph_whitewashed_brick_wall_normal.jpg": "227733808f4c072aa28244024808a8e2e828d5ec066fbdcba8febd207dc00258",
+    "assets/textures/walls/ph_whitewashed_brick_wall_roughness.jpg": "33dcf04ac7a93de83a903cbe92d2b93bdf940753d8b5b374ff56e278c2999b6c"
+  },
+  "format": "jpg",
+  "id": "ph_whitewashed_brick_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Whitewashed Brick",
+  "polycount": null,
+  "provider_id": "whitewashed_brick",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/whitewashed_brick",
+  "style": [],
+  "tags": [
+    "rough",
+    "old",
+    "old brick",
+    "white",
+    "whitewashed",
+    "weathered",
+    "aged",
+    "distressed",
+    "painted"
+  ],
+  "texture_file": "assets/textures/walls/ph_whitewashed_brick_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/whitewashed_brick.png?width=256&height=256&format=webp&v=ead096ee"
+}

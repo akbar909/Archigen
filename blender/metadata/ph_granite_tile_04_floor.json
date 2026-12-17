@@ -1,0 +1,37 @@
+{
+  "author": "Amal Kumar",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_granite_tile_04_floor.jpg": "b9398f9d9a2b0aa66cb869bbcff4582a686f90aaefb1b03dea872db15369de61",
+    "assets/textures/floors/ph_granite_tile_04_floor_normal.jpg": "985ee06cbf14c8cfdcead64761bc8eaeebe489a5b5572f846d4d5de60407a075",
+    "assets/textures/floors/ph_granite_tile_04_floor_roughness.jpg": "657b6a1c7c96a9b9cf43e02bd32c46acfa7fdc4fc44e20ef1bc5be7d9df84656"
+  },
+  "format": "jpg",
+  "id": "ph_granite_tile_04_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Granite Tile 04",
+  "polycount": null,
+  "provider_id": "granite_tile_04",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/granite_tile_04",
+  "style": [],
+  "tags": [
+    "rough",
+    "weathered",
+    "granite",
+    "stone tile",
+    "stone tiles",
+    "square tiles",
+    "grout lines",
+    "natural stone",
+    "course",
+    "sidewalk",
+    "gray",
+    "grey"
+  ],
+  "texture_file": "assets/textures/floors/ph_granite_tile_04_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/granite_tile_04.png?width=256&height=256&format=webp&v=ecd91768"
+}

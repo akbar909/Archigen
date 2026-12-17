@@ -1,0 +1,40 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_square_tiles_03_floor.jpg": "961302ba9449762945f9bf58177f481c2a4bd972f51fb5bf6c36501771058be9",
+    "assets/textures/floors/ph_square_tiles_03_floor_normal.jpg": "ea7ec448df022058b9ab4456fb5c395a9a52c751497dce3b8fad88bb3bd71c04",
+    "assets/textures/floors/ph_square_tiles_03_floor_roughness.jpg": "911f87b05746686c60d87db91b90d112892bfd96cdf2db2d8f31ba199d6a2094"
+  },
+  "format": "jpg",
+  "id": "ph_square_tiles_03_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Square Tiles 03",
+  "polycount": null,
+  "provider_id": "square_tiles_03",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/square_tiles_03",
+  "style": [],
+  "tags": [
+    "exterior",
+    "outdoor",
+    "pavement patterned",
+    "outdoor flooring",
+    "outdoor walkway",
+    "parking",
+    "walkway design",
+    "stone paving",
+    "architecture",
+    "station",
+    "cityscape",
+    "stone pathway",
+    "pavers",
+    "decorative paving",
+    "urban"
+  ],
+  "texture_file": "assets/textures/floors/ph_square_tiles_03_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/square_tiles_03.png?width=256&height=256&format=webp&v=f0625c2c"
+}

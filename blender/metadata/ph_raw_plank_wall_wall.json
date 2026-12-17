@@ -1,0 +1,38 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_raw_plank_wall_wall.jpg": "c1cb9c95325897e40c3173ed86ad862feaa394cf6c091952b0b1ca0403ac8b43",
+    "assets/textures/walls/ph_raw_plank_wall_wall_normal.jpg": "30cf91ffb06844f8b11107a20a3bbd3155d8e965460e0a8547e11a1989fa12e4",
+    "assets/textures/walls/ph_raw_plank_wall_wall_roughness.jpg": "536a32201b3f9e942c19dbd221ccec23b65460582521306856ef08943aa5b338"
+  },
+  "format": "jpg",
+  "id": "ph_raw_plank_wall_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Raw Plank Wall",
+  "polycount": null,
+  "provider_id": "raw_plank_wall",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/raw_plank_wall",
+  "style": [],
+  "tags": [
+    "weathered",
+    "chipped",
+    "worn",
+    "scratched",
+    "wooden",
+    "discolored",
+    "damaged",
+    "wood",
+    "planks",
+    "cabin",
+    "grain",
+    "knotty pine",
+    "roughhewn"
+  ],
+  "texture_file": "assets/textures/walls/ph_raw_plank_wall_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/raw_plank_wall.png?width=256&height=256&format=webp&v=aefea217"
+}

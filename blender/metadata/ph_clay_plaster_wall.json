@@ -1,0 +1,36 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_clay_plaster_wall.jpg": "82e43c68bddebb55a18577ae3cb0d01c02c23f086d342a854ff8a174d9f4fd73",
+    "assets/textures/walls/ph_clay_plaster_wall_normal.jpg": "359f814292005ab16be86807678a4a51e8256a87c282ebf5f5333ce18c428fba",
+    "assets/textures/walls/ph_clay_plaster_wall_roughness.jpg": "e91a6238456b54a82dbf2c025e0b046851c90e7e772fe2affd26a46b243ce7b7"
+  },
+  "format": "jpg",
+  "id": "ph_clay_plaster_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Clay Plaster",
+  "polycount": null,
+  "provider_id": "clay_plaster",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/clay_plaster",
+  "style": [],
+  "tags": [
+    "rough",
+    "wall",
+    "plaster",
+    "plastered",
+    "cracked",
+    "exterior",
+    "cracks",
+    "scratched",
+    "uneven",
+    "clay",
+    "coarse"
+  ],
+  "texture_file": "assets/textures/walls/ph_clay_plaster_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/clay_plaster.png?width=256&height=256&format=webp&v=e58a3be1"
+}

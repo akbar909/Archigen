@@ -1,0 +1,35 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_plastered_wall_02_wall.jpg": "0a316ffd3f953a902325c06afb5a5863bbf71d13a353f9d85378562adca79603",
+    "assets/textures/walls/ph_plastered_wall_02_wall_normal.jpg": "0f1b4ea0c4707ea133f133c020923bddd8610a43a153281dad15d49f39ad9624",
+    "assets/textures/walls/ph_plastered_wall_02_wall_roughness.jpg": "6c317c0e647b02259601690bd33501bbc825858c6d1715cd0f8f46a5b51f6db4"
+  },
+  "format": "jpg",
+  "id": "ph_plastered_wall_02_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plastered Wall 02",
+  "polycount": null,
+  "provider_id": "plastered_wall_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plastered_wall_02",
+  "style": [],
+  "tags": [
+    "rough",
+    "weathered",
+    "wall",
+    "discolored",
+    "flat",
+    "plastered",
+    "plaster",
+    "urban",
+    "exterior",
+    "concrete"
+  ],
+  "texture_file": "assets/textures/walls/ph_plastered_wall_02_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastered_wall_02.png?width=256&height=256&format=webp&v=4679179d"
+}

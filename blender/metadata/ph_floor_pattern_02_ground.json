@@ -1,0 +1,33 @@
+{
+  "author": "Rob Tuytel",
+  "category": "ground",
+  "files": {
+    "assets/textures/grounds/ph_floor_pattern_02_ground.jpg": "84952d2445a6be14961840efc7cb5f206b0d9da18dcec6e68ba769a4cc92d64e",
+    "assets/textures/grounds/ph_floor_pattern_02_ground_normal.jpg": "bab0eae53e281dae27a48ef2576e2439a28ff4990ae70366ce4ce5c58b803410",
+    "assets/textures/grounds/ph_floor_pattern_02_ground_roughness.jpg": "0112f1fe880a52dcb7aba990ccc8d1b480831b29a5417a00f0ca821b0ad7dfa5"
+  },
+  "format": "jpg",
+  "id": "ph_floor_pattern_02_ground",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Floor Pattern 02",
+  "polycount": null,
+  "provider_id": "floor_pattern_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/floor_pattern_02",
+  "style": [],
+  "tags": [
+    "pavement",
+    "cobblestone",
+    "patterned stone",
+    "pavement patterned",
+    "pavers",
+    "decorative paving",
+    "historical style",
+    "sidewalk"
+  ],
+  "texture_file": "assets/textures/grounds/ph_floor_pattern_02_ground.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floor_pattern_02.png?width=256&height=256&format=webp&v=4efd3ee7"
+}

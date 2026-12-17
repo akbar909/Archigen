@@ -107,7 +107,7 @@ export function surfaceFaceKey(normal) {
   return `${normal[axis] >= 0 ? 'p' : 'n'}${axis}`
 }
 
-export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal = null) {
+export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal = null, maps = {}) {
   root.updateWorldMatrix(true, true)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.flipY = false
@@ -115,6 +115,12 @@ export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal 
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.repeat.set(1, 1)
   texture.needsUpdate = true
+  for (const map of Object.values(maps)) {
+    map.colorSpace = THREE.NoColorSpace
+    map.flipY = false
+    map.wrapS = map.wrapT = THREE.RepeatWrapping
+    map.needsUpdate = true
+  }
   const faceKey = faceNormal && surfaceFaceKey(faceNormal)
   const exteriorFace = root.userData.archgen_wall_exterior_face
   const cornerFaces = new Set(
@@ -153,7 +159,9 @@ export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal 
       material.normalMap = material.bumpMap = material.aoMap = material.lightMap = null
       material.roughnessMap = material.metalnessMap = null
       material.metalness = 0
-      material.roughness = 0.8
+      material.normalMap = maps.normal || null
+      material.roughnessMap = maps.roughness || null
+      material.roughness = maps.roughness ? 1 : 0.8
       material.needsUpdate = true
       return material
     }
@@ -192,6 +200,16 @@ export function installSurfaceTexture(root, texture, tileSize = 1.8, faceNormal 
 
 const textureCache = new Map()
 
+function loadFinishMap(url) {
+  if (!textureCache.has(url)) {
+    textureCache.set(url, new THREE.TextureLoader().loadAsync(url).catch((error) => {
+      textureCache.delete(url)
+      throw error
+    }))
+  }
+  return textureCache.get(url)
+}
+
 export async function applySurfaceTexture(root, url, tileSize = 1.8, faceNormal = null) {
   if (!root || !url) return 0
   const key = faceNormal ? surfaceFaceKey(faceNormal) : 'all'
@@ -199,17 +217,16 @@ export async function applySurfaceTexture(root, url, tileSize = 1.8, faceNormal 
   const applied = root.userData.__finishApplied ||= {}
   requests[key] = url
   if (applied[key] === `${url}:${tileSize}`) return 1
-  let texture = textureCache.get(url)
-  if (!texture) {
-    texture = new THREE.TextureLoader().loadAsync(url).catch((error) => {
-      textureCache.delete(url)
-      throw error
-    })
-    textureCache.set(url, texture)
+  const maps = {}
+  const texture = await loadFinishMap(url)
+  if (/\/textures\/(floors|walls|grounds)\/ph_[\w-]+\.jpg(?:\?|$)/.test(url)) {
+    await Promise.all(['normal', 'roughness'].map(async (channel) => {
+      const sibling = url.replace(/\.jpg(?=\?|$)/, '_' + channel + '.jpg')
+      maps[channel] = await loadFinishMap(sibling)
+    }))
   }
-  texture = await texture
   if (requests[key] !== url) return 0
-  const count = installSurfaceTexture(root, texture, tileSize, faceNormal)
+  const count = installSurfaceTexture(root, texture, tileSize, faceNormal, maps)
   applied[key] = `${url}:${tileSize}`
   root.userData.__appliedFinishUrl = url
   root.userData.__finishTileSize = tileSize

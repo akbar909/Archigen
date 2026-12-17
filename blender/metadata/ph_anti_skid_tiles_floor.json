@@ -1,0 +1,33 @@
+{
+  "author": "Amal Kumar",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_anti_skid_tiles_floor.jpg": "c46ec19caf6c82d70b96603de7ff5ad7c244cf6df3bc178f320ed493e61ee752",
+    "assets/textures/floors/ph_anti_skid_tiles_floor_normal.jpg": "e8f6c249e532cea8e68dd7838f8575252057a64a127baad7b915a318e2c98b7d",
+    "assets/textures/floors/ph_anti_skid_tiles_floor_roughness.jpg": "4cbbdcfa2250d470673833466b6e5b0b8a44348aca285cf7ec8e78280d87f1e7"
+  },
+  "format": "jpg",
+  "id": "ph_anti_skid_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Anti Skid Tiles",
+  "polycount": null,
+  "provider_id": "anti_skid_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/anti_skid_tiles",
+  "style": [],
+  "tags": [
+    "antislip",
+    "antiskid",
+    "tiles",
+    "patio",
+    "nonslip",
+    "grip",
+    "slipresistant",
+    "durable"
+  ],
+  "texture_file": "assets/textures/floors/ph_anti_skid_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/anti_skid_tiles.png?width=256&height=256&format=webp&v=d839de16"
+}

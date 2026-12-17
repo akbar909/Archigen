@@ -1,0 +1,34 @@
+{
+  "author": "eye-candy.xyz",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_concrete_floor_floor.jpg": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+    "assets/textures/floors/ph_concrete_floor_floor_normal.jpg": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+    "assets/textures/floors/ph_concrete_floor_floor_roughness.jpg": "342110e685c07af2c56194662a796b2ab4f2a4d992a9745b8fc55943414faead"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_floor_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Floor",
+  "polycount": null,
+  "provider_id": "concrete_floor",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_floor",
+  "style": [],
+  "tags": [
+    "rough",
+    "concrete",
+    "floor",
+    "old",
+    "brown",
+    "wall",
+    "dirty",
+    "cement",
+    "worn"
+  ],
+  "texture_file": "assets/textures/floors/ph_concrete_floor_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_floor.png?width=256&height=256&format=webp&v=5a11a4a2"
+}

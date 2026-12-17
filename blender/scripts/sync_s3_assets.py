@@ -38,6 +38,7 @@ except ImportError:
 # configured S3 asset prefix in the bucket.
 RUNTIME_BUNDLE = (
     ("scripts/generate_house.py", "scripts/generate_house.py"),
+    ("scripts/polyhaven_sync.py", "scripts/polyhaven_sync.py"),
     ("scripts/generate_house_runtime.py", "scripts/generate_house_runtime.py"),
     ("scripts/generate_house_materials.py", "scripts/generate_house_materials.py"),
     ("scripts/generate_house_structure.py", "scripts/generate_house_structure.py"),

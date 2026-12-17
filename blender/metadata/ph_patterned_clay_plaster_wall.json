@@ -1,0 +1,39 @@
+{
+  "author": "Amal Kumar",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_patterned_clay_plaster_wall.jpg": "228a74bbdee4272f86d1d4c9fa79c181600249bccf9fd25e200180c60050a64c",
+    "assets/textures/walls/ph_patterned_clay_plaster_wall_normal.jpg": "7bf5c16c21f3ad930df83306e250a787bc312c8df7f719979b975e39752d90cf",
+    "assets/textures/walls/ph_patterned_clay_plaster_wall_roughness.jpg": "73dbab45ecd03cc19661f1c950d5c3dc355d1ef64b720719e149e6ed6b5c529c"
+  },
+  "format": "jpg",
+  "id": "ph_patterned_clay_plaster_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patterned Clay Plaster",
+  "polycount": null,
+  "provider_id": "patterned_clay_plaster",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patterned_clay_plaster",
+  "style": [
+    "traditional"
+  ],
+  "tags": [
+    "weathered",
+    "rough",
+    "wall",
+    "pattern",
+    "clay",
+    "patterned",
+    "lines",
+    "decorative",
+    "traditional",
+    "outdoor",
+    "exterior",
+    "handmade"
+  ],
+  "texture_file": "assets/textures/walls/ph_patterned_clay_plaster_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patterned_clay_plaster.png?width=256&height=256&format=webp&v=0de26168"
+}

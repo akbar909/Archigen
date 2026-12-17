@@ -1,0 +1,32 @@
+{
+  "author": "Rob Tuytel",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_red_brick_wall.jpg": "6dea3a2b5a3185ff48d299d182c405a9f787129d79677792db6de4afd81c47f6",
+    "assets/textures/walls/ph_red_brick_wall_normal.jpg": "99bd2c60dfdb02b011cc3551bd9ab51d9b0be2807e3ba8f7a53c8a4c945b2f87",
+    "assets/textures/walls/ph_red_brick_wall_roughness.jpg": "9bc9ece8264eb53d6f290bd2950ece5e462f83ce9e65b945fb1caf9972973ab9"
+  },
+  "format": "jpg",
+  "id": "ph_red_brick_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Red Brick",
+  "polycount": null,
+  "provider_id": "red_brick",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/red_brick",
+  "style": [],
+  "tags": [
+    "brick",
+    "bricks",
+    "wall",
+    "red brick",
+    "brick wall",
+    "rough",
+    "exterior"
+  ],
+  "texture_file": "assets/textures/walls/ph_red_brick_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/red_brick.png?width=256&height=256&format=webp&v=cde84146"
+}

@@ -1,0 +1,38 @@
+{
+  "author": "Kirill Sannikov",
+  "canonical_yaw_offset_deg": 0,
+  "category": "sofa",
+  "depth": 0.81775,
+  "files": {
+    "assets/furniture/living_room/sofas/ph_sofa_02.glb": "45fbac58747b4a1ec78e47d4913709deeda10eb3d4b1078ed40b9a23d892affc"
+  },
+  "format": "glb",
+  "height": 0.70949,
+  "id": "ph_sofa_02",
+  "imported_yaw_deg": 0,
+  "kind": "model",
+  "license": "CC0",
+  "model_file": "assets/furniture/living_room/sofas/ph_sofa_02.glb",
+  "name": "Sofa 02",
+  "polycount": 2728,
+  "provider_id": "sofa_02",
+  "room": "living_room",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/sofa_02",
+  "style": [
+    "vintage"
+  ],
+  "tags": [
+    "wood",
+    "furniture",
+    "chair",
+    "prop",
+    "couch",
+    "leather",
+    "fabric"
+  ],
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/sofa_02.png?width=256&height=256&format=webp&v=5c7e6c29",
+  "triangles": 2728,
+  "width": 1.80717
+}

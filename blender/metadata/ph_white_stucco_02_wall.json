@@ -1,0 +1,32 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_white_stucco_02_wall.jpg": "1bd4c13b65d5a56615ef14d077f39b8907a71ea7cea6c2414cf55f900d03adbc",
+    "assets/textures/walls/ph_white_stucco_02_wall_normal.jpg": "539f968b2e74f111e5c4624151c1313725f9e2234b87462f8c0793513bdee669",
+    "assets/textures/walls/ph_white_stucco_02_wall_roughness.jpg": "2c147915ad5afaa1f43109c05a3a2bb1dfb685813829662706578d33f3b17a43"
+  },
+  "format": "jpg",
+  "id": "ph_white_stucco_02_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "White Stucco 02",
+  "polycount": null,
+  "provider_id": "white_stucco_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/white_stucco_02",
+  "style": [],
+  "tags": [
+    "stucco",
+    "rough",
+    "coarse",
+    "exterior",
+    "architectural",
+    "rendered",
+    "skim-coat"
+  ],
+  "texture_file": "assets/textures/walls/ph_white_stucco_02_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/white_stucco_02.png?width=256&height=256&format=webp&v=eb848324"
+}

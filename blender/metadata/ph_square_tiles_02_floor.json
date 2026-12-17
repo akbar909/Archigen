@@ -1,0 +1,33 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_square_tiles_02_floor.jpg": "cf66296836447e4ebb37478e405cb9387a4a34072f96e29f269c0c6a01ee0109",
+    "assets/textures/floors/ph_square_tiles_02_floor_normal.jpg": "822b8542d35f45fd7ca01ebf099619e192a42f253ee799163ab530a950469a7b",
+    "assets/textures/floors/ph_square_tiles_02_floor_roughness.jpg": "01ad50ae3a85f38f08ac8df2f05e22dcadb6a6dbc4fd35a0e40f7e27214bdbd9"
+  },
+  "format": "jpg",
+  "id": "ph_square_tiles_02_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Square Tiles 02",
+  "polycount": null,
+  "provider_id": "square_tiles_02",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/square_tiles_02",
+  "style": [],
+  "tags": [
+    "uneven",
+    "rough",
+    "tiles",
+    "multicoloured",
+    "patterned",
+    "outdoor",
+    "square",
+    "square tiles"
+  ],
+  "texture_file": "assets/textures/floors/ph_square_tiles_02_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/square_tiles_02.png?width=256&height=256&format=webp&v=bbe04a48"
+}

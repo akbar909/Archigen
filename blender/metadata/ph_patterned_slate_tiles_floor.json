@@ -1,0 +1,37 @@
+{
+  "author": "Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_patterned_slate_tiles_floor.jpg": "adbd513ab1c948d2e7a1cd5154305422ededf31a0523a8fe85073781dfc03233",
+    "assets/textures/floors/ph_patterned_slate_tiles_floor_normal.jpg": "8f55303025e3d82d94e7e4f6520f4dd23f48be87d298811ae22f42c6ad1895dc",
+    "assets/textures/floors/ph_patterned_slate_tiles_floor_roughness.jpg": "022d450a3f1bcdf419c4daba190be7b702b176f0c654e67bec2a1822d65db4dd"
+  },
+  "format": "jpg",
+  "id": "ph_patterned_slate_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patterned Slate Tiles",
+  "polycount": null,
+  "provider_id": "patterned_slate_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patterned_slate_tiles",
+  "style": [],
+  "tags": [
+    "weathered",
+    "rough",
+    "tiles",
+    "slates",
+    "slate",
+    "exterior",
+    "tiled",
+    "outdoor",
+    "natural",
+    "stone",
+    "patterned",
+    "stonework"
+  ],
+  "texture_file": "assets/textures/floors/ph_patterned_slate_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patterned_slate_tiles.png?width=256&height=256&format=webp&v=eb6d0110"
+}

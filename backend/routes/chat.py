@@ -2,6 +2,7 @@ import datetime as dt
 import mimetypes
 import json
 import logging
+import os
 import threading
 import uuid
 import copy
@@ -38,7 +39,7 @@ from utils.architectural_preflight import validate_and_repair_design
 from utils.architectural_refinement import apply_targeted_refinement, apply_layout_refinement, is_explicit_full_redesign
 from utils.architectural_schema_v3 import validate_schema_v3
 from utils.versioning import summarize_design_changes
-from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets, remove_retired_furniture, replace_legacy_sinks
+from utils.asset_catalog import ASSET_ROOT, browser_url, list_uploaded_assets, remove_retired_furniture, replace_legacy_sinks, select_imported_furniture
 from utils.wizard_constraints import build_prompt_layout_constraints, build_wizard_layout_constraints
 
 
@@ -208,6 +209,9 @@ def uploaded_asset_catalog():
         item["url"] = delivered_url if entry["kind"] == "texture" else browser_url(entry, delivered_url)
         item["model_path"] = item["url"] if item["kind"] == "model" else None
         item["thumbnail_url"] = item["url"] if item["kind"] == "texture" else None
+        preview = item.pop("preview", "")
+        if preview and preview.startswith("https://cdn.polyhaven.com/"):
+            item["thumbnail_url"] = preview
         result.append(item)
     return jsonify({"assets": result, "source": source, "count": len(result)})
 
@@ -226,7 +230,7 @@ def uploaded_asset_content(asset_path: str):
     if suffix not in {".jpg", ".jpeg", ".png", ".webp"} or ".." in Path(normalized).parts:
         return jsonify({"error": "Unsupported asset"}), 404
 
-    s3 = get_s3_client()
+    s3 = None if os.getenv("ARCHIGEN_LOCAL_ASSETS") == "1" else get_s3_client()
     if s3 and AWS_S3_BUCKET:
         try:
             result = s3.get_object(Bucket=AWS_S3_BUCKET, Key=f"assets/{normalized}")
@@ -400,6 +404,7 @@ def generate_version(project_id: str):
                 provider=provider,
                 style=style,
             )
+            select_imported_furniture(design, style)
         except GeminiTemporaryUnavailableError as exc:
             return jsonify({"success": False, "error": str(exc)}), 503
         except GeminiSchemaValidationError as exc:
@@ -521,6 +526,7 @@ def generate_design_legacy():
             provider=provider,
             style=style,
         )
+        select_imported_furniture(design, style)
     except GeminiTemporaryUnavailableError as exc:
         return jsonify({"success": False, "error": str(exc)}), 503
     except GeminiSchemaValidationError as exc:

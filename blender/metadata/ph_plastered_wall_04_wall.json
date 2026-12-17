@@ -1,0 +1,39 @@
+{
+  "author": "Rob Tuytel",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_plastered_wall_04_wall.jpg": "52d789111bbe93d311c22e49d28b56256593c8f84c75742642403da857a36503",
+    "assets/textures/walls/ph_plastered_wall_04_wall_normal.jpg": "c0a41dc06e33072ec1156d89f3bd4b481a479616791d4e9df6c5ee7b3283db82",
+    "assets/textures/walls/ph_plastered_wall_04_wall_roughness.jpg": "76587f1a3cf6bc009caaf3d1d7651ee52359e43ce91bf52e8a3ed07cff9db623"
+  },
+  "format": "jpg",
+  "id": "ph_plastered_wall_04_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Plastered Wall 04",
+  "polycount": null,
+  "provider_id": "plastered_wall_04",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/plastered_wall_04",
+  "style": [
+    "industrial"
+  ],
+  "tags": [
+    "rough",
+    "scratched",
+    "gray",
+    "plaster",
+    "plastered",
+    "concrete",
+    "plasterconcrete",
+    "industrial",
+    "weathered",
+    "scuffed",
+    "wall",
+    "plastering"
+  ],
+  "texture_file": "assets/textures/walls/ph_plastered_wall_04_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastered_wall_04.png?width=256&height=256&format=webp&v=e59dd13a"
+}

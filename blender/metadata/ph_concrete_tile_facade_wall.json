@@ -1,0 +1,38 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_concrete_tile_facade_wall.jpg": "5ee9dbcaf3351b3d8193a5bd9e024adb484a078a60acf90eb240f7aaae1b53cd",
+    "assets/textures/walls/ph_concrete_tile_facade_wall_normal.jpg": "a11ac18036dac0a5a548552a3d859ddec778d4f1eb82e051b5169379125fd987",
+    "assets/textures/walls/ph_concrete_tile_facade_wall_roughness.jpg": "4b59a6267c5301b61ad9c4498a9a09eaced6d448f1e503164f8b9cbf2408a62e"
+  },
+  "format": "jpg",
+  "id": "ph_concrete_tile_facade_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Concrete Tile Facade",
+  "polycount": null,
+  "provider_id": "concrete_tile_facade",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/concrete_tile_facade",
+  "style": [
+    "modern"
+  ],
+  "tags": [
+    "concrete",
+    "wall",
+    "walling",
+    "tiles",
+    "tiled wall",
+    "grooved",
+    "square tiles",
+    "square",
+    "building facade",
+    "urban design",
+    "modern design"
+  ],
+  "texture_file": "assets/textures/walls/ph_concrete_tile_facade_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_tile_facade.png?width=256&height=256&format=webp&v=a9761a70"
+}

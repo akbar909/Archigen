@@ -1,0 +1,36 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_interior_tiles_floor.jpg": "f267c4357e629f5ca2ab86f30da4fb0ae8c655a566cec6d81278df8d78dcca4a",
+    "assets/textures/floors/ph_interior_tiles_floor_normal.jpg": "fdfb9fe192d438176508290fe873e181d88c5e6444a43bbab2ec156c9a78aa33",
+    "assets/textures/floors/ph_interior_tiles_floor_roughness.jpg": "478b5cad03a064b9b25369223f8334d26c1bdc2cba08e3398c16234a4b2a1aaf"
+  },
+  "format": "jpg",
+  "id": "ph_interior_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Interior Tiles",
+  "polycount": null,
+  "provider_id": "interior_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/interior_tiles",
+  "style": [],
+  "tags": [
+    "tiles",
+    "tiled",
+    "floor",
+    "indoor flooring",
+    "grout lines",
+    "square tiles",
+    "ceramic",
+    "ceramic tiles",
+    "beige",
+    "squares",
+    "speckle"
+  ],
+  "texture_file": "assets/textures/floors/ph_interior_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/interior_tiles.png?width=256&height=256&format=webp&v=a9cb598c"
+}

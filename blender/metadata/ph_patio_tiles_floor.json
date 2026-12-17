@@ -1,0 +1,35 @@
+{
+  "author": "Dario Barresi",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_patio_tiles_floor.jpg": "bc9a54329dc5b3aa90b388a9b743a50b39f429393537acd63f715aa88e3f72d6",
+    "assets/textures/floors/ph_patio_tiles_floor_normal.jpg": "984682eda2d632a1f45f0c4633079f43178450374ea5f2311a110f717f10f560",
+    "assets/textures/floors/ph_patio_tiles_floor_roughness.jpg": "5238ae14e1f3c794ef7d55061a01eb6462162ba8327bc8957718a6428969cd70"
+  },
+  "format": "jpg",
+  "id": "ph_patio_tiles_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patio Tiles",
+  "polycount": null,
+  "provider_id": "patio_tiles",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patio_tiles",
+  "style": [],
+  "tags": [
+    "tiles",
+    "ceramic",
+    "square",
+    "outdoor flooring",
+    "flat",
+    "continuous",
+    "consistent",
+    "patio",
+    "brown",
+    "terracotta"
+  ],
+  "texture_file": "assets/textures/floors/ph_patio_tiles_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patio_tiles.png?width=256&height=256&format=webp&v=5e88c82a"
+}

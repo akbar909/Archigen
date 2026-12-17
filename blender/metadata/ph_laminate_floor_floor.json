@@ -1,0 +1,34 @@
+{
+  "author": "Dario Barresi, Dimitrios Savva",
+  "category": "floor",
+  "files": {
+    "assets/textures/floors/ph_laminate_floor_floor.jpg": "c3dcfb3ead57674031fbbe9a351fd9737d200afa72ab04047ed7658f0696ec29",
+    "assets/textures/floors/ph_laminate_floor_floor_normal.jpg": "d5d365ad26b7019129748e4281fdcd7fd70194f4c044f4e8c49800c96f788a07",
+    "assets/textures/floors/ph_laminate_floor_floor_roughness.jpg": "e025bd1c8c3df6f22158e518dfcfa4136d6542731ed83ec3d598971eb7c0a841"
+  },
+  "format": "jpg",
+  "id": "ph_laminate_floor_floor",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Laminate Floor",
+  "polycount": null,
+  "provider_id": "laminate_floor",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/laminate_floor",
+  "style": [],
+  "tags": [
+    "damaged",
+    "wood",
+    "wooden",
+    "dirty",
+    "scratched",
+    "stained",
+    "flat",
+    "floor",
+    "grain"
+  ],
+  "texture_file": "assets/textures/floors/ph_laminate_floor_floor.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/laminate_floor.png?width=256&height=256&format=webp&v=d700a871"
+}

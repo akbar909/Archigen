@@ -1,0 +1,40 @@
+{
+  "author": "Ulan Cabanilla",
+  "canonical_yaw_offset_deg": 0,
+  "category": "outdoor",
+  "depth": 3.02233,
+  "files": {
+    "assets/furniture/outdoor/dining/ph_wooden_picnic_table.glb": "8826a23657ab7f901729253989449271ace300f8570023572c6c2acf20520738"
+  },
+  "format": "glb",
+  "height": 0.74599,
+  "id": "ph_wooden_picnic_table",
+  "imported_yaw_deg": 0,
+  "kind": "model",
+  "license": "CC0",
+  "model_file": "assets/furniture/outdoor/dining/ph_wooden_picnic_table.glb",
+  "name": "Wooden Picnic Table",
+  "polycount": 10210,
+  "provider_id": "wooden_picnic_table",
+  "room": "outdoor",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_picnic_table",
+  "style": [
+    "vintage"
+  ],
+  "tags": [
+    "vintage",
+    "old",
+    "worn",
+    "park",
+    "bench",
+    "outdoor",
+    "weathered",
+    "countryside",
+    "outdoor seating"
+  ],
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_picnic_table.png?width=256&height=256&format=webp&v=d0b52d80",
+  "triangles": 10210,
+  "width": 2.24098
+}

@@ -1,0 +1,36 @@
+{
+  "author": "Charlotte Baglioni",
+  "category": "wall",
+  "files": {
+    "assets/textures/walls/ph_patterned_brick_wall_03_wall.jpg": "32411ede77aee27130d68c151bee3872ded585907c9bc72b9911a063357f2394",
+    "assets/textures/walls/ph_patterned_brick_wall_03_wall_normal.jpg": "b900a1cb812a714b6a3a7a8d06ed88de78c140759d6aa2526408560786100bda",
+    "assets/textures/walls/ph_patterned_brick_wall_03_wall_roughness.jpg": "d86f95f886661f7c86680005510dfe28f84e4cdad14341ecdee2242582572218"
+  },
+  "format": "jpg",
+  "id": "ph_patterned_brick_wall_03_wall",
+  "kind": "texture",
+  "license": "CC0",
+  "name": "Patterned Brick Wall 03",
+  "polycount": null,
+  "provider_id": "patterned_brick_wall_03",
+  "room": "general",
+  "source": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/patterned_brick_wall_03",
+  "style": [],
+  "tags": [
+    "rough",
+    "brick",
+    "bricks",
+    "patterned",
+    "interlocking bricks",
+    "building facade",
+    "urban",
+    "outdoor",
+    "pattern",
+    "brick design",
+    "decorative bricks"
+  ],
+  "texture_file": "assets/textures/walls/ph_patterned_brick_wall_03_wall.jpg",
+  "texture_resolution": "1k",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/patterned_brick_wall_03.png?width=256&height=256&format=webp&v=8584a4e2"
+}

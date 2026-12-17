@@ -4,6 +4,25 @@ import * as THREE from 'three'
 import { editorViewportOffset, findEditableSurface, installSurfaceTexture, isVisibleInHierarchy, setSubtreePickable, surfaceFinishId } from './sceneEditing.js'
 import { canApplyAccentColor, prepareAssetModel } from './assetModel.js'
 
+test('Poly Haven finishes load sibling data maps and clear them for a legacy finish', async (t) => {
+  const { applySurfaceTexture } = await import('./sceneEditing.js')
+  const loaded = new Map()
+  t.mock.method(THREE.TextureLoader.prototype, 'loadAsync', async url => {
+    loaded.set(url, new THREE.Texture())
+    return loaded.get(url)
+  })
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
+  const base = '/api/assets/content/textures/floors/ph_oak_floor'
+  await applySurfaceTexture(floor, base + '.jpg?refresh=1')
+  assert.equal(loaded.size, 3)
+  assert.equal(floor.material.normalMap, loaded.get(base + '_normal.jpg?refresh=1'))
+  assert.equal(floor.material.roughnessMap, loaded.get(base + '_roughness.jpg?refresh=1'))
+  assert.equal(floor.material.normalMap.colorSpace, THREE.NoColorSpace)
+  await applySurfaceTexture(floor, '/textures/floors/old.jpg')
+  assert.equal(floor.material.normalMap, null)
+  assert.equal(floor.material.roughnessMap, null)
+})
+
 test('projection columns and entrance canopies keep individual editable finishes', () => {
   const scene = new THREE.Group()
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
