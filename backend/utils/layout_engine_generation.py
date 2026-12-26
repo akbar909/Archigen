@@ -42,43 +42,49 @@ class LayoutGenerationMixin:
         projection = requirements.get("upper_projection")
         if isinstance(projection, dict) and projection.get("mode") != "none" and not wanted:
             wanted = "central"
-        if not wanted or requirements.get("compact_layout"):
-            return self._generate_sized_layout(requirements)
-
-        from utils.architectural_preflight import validate_and_repair_design
+        from utils.design_quality import assess
 
         previous = requirements.get("reference_design")
         previous = previous if isinstance(previous, dict) and previous.get("architecture") else None
-        alternatives = list(dict.fromkeys((wanted, "central", "mixed")))
+        # Preserve explicit concepts first. Generic single-storey briefs can
+        # compare the traditional grid and two alternative circulation plans.
+        flexible = (not wanted and not requirements.get("compact_layout")
+                    and not requirements.get("room_dimensions") and int(requirements.get("floors", 1)) == 1
+                    and 4 <= len(requirements.get("rooms", [])) <= 12)
+        alternatives = [None, "central", "mixed"] if flexible and not requirements.get("strict_room_program") else [None]
+        if wanted and not requirements.get("compact_layout"):
+            alternatives = list(dict.fromkeys((wanted, "central", "mixed", None)))
+        candidates, errors = [], []
         for strategy in alternatives:
-            candidates = []
             variants = (1, 0) if style in {"brutalist", "contemporary"} and int(requirements.get("floors", 1)) > 1 else (0, 1)
+            if not strategy:
+                variants = (0, 1) if flexible else (0,)
             for variant in variants:
                 try:
                     draft = self._generate_sized_layout(requirements, strategy, variant)
-                    draft, report = validate_and_repair_design(draft)
-                    if not report["critical_errors"]:
-                        candidates.append(draft)
-                except ValueError:
+                except ValueError as exc:
+                    errors.append(str(exc))
                     continue
-            if candidates:
-                def score(candidate):
-                    architecture = candidate["architecture"]
-                    missed = len(architecture["adjacency_preferences"]) - architecture["adjacency_matched"]
-                    return (
-                        missed,
-                        1-architecture["wet_core_alignment"],
-                        design_similarity(previous, candidate) if previous else 0,
-                    )
-
-                chosen = min(candidates, key=score)
-                chosen["architecture"]["requested_strategy"] = wanted
-                if previous:
-                    chosen["architecture"]["similarity_to_reference"] = round(design_similarity(previous, chosen), 3)
-                return chosen
-        fallback = self._generate_sized_layout(requirements)
-        fallback["architecture"]["requested_strategy"] = wanted
-        return fallback
+                failures = draft.get("generation_validation", {}).get("critical_errors", [])
+                if failures:
+                    errors.extend(failures)
+                    continue
+                quality = assess(draft)
+                draft["architecture"]["quality"] = quality
+                similarity = design_similarity(previous, draft) if previous else 0
+                candidates.append(((quality["metrics"]["missed_connections"], similarity, quality["penalty"]), draft))
+            if candidates and not flexible:
+                break
+        if not candidates:
+            raise ValueError(errors[0] if errors else "No accessible layout fits this plot and room program.")
+        chosen = min(candidates, key=lambda item: item[0])[1]
+        architecture = chosen["architecture"]
+        architecture["quality"]["feasible_candidates"] = len(candidates)
+        if wanted:
+            architecture["requested_strategy"] = wanted
+        if previous:
+            architecture["similarity_to_reference"] = round(design_similarity(previous, chosen), 3)
+        return chosen
 
     def _generate_sized_layout(self, requirements, strategy=None, variant=0):
         integrated = requirements.get("stair_placement") == "integrated" and int(requirements.get("floors", 1)) > 1
@@ -284,7 +290,7 @@ class LayoutGenerationMixin:
                     room_group, bldg_w, bldg_d, sb_left, sb_front, level,
                     stair_width=2.20 if stair_type == "u_shaped" else minimum["width"],
                 )
-            elif stair_placement == "integrated" and floors_count > 1:
+            elif (variant and floors_count == 1) or (stair_placement == "integrated" and floors_count > 1):
                 level_rooms = self._layout_room_grid(
                     room_group, bldg_w, bldg_d, sb_left, sb_front, level,
                 )
@@ -406,9 +412,6 @@ class LayoutGenerationMixin:
                 },
             })
 
-        ground_rooms = rooms_by_level[0]
-        ground_doors = floors_data[0]["doors"]
-
         # 5. Roof Structure
         roof_type = requirements.get("roof_type") or (profile[0] if profile else "parapet" if style in ["modern", "minimalist"] else "gable")
         top_elevation = floor_h * floors_count
@@ -422,75 +425,13 @@ class LayoutGenerationMixin:
 
         # 6. Exterior Features
         road_side = orientation
-        garage_room = next((r for r in ground_rooms if r.get("type") == "garage"), None)
-        main_door = next((d for d in ground_doors if d.get("type") == "main_entrance"), None)
-        entrance_position = dict(
-            (main_door or {}).get("position")
-            or {"x": round(sb_left + bldg_w * 0.45, 2), "y": round(sb_front, 2), "z": 0.0}
-        )
-        entrance_width = float((main_door or {}).get("width", 1.10))
-        entrance_height = float((main_door or {}).get("height", 2.20))
-        horizontal_frontage = orientation in {"north", "south"}
-        frontage_span = plot_w if horizontal_frontage else plot_d
-        entrance_axis = float(entrance_position["x" if horizontal_frontage else "y"])
-        vehicle_door = next((door for door in ground_doors
-                             if door.get("type") == "garage_door" and door.get("wall_side") == orientation), None)
-        driveway_axis = float(vehicle_door["position"]["x" if horizontal_frontage else "y"]) if vehicle_door else entrance_axis
-        garage_axis = "width" if horizontal_frontage else "depth"
-        driveway_span = min(frontage_span, float(garage_room["dimensions"][garage_axis]) if garage_room else 3.8)
-        driveway_start = min(max(0.0, driveway_axis - driveway_span / 2), frontage_span - driveway_span)
-        gate_width = min(3.6, driveway_span)
-        gate_start = driveway_start + (driveway_span - gate_width) / 2
-        if horizontal_frontage:
-            boundary_y = plot_d if orientation == "north" else 0.0
-            gate_position = {"x": round(gate_start, 2), "y": boundary_y, "z": 0.0}
-            gate_center = {"x": round(gate_start + gate_width / 2, 2), "y": boundary_y}
-            driveway_depth = sb_back if orientation == "north" else sb_front
-            driveway_position = {"x": round(driveway_start, 2), "y": round(plot_d - driveway_depth, 2) if orientation == "north" else 0.0, "z": 0.0}
-            driveway_width = driveway_span
-        else:
-            boundary_x = plot_w if orientation == "east" else 0.0
-            gate_position = {"x": boundary_x, "y": round(gate_start, 2), "z": 0.0}
-            gate_center = {"x": boundary_x, "y": round(gate_start + gate_width / 2, 2)}
-            driveway_width = sb_right if orientation == "east" else sb_left
-            driveway_depth = driveway_span
-            driveway_position = {"x": round(plot_w - driveway_width, 2) if orientation == "east" else 0.0, "y": round(driveway_start, 2), "z": 0.0}
-
         exterior_data = {
             "facade_style": style,
-            "main_entrance": {
-                "door_id": (main_door or {}).get("id"),
-                "position": entrance_position,
-                "width": round(entrance_width, 2),
-                "height": round(entrance_height, 2),
-            },
-            "gate": {
-                "position": gate_position,
-                "width": round(gate_width, 2),
-                "height": 2.0,
-                "side": orientation,
-                "axis": "x" if horizontal_frontage else "y",
-                "rotation": 0 if horizontal_frontage else 90,
-                "asset": "architecture/doors/exterior/Gate.glb",
-            },
-            "entrance_path": {
-                "start": gate_center,
-                "end": {
-                    "x": round(float(entrance_position.get("x", gate_center["x"])), 2),
-                    "y": round(float(entrance_position.get("y", sb_front)), 2),
-                },
-                "width": 1.2,
-            },
-            "boundary_wall": {
-                "enabled": True,
-                "height": 2.1,
-                "thickness": 0.15,
-            },
-            "driveway": {
-                "position": driveway_position,
-                "width": round(driveway_width, 2),
-                "depth": round(driveway_depth, 2),
-            },
+            "frontage": requirements.get("frontage") or {},
+            "gate": {"asset": "architecture/doors/exterior/Gate.glb"},
+            "driveway": {"enabled": bool(requirements.get("parking") or any(
+                room["type"] == "garage" for room in rooms_by_level[0]
+            ))},
             "landscape": {
                 "lawn_enabled": True,
                 "patio_depth": 2.4,

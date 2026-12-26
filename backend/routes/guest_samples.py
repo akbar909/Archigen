@@ -18,8 +18,8 @@ _SAMPLES = {
     "single-storey": "test_1_single_storey",
     "double-storey": "test_2_two_storey",
 }
-SHOWCASE_MODEL_PREFIX = "sample-model-v3:"
-RETIRED_SHOWCASE_MODEL_PREFIX = "sample-model-v2:"
+SHOWCASE_MODEL_PREFIX = "sample-model-v4:"
+RETIRED_SHOWCASE_MODEL_PREFIX = ("sample-model-v2:", "sample-model-v3:")
 
 
 def sample_model_url(value):
@@ -40,7 +40,7 @@ def sample_model(slug):
     return _send_model(_ROOT / _SAMPLES[slug] / "model.glb")
 
 
-@guest_samples_bp.get("/guest/samples/<slug>/showcase-v3.glb")
+@guest_samples_bp.get("/guest/samples/<slug>/showcase-v4.glb")
 def showcase_model(slug):
     if slug not in _SAMPLES:
         return jsonify({"error": "Sample not found"}), 404

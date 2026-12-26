@@ -111,7 +111,29 @@ def _facade(doc, profile):
                     continue
                 detail("fin", wall, center, .09, fin_depth, window["position"]["z"]-.08,
                        window["height"]+.16, floor["level"])
-    return {"color": color, "material": material, "details": details}
+    style = doc["project"].get("style")
+    classic = style in {"classic", "mediterranean"}
+    for floor in doc["floors"]:
+        for window in floor["windows"]:
+            wall = walls.get(window.get("wall_id"))
+            if not wall or wall.get("side") != road or window["width"] < .85:
+                continue
+            axis = "x" if road in {"south", "north"} else "y"
+            p = window["position"]
+            top = p["z"] + window["height"] + .06
+            if top + .13 > floor["elevation"] + floor["floor_height"] - .12:
+                continue
+            if any(o.get("wall_id") == wall["id"] and o is not window and
+                   abs(o["position"][axis]-p[axis]) < (o["width"]+window["width"])/2+.12
+                   for o in floor["doors"]+floor["windows"]):
+                continue
+            detail("lintel" if classic else "sunshade", wall, p[axis], window["width"]+.12,
+                   .16 if classic else min(.6, fin_depth*1.45), top, .12, floor["level"])
+            if classic and p["z"] > floor["elevation"]+.2:
+                detail("sill", wall, p[axis], window["width"]+.12, .18, p["z"]-.1, .09, floor["level"])
+    return {"color": color, "material": material, "details": details,
+            "trim": [.72,.62,.49] if classic else [.16,.19,.21] if style in {"modern","minimalist","industrial"}
+                    else [.33,.28,.22]}
 
 
 def refresh_architectural_envelope(doc, report):
@@ -126,7 +148,13 @@ def refresh_architectural_envelope(doc, report):
             f"The validated plan uses {architecture['layout_strategy'].replace('_', ' ')} circulation."
         )
     roof = doc.get("roof", {})
-    profile = STYLE_PROFILES.get(doc.get("project", {}).get("style"))
+    style = doc.get("project", {}).get("style")
+    profile = STYLE_PROFILES.get(style) or {
+        "modern": ("flat", None, "#E9E5DF", "wall_painted", .20, 1.05, 1),
+        "minimalist": ("flat", None, "#F4F0EC", "wall_painted", .15, .85, 1),
+        "classic": ("hip", None, "#E8D6BD", "wall_painted", .17, .85, 1),
+        "industrial": ("flat", None, "#A59B91", "wall_brick", .32, 1.0, 1),
+    }.get(style)
     architecture["facade"] = _facade(doc, profile) if profile else {
         "material": "wall_painted", "color": "#E9E5DF", "details": [],
     }
@@ -205,8 +233,9 @@ def refresh_architectural_envelope(doc, report):
         # The exposed deck and upper storey must use the same wall-face
         # boundary. Subtracting only upper room rectangles left thin "roofs"
         # at aligned facades and replaced the wall finish with concrete.
-        above = [rect for upper in upper_coverage[index+1:] for rect in upper]
         has_upper = index < len(floors)-1
+        # A higher cantilever cannot replace the deck at this storey.
+        above = upper_coverage[index+1] if has_upper else []
         roof_rects = rectangle_cover(wall_faces, above)
         roof_bounds = (
             min(r[0] for r in roof_rects), min(r[1] for r in roof_rects),

@@ -149,7 +149,7 @@ export const BUDGET_OPTIONS = [
 export const EXTRA_FEATURES = [
   { id: 'front_garden', label: 'Front Garden', icon: '🌻' },
   { id: 'back_garden', label: 'Back Garden', icon: '🌿' },
-  { id: 'entrance_gate', label: 'Boundary Wall + Entrance Gate', icon: '🚪' },
+  { id: 'entrance_gate', label: 'Entrance Gate', icon: '🚪' },
   // { id: 'car_parking', label: 'Open Parking / Carport', icon: '🅿️', hasConfig: true, configLabel: 'Number of vehicles', configKey: 'parkingSpaces', configDefault: 1, configMax: 4 },
   { id: 'outdoor_seating', label: 'Outdoor Seating', icon: '🪑' },
   { id: 'exterior_lighting', label: 'Exterior Lighting', icon: '💡' },

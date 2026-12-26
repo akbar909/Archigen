@@ -142,7 +142,7 @@ class RefinementMixin:
             return None
         return design
 
-    def _solve_inferred_integrated_home(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
+    def _solve_inferred_home(self, requirements: Dict[str, Any], *, fixed_plot: bool) -> Dict[str, Any]:
         """Fit a complete starter home when the brief leaves its room list open."""
         types = {
             self._classify_room_type(str(room.get("type", room.get("name", ""))))
@@ -151,25 +151,51 @@ class RefinementMixin:
         if {"living_room", "kitchen", "bathroom"} <= types and any("bedroom" in kind for kind in types):
             try:
                 design = self.generate_layout(requirements)
-                if all(len(floor["rooms"]) > 1 for floor in design["floors"]):
+                if all(any(r["type"] not in {"hallway", "stair_lobby", "corridor"} for r in floor["rooms"])
+                       for floor in design["floors"]):
                     return design
             except ValueError:
                 # The provider's suggested inventory can exceed the footprint.
                 # Fall back only when the user left the room program open.
                 pass
 
-        ground = [("living_room", "Living / Dining"), ("kitchen", "Kitchen")]
-        bath = ("bathroom", "Shared Bathroom")
-        programs = (
-            (ground + [("bedroom", "Bedroom 1")], [("bedroom", "Bedroom 2"), bath]),
-            (ground, [("bedroom", "Bedroom"), bath]),
-        )
-        for attempt, program in enumerate(programs, start=1):
-            rooms = [
-                {"type": kind, "name": name, "floor": level, "strict_floor": True,
-                 **({"access": "shared"} if kind == "bathroom" else {})}
-                for level, floor in enumerate(program) for kind, name in floor
+        levels = requirements["floors"]
+        if not fixed_plot:
+            # Discard a failed provider estimate only when the user supplied no site.
+            requirements = {**requirements, "plot": {"width": 14.0, "depth": 16.0}}
+        def program(beds_downstairs, beds_upstairs, *, separate_dining=False, shared=True):
+            rooms = []
+            bedroom_number = 0
+            for level in range(levels):
+                def add(kind, name, **options):
+                    rooms.append({"type": kind, "name": name, "floor": level, "strict_floor": True, **options})
+
+                if level == 0:
+                    add("living_room", "Living Room" if separate_dining else "Living / Dining")
+                    add("kitchen", "Kitchen")
+                    if separate_dining:
+                        add("dining_room", "Dining Room")
+                for _ in range(beds_upstairs if level else beds_downstairs):
+                    bedroom_number += 1
+                    add("bedroom", f"Bedroom {bedroom_number}")
+                if not shared:
+                    add("bathroom", "Bathroom")
+                elif level or levels == 1 or separate_dining:
+                    add("bathroom", "Shared Bathroom", access="shared")
+            return rooms
+
+        if levels == 1:
+            programs = [
+                program(2, 0),
+                program(1, 0),
+                # A one-bedroom home can also use a bathroom off its bedroom.
+                program(1, 0, shared=False),
             ]
+        else:
+            programs = [program(1, 1), program(0, 1)]
+            if requirements["stair_placement"] != "integrated":
+                programs.insert(0, program(0, 2, separate_dining=True))
+        for attempt, rooms in enumerate(programs, start=1):
             try:
                 return self.generate_layout({**requirements, "rooms": rooms, "strict_room_program": True})
             except ValueError:
@@ -189,6 +215,7 @@ class RefinementMixin:
         from utils.gemini_layout import infer_layout_constraints
         from utils.upper_floor_projection import projection_from_prompt
 
+        from utils.frontage import requested_frontage
         constraints = infer_layout_constraints(prompt)
         if constraints_override:
             # Structured callers (notably Home Wizard) are authoritative for
@@ -250,6 +277,8 @@ class RefinementMixin:
         roof = constraints.get("roof_type") or concept.get("roof_type")
 
         requirements = {
+            "frontage": requested_frontage(prompt, constraints),
+            "parking": bool((constraints.get("features") or {}).get("car_parking")),
             "project_name": design_data.get("project_name", "ArchiGen Residential Home"),
             "style": style,
             "orientation": constraints.get("orientation") or design_data.get("site", {}).get("road", {}).get("side", "south"),
@@ -288,22 +317,23 @@ class RefinementMixin:
                 and not constraints.get("attached_baths") and not explicit_bedroom_bath
                 and constraints.get("source") not in {"home_wizard", "structured_prompt"}):
             solved_doc = self._try_full_bathroom_plan(requirements, constraints)
-        if (solved_doc is None and constraints.get("infer_integrated_home_program") and not strict_room_program
+        if (solved_doc is None and constraints.get("infer_home_program") and not strict_room_program
+                and not constraints.get("room_counts") and not requirements["room_dimensions"]
+                and 1 <= floors_cnt <= 4
                 and constraints.get("source") not in {"home_wizard", "structured_prompt"}
                 and not constraints.get("reference_design")):
-            solved_doc = self._solve_inferred_integrated_home(requirements)
+            solved_doc = self._solve_inferred_home(requirements, fixed_plot=bool(requested_plot))
         elif solved_doc is None:
             solved_doc = self.generate_layout(requirements)
 
         # Preserve non-geometric wizard selections as canonical design
         # metadata. Renderers may adopt these fields incrementally, while the
         # saved version always reflects exactly what the user selected.
-        if constraints.get("source") == "home_wizard":
+        if constraints.get("source") in {"home_wizard", "structured_prompt"}:
             preferences = copy.deepcopy(constraints.get("design_preferences") or {})
             features = copy.deepcopy(constraints.get("features") or {})
-            gate_enabled = bool(features.get("entrance_gate"))
-            if gate_enabled:
-                features["boundary_wall"] = True
+            features["boundary_wall"] = bool(requirements["frontage"]["sides"])
+            features["entrance_gate"] = requirements["frontage"]["gate"] != "none"
             solved_doc["design_preferences"] = preferences
             solved_doc["features"] = features
             solved_doc["feature_configs"] = copy.deepcopy(constraints.get("feature_configs") or {})
@@ -313,9 +343,6 @@ class RefinementMixin:
             solved_doc["site"]["max_coverage"] = constraints.get("max_coverage")
 
             exterior = solved_doc.setdefault("exterior", {})
-            exterior.setdefault("boundary_wall", {})["enabled"] = bool(features.get("boundary_wall"))
-            exterior.setdefault("gate", {})["enabled"] = gate_enabled
-            exterior.setdefault("entrance_path", {})["enabled"] = True
             ground_rooms = (solved_doc.get("floors") or [{}])[0].get("rooms", [])
             has_garage = any(room.get("type") == "garage" for room in ground_rooms)
             exterior.setdefault("driveway", {})["enabled"] = bool(features.get("car_parking")) or has_garage

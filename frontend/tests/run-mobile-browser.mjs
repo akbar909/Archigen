@@ -4,13 +4,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const assets = path.resolve(frontend, '../blender/assets')
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'archigen-editor-browser-'))
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const frontageMode = process.argv.includes('--frontage')
 const guestMode = process.argv.includes('--guest')
 const guestSamples = path.resolve(frontend, '../images/projects')
 const guestFolders = { 'single-storey': 'guest_single_storey', 'double-storey': 'guest_double_storey' }
@@ -71,6 +72,30 @@ const server = await createServer({ root: frontend, configFile: false, plugins: 
   },
   configureServer(instance) {
     instance.middlewares.use((request, response, next) => {
+      if (frontageMode && request.url === '/test-frontage') {
+        const chunks = []
+        request.on('data', chunk => chunks.push(chunk))
+        request.on('end', () => {
+          const result = spawnSync(path.resolve(frontend, '../backend/.venv/Scripts/python.exe'),
+            ['-B', '-c', `
+import json,sys
+from utils.frontage import resolve_frontage
+from utils.layout_engine import ArchitecturalLayoutEngine
+data = json.loads(sys.stdin.read() or '{}')
+if data:
+    doc = data['design']
+    doc['exterior']['frontage'] = data['frontage']
+    resolve_frontage(doc)
+else:
+    doc = ArchitecturalLayoutEngine(unit='meters').generate_layout(dict(plot=dict(width=10,depth=12), rooms=[dict(type='living_room')]))
+print(json.dumps(dict(design=doc)))
+`], { cwd: path.resolve(frontend, '../backend'), input: Buffer.concat(chunks), windowsHide:true })
+          if (result.status !== 0) throw Error(result.stderr.toString())
+          response.setHeader('Content-Type','application/json')
+          response.end(result.stdout)
+        })
+        return
+      }
       if (guestMode) return guestFixture(request, response, next)
       if (request.url.startsWith('/api/assets/catalog')) {
         response.setHeader('Content-Type', 'application/json')
@@ -148,7 +173,39 @@ try {
   const click = async (selector) => { await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`); await wait(200) }
   const capture = async (name) => { const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId); fs.writeFileSync(path.join(temp, name + '.png'), Buffer.from(shot.data, 'base64')) }
   const rect = async (selector) => evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom } })()`)
-  if (guestMode) {
+  if (frontageMode) {
+    await send('Emulation.setDeviceMetricsOverride', { width:390, height:844, deviceScaleFactor:1, mobile:true }, sessionId)
+    await send('Page.navigate', { url:'http://127.0.0.1:5189/tests/frontage-regression.html' }, sessionId)
+    await until('document.querySelector("#edit")')
+    const choose = async i => evaluate(`(() => {const e=document.querySelector('fieldset select'); e.value='${i}'; e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+    await choose(1)
+    await until('document.querySelector("#edit").dataset.prompt.includes("no boundary walls, gate at road")')
+    await choose(6)
+    await until('document.querySelector("#edit").dataset.prompt.includes("front + left + right boundary walls, gate at road, 1.8 m concrete, return to house")')
+    assert.equal(await evaluate('document.documentElement.scrollWidth'), 390)
+    await capture('wizard')
+    await click('#edit')
+    await metrics(1280, 800, false)
+    await click('[aria-label="Toggle properties"]')
+    await until('document.querySelector("fieldset select")')
+    await choose(6)
+    const count = 'document.querySelectorAll(\'[data-testid="frontage-walls"] rect\').length'
+    await until(count+' === 8')
+    await wait(250)
+    const canvas = await rect('.cad-canvas')
+    const gate = await rect('[data-testid="main-entrance-gate"]')
+    assert.ok(gate.y >= canvas.y && gate.bottom <= canvas.bottom, 'Fit the street gate inside the editor')
+    await evaluate("document.querySelector('fieldset').scrollIntoView({ block:'center' })")
+    await capture('courtyard')
+    await click('[aria-label="Undo"]')
+    await until(count+' === 0')
+    await click('[aria-label="Redo"]')
+    await until(count+' === 8')
+    await choose(4)
+    await until(count+' === 0 && document.body.textContent.includes("INTEGRATED GATE")')
+    assert.deepEqual(errors, [])
+    console.log('Frontage wizard, editor and undo/redo passed', temp)
+  } else if (guestMode) {
     const button = (label) => `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)})`
     const press = async (label) => {
       await until(button(label))

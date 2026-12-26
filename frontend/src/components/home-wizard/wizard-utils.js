@@ -220,9 +220,17 @@ export function buildPromptFromWizard(wizardState) {
     parts.push(`Budget: ${budgetLabel}.`)
   }
 
+  const frontage = featureConfigs.frontage
+  if (frontage) {
+    const { sides, gate, height, material, connection } = frontage
+    const walls = sides.length ? sides.join(' + ') + ' boundary walls' : 'no boundary walls'
+    const entry = { site: 'gate at road', none: 'no gate', integrated: 'gate in house' }[gate]
+    const finish = sides.length ? `, ${height} m ${material.replace('wall_', '')}, ${connection === 'house' ? 'return to house' : 'along plot'}` : ''
+    parts.push(`Frontage: ${walls}, ${entry}${finish}.`)
+  }
   // Features
   const enabledFeatures = Object.entries(features)
-    .filter(([, enabled]) => enabled)
+    .filter(([id, enabled]) => enabled && (!frontage || !['boundary_wall','entrance_gate'].includes(id)))
     .map(([id]) => {
       const meta = EXTRA_FEATURES.find((f) => f.id === id)
       let label = meta ? meta.label : id

@@ -6,7 +6,7 @@ import re
 from typing import Any, Dict, List
 
 from utils.architectural_schema_v3 import ft_to_m
-from utils.floor_room_program import floor_level
+from utils.floor_room_program import STOREY_COUNTS, STOREY_UNIT, floor_level
 
 
 ROOM_TYPE_MAP = {
@@ -263,6 +263,9 @@ def build_wizard_layout_constraints(wizard: Any) -> Dict[str, Any] | None:
         else {}
     )
 
+    if "frontage" in feature_configs:
+        from utils.frontage import normalize_frontage
+        feature_configs = {**feature_configs, "frontage": normalize_frontage(feature_configs["frontage"])}
     road_access = str(plot.get("roadAccess", "front")).strip().lower()
     if road_access not in {"front", "left", "right", "front_and_side"}:
         road_access = "front"
@@ -317,15 +320,31 @@ def _prompt_slug(value: str | None, default: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.strip().lower()).strip("_") or default
 
 
-def single_storey_home_brief(prompt: str) -> str | None:
-    """Provide editable defaults for a bare request for a single-storey home."""
-    if not re.fullmatch(
-        r"\s*(?:please\s+)?(?:(?:design|create|plan|generate|build|draw)\s+)?"
-        r"(?:an?\s+)?(?:single|one|1)[ -]+(?:story|storey|floor|level)[ -]+(?:home|house)[.!]?\s*",
+def starter_home_brief(prompt: str) -> str | None:
+    """Expand only bare home briefs, keeping additional requirements on the normal path."""
+    match = re.fullmatch(
+        r"\s*(?:please\s+)?(?:(?:design|create|plan|generate|build|draw|make|give me|i want|i need)\s+)?"
+        r"(?:an?\s+)?(?:(?P<home>home|house)\s+with\s+)?"
+        rf"(?P<count>{'|'.join(STOREY_COUNTS)}|[1-4])[\s-]+{STOREY_UNIT}"
+        r"(?(home)|[\s-]+(?:home|house))[.!?]?\s*",
         prompt,
         re.IGNORECASE,
-    ):
+    )
+    if not match:
         return None
+    count = match["count"].lower()
+    floors = int(count) if count.isdigit() else STOREY_COUNTS[count]
+    if floors > 1:
+        rooms = [
+            "one living room on ground floor at front", "one kitchen on ground floor",
+            "one dining room on ground floor", "one bathroom on ground floor (shared)",
+        ]
+        for level in ("first", "second", "third")[:floors - 1]:
+            rooms.extend([f"two bedrooms on {level} floor", f"one bathroom on {level} floor (shared)"])
+        return (
+            f"Design a house on a 14 x 16 m south-facing plot (assumed), with {floors} floors total. "
+            f"Rooms: {', '.join(rooms)}. Architectural style: modern."
+        )
     return (
         "Design a house on a 14 x 16 m south-facing plot (assumed), with 1 floor total. "
         "Rooms: two bedrooms on ground floor, one bathroom on ground floor (shared, with a door to the common hall), "
@@ -344,7 +363,7 @@ def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
     into the chat input or sent by an older frontend.
     """
     text = re.sub(r"\s+", " ", str(prompt or "")).strip()
-    text = single_storey_home_brief(text) or text
+    text = starter_home_brief(text) or text
     if not text or "rooms:" not in text.lower():
         return None
 
@@ -479,6 +498,9 @@ def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
     if feature_match:
         for raw_feature in feature_match.group(1).split(","):
             clean = re.sub(r"\s*\([^)]*\)\s*$", "", raw_feature).strip().lower()
+            if clean == "boundary wall + entrance gate":
+                features.update(boundary_wall=True, entrance_gate=True)
+                continue
             feature_id = PROMPT_FEATURE_ALIASES.get(clean)
             if not feature_id:
                 continue
@@ -488,6 +510,9 @@ def build_prompt_layout_constraints(prompt: Any) -> Dict[str, Any] | None:
                 if spaces_match:
                     feature_configs[feature_id] = {"parkingSpaces": int(spaces_match.group(1))}
 
+    from utils.frontage import wizard_frontage
+    if frontage := wizard_frontage(text):
+        feature_configs["frontage"] = frontage
     special = _prompt_field(text, "Special requirements") or ""
     wizard = {
         "plot": plot,

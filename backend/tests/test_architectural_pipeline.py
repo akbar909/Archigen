@@ -24,7 +24,7 @@ from utils.blender_service import adapt_gemini_to_blender_layout
 from utils.layout_engine import ArchitecturalLayoutEngine
 from utils.gemini_layout import _normalize_design, infer_layout_constraints
 from utils.gemini_layout import _validate_home_design_schema
-from utils.gemini import generate_home_design
+from utils.gemini import generate_home_design, improve_design_prompt
 from utils.wizard_constraints import build_prompt_layout_constraints, build_wizard_layout_constraints
 
 
@@ -100,6 +100,26 @@ class ArchitecturalPipelineTests(unittest.TestCase):
                     self.assertEqual(1, len(roofs))
                     self.assertEqual({"x": 1.9, "y": 1.9, "z": 2.78}, roofs[0]["position"])
                     self.assertEqual({"width": 5.2, "depth": 1.0, "height": .22}, roofs[0]["dimensions"])
+                    # A third level reaching over the setback cannot close the
+                    # roof at the ground/first-floor interface.
+                    doc["floors"].append(floor(2, 2))
+                    refresh_architectural_envelope(doc, report)
+                    self.assertEqual(roofs, [s for s in doc["architecture"]["roof_sections"] if s["level"] == 0])
+
+    def test_lower_ceiling_only_cuts_intersecting_stair_area(self):
+        with patch.object(sys, "path", [os.path.join(BACKEND_ROOT, "..", "blender", "scripts"), *sys.path]):
+            from generate_house_structure import ceiling_panels, deck_infill
+        bounds = dict(x=1, y=2, width=6, depth=5)
+        holes = [dict(position=dict(x=x, y=3), dimensions=dict(width=2, depth=3)) for x in (0,4,9)]
+        panels = ceiling_panels(bounds, holes)
+        self.assertEqual(21, sum((c-a)*(d-b) for a,b,c,d in panels))
+        self.assertEqual([(1,2,7,7)], ceiling_panels(bounds, []))
+        upper = [{"bounds":dict(x=1, y=3, width=6, depth=4)}]
+        decks = [dict(position=dict(x=.9, y=1.9), dimensions=dict(width=6.2, depth=1))]
+        self.assertEqual([(1,2.9,7,3)], deck_infill(bounds, upper, decks))
+        for a,b,c,d in panels:
+            for x in (0,4,9):
+                self.assertTrue(c <= x or a >= x+2 or d <= 3 or b >= 6)
 
     def test_short_single_storey_brief_builds_valid_default_home(self):
         with patch("utils.gemini._generate_gemini_text") as provider:
@@ -112,6 +132,54 @@ class ArchitecturalPipelineTests(unittest.TestCase):
         self.assertTrue(any(item["category"] == "bed" for item in canonical["furniture"]))
         self.assertTrue(any(item["category"] == "shower" and item["wall_mounted"]
                             for item in canonical["furniture"]))
+
+    def test_bare_multistorey_homes_use_local_defaults_and_connected_stairs(self):
+        for prompt, floors in [
+            ("design a double story home", 2),
+            ("Please build a two-storey house!", 2),
+            ("a house with 3 floors", 3),
+            ("four level home", 4),
+        ]:
+            with self.subTest(prompt=prompt), patch("utils.gemini._generate_gemini_text") as provider:
+                expanded = improve_design_prompt(prompt)
+                self.assertIn("assumed", expanded)
+                for brief in (prompt, expanded):
+                    design = generate_home_design(brief, style="coastal")
+                    if brief == prompt:
+                        self.assertEqual("coastal", design["project"]["style"])
+                    self.assertEqual(floors, len(design["floors"]))
+                    canonical, _ = self.assert_pipeline_valid(design)
+                    for lower, upper in zip(canonical["floors"], canonical["floors"][1:]):
+                        self.assertEqual(lower["stairs"][0]["id"], upper["stair_openings"][0]["serves_stair_id"])
+                        self.assertEqual(2, sum(r["type"] == "bedroom" for r in upper["rooms"]))
+                provider.assert_not_called()
+
+    def test_open_home_briefs_recover_from_oversized_provider_inventory(self):
+        seed = json.dumps({
+            "house": {"width": 7, "length": 7},
+            "architecture": {"layout_strategy": "central"},
+            "rooms": [{"type": kind} for kind in ["bedroom"] * 7 + ["kitchen", "living_room", "bathroom"]],
+        })
+        with patch("utils.gemini._generate_gemini_text", return_value=seed):
+            for prompt, levels, plot in [
+                ("Design a modern double-storey home without boundary walls", 2, (14, 16)),
+                ("Design a two story house on a 30 x 40 ft plot", 2, (9.14, 12.19)),
+                ("Design a single story home on an 11 m x 11 m plot", 1, (11, 11)),
+                ("Build a three level villa with dedicated stairs", 3, (14, 16)),
+            ]:
+                with self.subTest(prompt=prompt):
+                    design = generate_home_design(prompt)
+                    self.assertEqual({"width": plot[0], "depth": plot[1]}, design["site"]["plot"])
+                    self.assertEqual(levels, len(design["floors"]))
+                    self.assertTrue({"living_room", "kitchen", "bedroom", "bathroom"} <=
+                                    {r["type"] for r in design["rooms"]})
+                    self.assert_pipeline_valid(design)
+            with self.assertRaisesRegex(ValueError, "too small"):
+                generate_home_design("Design a double story home on a 5 x 5 m plot")
+        for detail in ("two bedrooms", "a laundry", "a garage", "a home office"):
+            prompt = "Design a double story home with " + detail
+            self.assertIsNone(build_prompt_layout_constraints(prompt))
+            self.assertFalse(infer_layout_constraints(prompt).get("infer_home_program"))
 
     def test_single_storey_brief_fits_master_bed_on_tight_plot(self):
         prompt = "Design a single story home on an 11 m x 11 m plot."
@@ -131,6 +199,18 @@ class ArchitecturalPipelineTests(unittest.TestCase):
         canonical, adapted = self.assert_pipeline_valid(design)
         self.assertEqual(1, len(canonical["floors"]))
         self.assertEqual({"width": 11, "depth": 11}, canonical["site"]["plot"])
+        bed = next(item for item in canonical["furniture"] if item["id"] == "bed_master_bed_01")
+        self.assertEqual({"width": 2.10, "depth": 2.15, "height": 1.10}, bed["dimensions"])
+        self.assertFalse([message for message in canonical["generation_validation"]["warnings"]
+                          if "overlaps a window wall" in message])
+        master = next(room for room in canonical["rooms"] if room["id"] == bed["room_id"])
+        self.assertGreaterEqual(min(master["dimensions"]["width"], master["dimensions"]["depth"]), 3.8)
+        self.assertIn(bed["id"], adapted["expected_inventory"]["furniture_ids"])
+        # When the alternative grid is unavailable, the compact fallback must
+        # still preserve the same bed and use the smaller mattress.
+        with patch.object(ArchitecturalLayoutEngine, "_layout_room_grid", side_effect=ValueError("No grid fit")), \
+             patch("utils.gemini._generate_gemini_text", return_value=json.dumps(provider_design)):
+            canonical, adapted = self.assert_pipeline_valid(generate_home_design(prompt))
         bed = next(item for item in canonical["furniture"] if item["id"] == "bed_master_bed_01")
         self.assertEqual({"width": 1.60, "depth": 2.00, "height": 1.10}, bed["dimensions"])
         self.assertIn(bed["id"], adapted["expected_inventory"]["furniture_ids"])

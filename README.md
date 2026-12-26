@@ -92,6 +92,7 @@ node --test frontend/src/utils/*.test.mjs frontend/tests/*.test.mjs
 | --- | --- |
 | [`frontend/`](frontend/) | React app, floor-plan editor, and 3D viewer |
 | [`backend/`](backend/) | Flask API, authentication, layout generation, and validation |
+| [`datasets/`](datasets/README.md) | RPLAN and 3D-FRONT implementation plan, evaluation, and rollout |
 | [`blender/`](blender/) | Headless worker, procedural modeling scripts, and asset metadata |
 | [`docs/`](docs/) | [2D editor](docs/2d-design-editor.md), [stair generation](docs/stair-generation.md), and [worker troubleshooting](docs/blender-worker-troubleshooting.md) |
 | [`images/`](images/) | [Example plans, models, and thesis results](images/README.md) |

@@ -25,6 +25,12 @@ from utils.layout_engine import ArchitecturalLayoutEngine
 from utils.wizard_constraints import build_wizard_layout_constraints
 
 
+FRONTAGES = {
+    "open": ("south", {"sides": [], "gate": "none"}),
+    "courtyard": ("east", {"sides": ["front", "left", "right"], "connection": "house", "gate": "site"}),
+    "integrated": ("north", {"sides": ["left", "right"], "gate": "integrated"}),
+}
+
 SCENARIOS = [
     ("reported_11x12_single_floor", ["living_room", "kitchen", "bedroom", "bathroom"], (11, 12), 1),
     ("multi_bed_bath", ["living_room", "kitchen", "bedroom", "bedroom", "bedroom", "bathroom", "bathroom"], (18, 22), 1),
@@ -197,6 +203,9 @@ def make_layout(name, room_types, plot, floors, style=None, compare_to=()):
             "floors": floors,
             "rooms": [{"id": f"{name}_room_{index}", "type": room_type} for index, room_type in enumerate(room_types, 1)],
         }
+        if name in FRONTAGES:
+            orientation, frontage = FRONTAGES[name]
+            requirements.update(orientation=orientation, frontage=frontage, strict_room_program=True)
         design = ArchitecturalLayoutEngine(unit="meters").generate_layout(requirements)
     if name == "same_wall_openings":
         floor = design["floors"][0]
@@ -252,6 +261,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--blender", required=True)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--frontages", action="store_true")
     parser.add_argument("--concepts", action="store_true", help="Run the architectural concept and envelope matrix.")
     parser.add_argument("--audit", action="store_true", help="Run the residential geometry regression matrix.")
     parser.add_argument("--start", type=int, default=1)
@@ -260,6 +270,8 @@ def main():
     cases = AUDIT_SCENARIOS if args.audit else (
         [(name, rooms, (18, 20), floors, style) for name, style, floors, rooms in CONCEPTS] if args.concepts else SCENARIOS
     )
+    if args.frontages:
+        cases = [(name, ["living_room"], (10, 12), 1) for name in FRONTAGES]
     end = max(1, min(args.limit or len(cases), len(cases)))
     start = max(0, min(args.start - 1, end - 1))
     scenarios = cases[start:end]
@@ -313,6 +325,14 @@ def main():
                     not guards.issuperset(b["guard_wall_ids"]) for b in architecture["balconies"]
                 ):
                     raise RuntimeError(f"{name}: GLB lost roof or balcony geometry")
+            if args.frontages:
+                ext = layout["exterior"]
+                for kind, count in [("boundary_wall", len(ext["boundary_wall"]["segments"])),
+                                    ("gate_post", len(ext["gate"]["posts"])),
+                                    ("main_gate", int(ext["gate"]["enabled"]))]:
+                    actual = sum(meta.get("archgen_exterior_feature") == kind for meta in extras)
+                    if actual != count:
+                        raise AssertionError(f"{name}: expected {count} {kind}, exported {actual}")
             if args.audit:
                 floor_ids = {node["extras"]["archgen_room_id"] for node in nodes
                              if node.get("name", "").startswith("Floor_L") and "archgen_room_id" in node.get("extras", {})}

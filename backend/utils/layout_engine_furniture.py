@@ -2,6 +2,7 @@
 
 import copy
 import math
+from utils.design_quality import lounge_spacing
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -180,7 +181,7 @@ class FurnitureMixin:
                         "category": "coffee_table",
                         "roomId": rid,
                         "room_id": rid,
-                        "position": {"x": cx, "y": round(cy + 0.35, 2), "z": floor_elev},
+                        "position": {"x": cx, "y": round(cy - .5 + lounge_spacing(), 2), "z": floor_elev},
                         "rotation": 0.0,
                         "dimensions": {"width": 1.1, "depth": 0.65, "height": 0.42},
                     },

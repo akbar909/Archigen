@@ -35,6 +35,7 @@ from generate_house_structure import (
     _select_house_wall_config,
     _wall_specific_override,
     build_floor_slab,
+    build_lower_ceilings,
     build_stair_opening_guards,
     build_foundation_and_patio,
     build_walls,
@@ -134,6 +135,9 @@ def generate_house_from_layout(
             stair_openings.append(adapted_opening)
     build_floor_slab(rooms, slab_thickness=slab_t, stair_openings=stair_openings,
                      ceiling_color=architecture.get("ceiling_color"))
+    if not dollhouse_mode and len(floors) > 1:
+        build_lower_ceilings(rooms, stair_openings, slab_t, architecture.get("ceiling_color"),
+                             architecture.get("roof_sections"))
     build_stair_opening_guards(stair_openings)
 
     # 5. Walls with Baseboard Skirting and Dollhouse Caps

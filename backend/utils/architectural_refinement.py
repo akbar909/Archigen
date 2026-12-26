@@ -125,6 +125,24 @@ def apply_targeted_refinement(
     report: Dict[str, Any] = {"handled": False, "changes": [], "errors": []}
     if not isinstance(base_design, dict) or not base_design.get("floors"):
         return None, report
+    from utils.frontage import existing_frontage, parse_frontage, resolve_frontage
+    exterior = base_design.get("exterior", {})
+    if parse_frontage(prompt) and not re.search(
+        r"\b(?:bedrooms?|bathrooms?|kitchens?|floors?|storeys?|redesign|generate|resize|windows?)\b", prompt, re.I
+    ):
+        config = parse_frontage(prompt, existing_frontage(exterior))
+        if config:
+            design = copy.deepcopy(base_design)
+            design.setdefault("exterior", {})["frontage"] = config
+            report.update(handled=True, layout_preserved=True, scope="frontage")
+            try:
+                resolve_frontage(design)
+            except ValueError as exc:
+                report["errors"].append(str(exc))
+                return None, report
+            report["changes"].append("Updated the entrance and boundary walls.")
+            from utils.versioning import prepare_design_snapshot
+            return prepare_design_snapshot(design), report
     design, room_program_report = apply_room_program_refinement(base_design, prompt, report)
     if room_program_report["handled"]:
         return design, room_program_report

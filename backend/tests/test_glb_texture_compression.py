@@ -10,7 +10,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender" / "scripts"))
 
-from compress_glb_textures import BASIS_EXTENSION, compress_glb_textures
+from compress_glb_textures import (
+    BASIS_EXTENSION,
+    _encode_texture,
+    _image_dimensions,
+    compress_glb_textures,
+    main,
+)
 
 
 def _write_glb(path, model, binary):
@@ -23,6 +29,32 @@ def _write_glb(path, model, binary):
 
 
 class GlbTextureCompressionTests(unittest.TestCase):
+    def test_reads_png_and_jpeg_dimensions_for_safe_downscaling(self):
+        png = bytearray(24)
+        png[:8] = b"\x89PNG\r\n\x1a\n"
+        struct.pack_into(">II", png, 16, 2048, 1024)
+        jpeg = b"\xff\xd8\xff\xc0\x00\x08\x08\x02\x00\x04\x00\x03\x03"
+
+        self.assertEqual((2048, 1024), _image_dimensions(png, "image/png"))
+        self.assertEqual((1024, 512), _image_dimensions(jpeg, "image/jpeg"))
+
+    def test_encoder_scales_large_textures_before_ktx_encoding(self):
+        jpeg = b"\xff\xd8\xff\xc0\x00\x08\x08\x08\x00\x04\x00\x02\x03" + (b"x" * 200)
+        encoded = bytearray(100)
+        encoded[:12] = b"\xabKTX 20\xbb\r\n\x1a\n"
+        struct.pack_into("<II", encoded, 20, 1024, 512)
+
+        def encode(args, **_kwargs):
+            Path(args[-2]).write_bytes(encoded)
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("compress_glb_textures.subprocess.run", side_effect=encode) as run:
+                result = _encode_texture("toktx", Path(directory), jpeg, "image/jpeg", True, 30)
+
+        self.assertEqual(bytes(encoded), result)
+        self.assertIn("--scale", run.call_args.args[0])
+        self.assertIn("0.5", run.call_args.args[0])
+
     def test_replaces_color_texture_and_preserves_geometry_and_mixed_use_image(self):
         geometry = b"geometry"
         color = b"base" * 80
@@ -66,3 +98,21 @@ class GlbTextureCompressionTests(unittest.TestCase):
         for view, data in zip(updated["bufferViews"], (compressed, geometry, mixed)):
             start = 28 + json_size + view["byteOffset"]
             self.assertEqual(data, result[start:start + view["byteLength"]])
+
+    def test_batch_cli_finds_nested_glbs_and_uses_encoder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "one.glb"
+            second = root / "nested" / "two.glb"
+            second.parent.mkdir()
+            first.touch()
+            second.touch()
+
+            with patch("compress_glb_textures.compress_glb_textures", return_value=False) as compress:
+                result = main(["--recursive", "--encoder", "toktx", str(root)])
+
+        self.assertEqual(0, result)
+        self.assertCountEqual(
+            [(first, "toktx", 1024), (second, "toktx", 1024)],
+            [call.args for call in compress.call_args_list],
+        )

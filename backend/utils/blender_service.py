@@ -235,6 +235,7 @@ def _canonical_blender_layout(
                 "style": style,
                 "floor_id": floor_id,
                 "floor_level": level,
+                "open_air": bool(room.get("open_air")),
                 "bounds": {"x": round(bx, 3), "y": round(by, 3), "z": round(bz, 3), "width": round(bw, 3), "depth": round(bd, 3)},
                 "height": float(dim.get("height", building.get("floor_height", 3.0))),
                 "ceiling_height": float(room.get("ceiling_height", dim.get("height", building.get("floor_height", 3.0)))),

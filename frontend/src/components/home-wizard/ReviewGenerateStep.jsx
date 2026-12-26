@@ -65,8 +65,13 @@ export default function ReviewGenerateStep({ wizardState, onEditStep }) {
   }
 
   const enabledFeatures = useMemo(() => {
+    const frontage = featureConfigs.frontage
+    const summary = frontage ? [
+      frontage.gate === 'integrated' ? 'Gate in house' : frontage.gate === 'site' ? 'Road gate' : 'No gate',
+      frontage.sides.length ? `${frontage.sides.join(', ')} walls (${frontage.height} m, ${frontage.material.replace('wall_', '')}, to ${frontage.connection})` : 'No boundary walls',
+    ] : []
     return Object.entries(features)
-      .filter(([, enabled]) => enabled)
+      .filter(([id, enabled]) => enabled && (!frontage || !['boundary_wall','entrance_gate'].includes(id)))
       .map(([id]) => {
         const meta = EXTRA_FEATURES.find((f) => f.id === id)
         let label = meta ? meta.label : id
@@ -74,7 +79,7 @@ export default function ReviewGenerateStep({ wizardState, onEditStep }) {
           label += ` (${featureConfigs[id].parkingSpaces} vehicles)`
         }
         return label
-      })
+      }).concat(summary)
   }, [features, featureConfigs])
 
   // Group rooms by floor

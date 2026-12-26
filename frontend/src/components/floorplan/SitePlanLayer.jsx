@@ -28,32 +28,24 @@ export default function SitePlanLayer({
             const start = path.start || {}
             const end = path.end || {}
             const pathWidth = Math.max(0.8, Number(path.width || 1.2)) * scale
+            const points = [start, ...(path.via || []), end]
+              .map(p => `${mapX(Number(p.x || 0))},${mapY(Number(p.y || 0))}`).join(' ')
             return (
               <g data-testid="main-entrance-path">
-                <line
-                  x1={mapX(Number(start.x || 0))}
-                  y1={mapY(Number(start.y || 0))}
-                  x2={mapX(Number(end.x || 0))}
-                  y2={mapY(Number(end.y || 0))}
-                  stroke="rgba(148, 163, 184, 0.28)"
-                  strokeWidth={pathWidth}
-                  strokeLinecap="butt"
-                />
-                <line
-                  x1={mapX(Number(start.x || 0))}
-                  y1={mapY(Number(start.y || 0))}
-                  x2={mapX(Number(end.x || 0))}
-                  y2={mapY(Number(end.y || 0))}
-                  stroke="rgba(226, 232, 240, 0.55)"
-                  strokeWidth="1.5"
-                  strokeDasharray="6,5"
-                />
+                <polyline points={points} fill="none" stroke="rgba(148, 163, 184, 0.28)" strokeWidth={pathWidth} />
+                <polyline points={points} fill="none" stroke="rgba(226, 232, 240, 0.55)" strokeWidth="1.5" strokeDasharray="6,5" />
               </g>
             )
           })()}
 
-          {/* Main vehicle entrance gate on the front plot boundary */}
-          {isGroundFloor && design?.exterior?.gate?.enabled !== false && design?.exterior?.gate && (() => {
+          <g data-testid="frontage-walls">
+            {[...(design?.exterior?.boundary_wall?.enabled ? design.exterior.boundary_wall.segments || [] : []),
+              ...(design?.exterior?.gate?.enabled ? design.exterior.gate.posts || [] : [])].map((box, i) =>
+              <rect key={i} x={mapX(box.x)} y={mapY(box.y + box.depth)}
+                width={box.width * scale} height={box.depth * scale}
+                fill={box.side === 'post' ? '#67e8f9' : '#94a3b8'} stroke="#e2e8f0" strokeWidth=".6"/>)}
+          </g>
+          {isGroundFloor && !design?.exterior?.gate?.host_door_id && design?.exterior?.gate?.enabled !== false && design?.exterior?.gate && (() => {
             const gate = design.exterior.gate
             const gateX = Number(gate.position?.x ?? design.exterior.driveway?.position?.x ?? 0)
             const gateY = Number(gate.position?.y ?? 0)
@@ -105,17 +97,17 @@ export default function SitePlanLayer({
             <g>
               <rect
                 x={mapX(design.exterior.driveway.position?.x || 0)}
-                y={mapY((design.exterior.driveway.position?.y || 0) + (design.exterior.driveway.depth || 3.0))}
-                width={(design.exterior.driveway.width || 3.8) * scale}
-                height={(design.exterior.driveway.depth || 3.0) * scale}
+                y={mapY((design.exterior.driveway.position?.y || 0) + (design.exterior.driveway.depth ?? 3.0))}
+                width={(design.exterior.driveway.width ?? 3.8) * scale}
+                height={(design.exterior.driveway.depth ?? 3.0) * scale}
                 fill="rgba(51, 65, 85, 0.35)"
                 stroke="rgba(148, 163, 184, 0.4)"
                 strokeWidth="1.5"
                 strokeDasharray="6,4"
               />
               <text
-                x={mapX((design.exterior.driveway.position?.x || 0) + (design.exterior.driveway.width || 3.8) / 2)}
-                y={mapY((design.exterior.driveway.position?.y || 0) + (design.exterior.driveway.depth || 3.0) / 2) + 4}
+                x={mapX((design.exterior.driveway.position?.x || 0) + (design.exterior.driveway.width ?? 3.8) / 2)}
+                y={mapY((design.exterior.driveway.position?.y || 0) + (design.exterior.driveway.depth ?? 3.0) / 2) + 4}
                 fill="#94a3b8"
                 fontSize="9"
                 fontWeight="700"

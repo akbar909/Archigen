@@ -555,6 +555,49 @@ def _allows_integrated_overlap(item: Dict[str, Any], other: Dict[str, Any]) -> b
     )
 
 
+def _clear_generated_windows(floor, rooms, rid, box, occupied, report):
+    """Keep generated glazing on its host wall while making room for tall furniture."""
+    windows = [w for w in floor["windows"] if (w.get("room_id") or w.get("roomId")) == rid]
+    zones = _window_clearance_boxes(floor, rid, rooms)
+    changes = []
+    for window, zone in zip(windows, zones):
+        if not _boxes_overlap(box, zone, .02):
+            continue
+        wall = next((w for w in floor["walls"] if w["id"] == window.get("wall_id")), None)
+        if not wall or any(window.get(key) for key in ("locked", "client_edited_2d", "client_edited_3d")):
+            return False
+        axis = "x" if window["wall_side"] in ("north", "south") else "y"
+        index = 0 if axis == "x" else 1
+        low, high = sorted((wall["start"][axis], wall["end"][axis]))
+        # Only move a single, unobstructed window on its own exterior wall.
+        if any(o is not window and o.get("wall_id") == wall["id"] for o in floor["doors"]+floor["windows"]):
+            return False
+        spans = [(low+WALL_MARGIN, box[index]-.16), (box[index+2]+.16, high-WALL_MARGIN)]
+        options = []
+        for a, b in spans:
+            width = min(window["width"], math.floor((b-a)*100)/100)
+            if width < .8:
+                continue
+            center = max(a+width/2, min(window["position"][axis], b-width/2))
+            trial = {**window, "width": width, "position": {**window["position"], axis: center}}
+            shifted = _window_clearance_boxes({"windows":[trial]}, rid, rooms)[0]
+            if _boxes_overlap(box, shifted, .02) or any(
+                _boxes_overlap(other, shifted, .02) and item.get("category") in {"wardrobe","bed","closet","bookshelf"}
+                for other, item in occupied
+            ):
+                continue
+            options.append((width, -abs(center-window["position"][axis]), center))
+        if not options:
+            return False
+        width, _, center = max(options)
+        changes.append((window, axis, center, width, abs(center-wall["start"][axis]), high-low))
+    for window, axis, center, width, offset, length in changes:
+        window["position"][axis] = round(center, 4)
+        window.update(width=width, offset=round(offset,4), wall_offset=round(offset,4), t=round(offset/length,6))
+        report["repairs"].append(f"Adjusted window '{window['id']}' on its host wall for furniture clearance.")
+    return bool(changes)
+
+
 def _repair_furniture(
     floor: Dict[str, Any], rooms: Dict[str, Dict[str, Any]], report: Dict[str, List[str]],
     *, generated_furniture: bool = False,
@@ -736,9 +779,11 @@ def _repair_furniture(
                 break
         if chosen is None and window_fallback is not None:
             item["dimensions"], chosen = window_fallback
-            report["warnings"].append(
-                f"Furniture '{fid}' overlaps a window wall because no other collision-free wall is available."
-            )
+            if not (generated_furniture and category in {"bed", "wardrobe", "closet", "bookshelf"} and
+                    _clear_generated_windows(floor, rooms, rid, chosen[2], occupied[rid], report)):
+                report["warnings"].append(
+                    f"Furniture '{fid}' overlaps a window wall because no other collision-free wall is available."
+                )
         if chosen is None:
             item["rotation"] = original_rotation
             item["dimensions"] = original_dimensions

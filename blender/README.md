@@ -148,6 +148,21 @@ frontend with KTX2 decoding before replacing the worker image. Existing GLBs
 still load, and builds on older workers use the original texture format until
 `toktx` is available. Rebuild a saved model to generate the compressed version.
 
+To downscale textures to a maximum 1024-pixel edge and compress embedded
+textures in the local catalog before uploading the asset updates, run this
+from the repository root in an environment with `toktx`:
+
+```powershell
+py -3 blender/scripts/compress_glb_textures.py --recursive blender/assets
+py -3 blender/scripts/sync_s3_assets.py --direction upload --dry-run
+```
+
+Review the dry-run output, then repeat the sync command without `--dry-run`.
+Compression only replaces a GLB when its resulting file is smaller; unsupported
+GLBs and textures that cannot be safely converted are left unchanged. Deploy
+the KTX2-capable frontend before uploading these replacements. Adjust the
+texture limit with `--max-dimension` if needed.
+
 For timeout checks, captured Blender errors, missing glTF dependencies, and EC2
 update commands, see [worker troubleshooting](../docs/blender-worker-troubleshooting.md).
 

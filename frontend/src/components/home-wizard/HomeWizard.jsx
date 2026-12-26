@@ -166,9 +166,7 @@ export default function HomeWizard({
     try {
       const prompt = buildPromptFromWizard(wizardState)
       const style = getStyleFromWizard(wizardState)
-      const wizard = wizardState.features.entrance_gate
-        ? { ...wizardState, features: { ...wizardState.features, boundary_wall: true } }
-        : wizardState
+      const wizard = wizardState
 
       // Send the original selections alongside the readable prompt. Floors,
       // room quantities and floor assignments are architectural constraints;

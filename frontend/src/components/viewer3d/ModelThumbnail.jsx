@@ -7,6 +7,7 @@ import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.j
 import { cleanOpeningScene } from '../../utils/openingGeometry'
 import { assetYawOffset } from '../../utils/wallMount'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
+import { configureGltfLoader } from '../../utils/configureGltfLoader'
 
 // Render at most two previews at once, then retain images. A canvas per card
 // exhausts the browser's WebGL context limit and can kill the house renderer.
@@ -31,8 +32,8 @@ class PreviewBoundary extends Component {
 }
 
 function ThumbnailAsset({ entry, modelUrl, onCapture }) {
-  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
   const { gl, scene: renderScene, camera } = useThree()
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/', true, loader => configureGltfLoader(loader, gl))
   const frames = useRef(0)
   const yaw = assetYawOffset(entry)
   const pitch = Number(entry.canonical_pitch_offset_deg) || 0

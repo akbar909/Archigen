@@ -66,7 +66,7 @@ def _serialize_version(doc, resolve_glb: bool = True):
     kind = str(raw_glb or "")
     private = kind.startswith("guest-projects/")
     retired_sample = kind.startswith(RETIRED_SHOWCASE_MODEL_PREFIX)
-    sample = kind.startswith(("sample-model:", SHOWCASE_MODEL_PREFIX, RETIRED_SHOWCASE_MODEL_PREFIX))
+    sample = retired_sample or kind.startswith(("sample-model:", SHOWCASE_MODEL_PREFIX))
     resolved_glb = None
     if resolve_glb:
         if private:
@@ -249,6 +249,24 @@ def uploaded_asset_content(asset_path: str):
 
     return send_from_directory(str(ASSET_ROOT), normalized, conditional=True, max_age=300)
 
+@chat_bp.post("/layout/frontage")
+@require_auth
+def preview_frontage():
+    from utils.frontage import resolve_frontage
+    data = request.get_json(silent=True)
+    try:
+        design = data["design"]
+        design.setdefault("exterior", {})["frontage"] = data["frontage"]
+        resolve_frontage(design)
+        from utils.versioning import prepare_design_snapshot
+        design = prepare_design_snapshot(design)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    except (TypeError, AttributeError, KeyError, IndexError, OverflowError):
+        return jsonify(error="Check plot dimensions, floor geometry and entrance positions."), 400
+    return jsonify(design=design)
+
+
 @chat_bp.post("/chat/improve-prompt")
 @require_auth
 def improve_prompt():
@@ -334,7 +352,7 @@ def generate_version(project_id: str):
     prompt_constraints = structured_prompt_constraints or infer_layout_constraints(prompt)
     effective_layout_constraints = wizard_constraints or structured_prompt_constraints
     regenerate_original_brief = bool(
-        base_version and prompt_constraints.get("infer_integrated_home_program")
+        base_version and prompt_constraints.get("infer_home_program")
         and prompt == base_version.get("prompt")
     )
     replace_room_program = bool(

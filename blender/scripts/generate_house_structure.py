@@ -91,6 +91,73 @@ def build_foundation_and_patio(rooms: List[Dict[str, Any]], volumes=None) -> Lis
 
 # ─── Room Floors ──────────────────────────────────────────────────────────────
 
+def ceiling_panels(bounds, openings):
+    """Tile one lower room, cutting only the next landing's stair voids."""
+    x, y = bounds["x"], bounds["y"]
+    panels = [(x, y, x + bounds["width"], y + bounds["depth"])]
+    for opening in openings:
+        p, d = opening["position"], opening["dimensions"]
+        remaining = []
+        for a, b, c, e in panels:
+            left, bottom = max(a, p["x"]), max(b, p["y"])
+            right = min(c, p["x"] + d.get("width", d.get("w", 0)))
+            top = min(e, p["y"] + d.get("depth", d.get("d", 0)))
+            if right <= left or top <= bottom:
+                remaining.append((a, b, c, e))
+                continue
+            remaining.extend([(a,b,left,e), (right,b,c,e),
+                              (left,b,right,bottom), (left,top,right,e)])
+        panels = [(a,b,c,e) for a,b,c,e in remaining if c-a > .0001 and e-b > .0001]
+    return panels
+
+
+def deck_infill(bounds, upper_rooms, decks):
+    """Fill the strip between room-centred slab edges and exterior wall faces."""
+    cuts = [{"position": r["bounds"], "dimensions": r["bounds"]} for r in upper_rooms]
+    return ceiling_panels(bounds, cuts + decks)
+
+
+def build_lower_ceilings(rooms, openings, thickness, color, sections):
+    elevations = {int(r["floor_level"]): r["bounds"]["z"] for r in rooms
+                  if "floor_level" in r and "z" in r.get("bounds", {})}
+    for room in rooms:
+        level = int(room.get("floor_level", 0))
+        if level+1 not in elevations or room.get("open_air") or room.get("type") in {"balcony", "terrace"}:
+            continue
+        holes = [o for o in openings if o["floor_level"] == level+1]
+        # The plaster face sits 6 mm below both slab and exposed deck.
+        z = elevations[level+1] - thickness - .006
+        if sections is not None:
+            upper = [r for r in rooms if r.get("floor_level") == level+1]
+            decks = [s for s in sections if s["level"] == level]
+            for index, (x0, y0, x1, y1) in enumerate(deck_infill(room["bounds"], upper, decks + holes)):
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(
+                    (x0+x1)/2, (y0+y1)/2, elevations[level+1]-thickness/2))
+                part = bpy.context.active_object
+                part.name = f"Roof_Infill_L{level}_{room['id']}_{index}"
+                part.scale = (x1-x0, y1-y0, thickness)
+                part["archgen_floor_level"] = level
+                part.data.materials.append(create_pbr_material("mat_roof_concrete", "concrete"))
+                apply_box_uv_mapping(part)
+        verts, faces = [], []
+        for a,b,c,d in ceiling_panels(room["bounds"], holes):
+            start = len(verts)
+            verts.extend([(a,b,z), (a,d,z), (c,d,z), (c,b,z)])
+            faces.append(tuple(range(start, start+4)))
+        if not faces:
+            continue
+        name = f"Roof_Ceiling_L{level}_{room['id']}"
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        obj["archgen_floor_level"] = level
+        obj["archgen_room_id"] = room["id"]
+        apply_ceiling_finish(obj, color)
+        apply_box_uv_mapping(obj, tile_meters=1.5)
+
+
 def build_floor_slab(
     rooms: List[Dict[str, Any]],
     slab_thickness: float = 0.2,

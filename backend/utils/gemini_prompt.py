@@ -6,6 +6,8 @@ from utils.architectural_concepts import infer_concept, infer_style
 
 from utils.floor_room_program import (
     ROOM_TOKEN,
+    STOREY_COUNTS,
+    STOREY_UNIT,
     aggregate_floor_room_counts,
     parse_floor_attached_bath_counts,
     parse_floor_room_counts,
@@ -195,10 +197,8 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     if any(kw in room_program_lower for kw in ["garage", "carport", "parking", "car porch"]):
         constraints["room_counts"]["garage"] = 1
 
-    constraints["main_gate"] = bool(
-        re.search(r"\b(?:main|entrance|entry|front)\s+gate\b", prompt_lower)
-        or re.search(r"\bgated\s+entrance\b", prompt_lower)
-    )
+    from utils.frontage import parse_frontage
+    constraints["main_gate"] = (parse_frontage(prompt_lower) or {}).get("gate") == "site"
 
     # Home Office / Study
     if any(kw in room_program_lower for kw in ["office", "study", "workspace", "library"]):
@@ -300,17 +300,17 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
 
     # Multi-floor / Story detection
     floor_match = re.search(
-        r"\b(single|one|two|three|four|\d+)\s*[- ]?(?:stor(?:y|eys?|ies)|floors?|levels?)\b(?!\s+plans?\b)",
+        rf"\b({'|'.join(STOREY_COUNTS)}|\d+)\s*[- ]?{STOREY_UNIT}\b(?!\s+plans?\b)",
         prompt_lower,
     )
     if floor_match:
         fval = floor_match.group(1)
-        constraints["floors_count"] = num_map.get(fval, int(fval) if fval.isdigit() else 1)
+        constraints["floors_count"] = int(fval) if fval.isdigit() else STOREY_COUNTS[fval]
         constraints["floors_explicit"] = True
     elif re.search(r"\bground(?:[- ]floor)?[- ]only\b", prompt_lower):
         constraints["floors_count"] = 1
         constraints["floors_explicit"] = True
-    elif any(kw in prompt_lower for kw in ["duplex", "double story", "double storey", "two-story", "two story"]):
+    elif "duplex" in prompt_lower:
         constraints["floors_count"] = 2
         constraints["floors_explicit"] = True
     elif floor_room_counts:
@@ -393,11 +393,11 @@ def infer_layout_constraints(prompt: str) -> dict[str, Any]:
     ):
         constraints["stair_placement"] = "dedicated"
 
-    if (constraints.get("stair_placement") == "integrated" and constraints["floors_count"] == 2
-            and not constraints["room_counts"] and design_action
-            and not re.search(rf"\b(?:{ROOM_TOKEN})\b", room_program_lower)
+    if (not constraints["room_counts"] and not constraints.get("room_dimensions")
+            and not constraints["attached_baths"] and (design_action or constraints["floors_explicit"])
+            and not re.search(rf"\b(?:{ROOM_TOKEN}|rooms?|parking|carport|pantry|gym|studio|basement|pool|ensuite|suite|store|storage)\b", room_program_lower)
             and re.search(r"\b(?:home|house|villa|duplex)\b", prompt_lower)):
-        constraints["infer_integrated_home_program"] = True
+        constraints["infer_home_program"] = True
 
     for kind, term in (("straight", single_flight), ("u_shaped", double_flight), ("l_shaped", r"l[ -]shaped")):
         if re.search(rf"\b{term}\s+{stair}|\b{stair}\s*(?:(?:type|configuration)\s*)?[:=]\s*{term}\b", prompt_lower):
@@ -462,8 +462,8 @@ def build_generation_prompt(user_prompt: str, style: str = "modern", base_design
 
     if constraints.get("stair_placement") == "integrated":
         hints.append("Integrate the stairs into shared living or circulation on each floor. Do not create a dedicated stair room or add rooms just because they were mentioned as possible stair locations.")
-        if constraints.get("infer_integrated_home_program"):
-            hints.append("Plan a complete home with a living area, kitchen, bedrooms and a shared bathroom. For a compact plot, combine living and dining and use an upstairs hall that also serves the bedrooms.")
+    if constraints.get("infer_home_program"):
+        hints.append("Plan a complete home with a living area, kitchen, bedrooms and a shared bathroom. For a compact plot, combine living and dining. Give every requested floor usable rooms.")
 
     style_hint = constraints["preferred_style"] or (style if style != "modern" else None)
     hints.append(f"Use the selected architectural style {style_hint}." if style_hint else "Infer a style from the brief and site.")

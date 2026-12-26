@@ -1,11 +1,14 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import Seo from '../components/Seo'
 import { ROUTE_SEO } from '../seo/seoConfig'
+import { configureGltfLoader } from '../utils/configureGltfLoader'
+
+const DRACO_DECODER_PATH = '/draco/gltf/'
 
 const MODELS = [
   ['bathroom', 'bathtub_001.glb'], ['bathroom', 'sink_001.glb', 'kitchen'], ['bathroom', 'toilet_001.glb'],
@@ -21,7 +24,8 @@ const MODELS = [
 }))
 
 function PreviewModel({ url }) {
-  const { scene } = useGLTF(url)
+  const renderer = useThree(state => state.gl)
+  const { scene } = useGLTF(url, DRACO_DECODER_PATH, true, loader => configureGltfLoader(loader, renderer))
   const { model, scale } = useMemo(() => {
     const model = scene.clone(true)
     const bounds = new THREE.Box3().setFromObject(model)
