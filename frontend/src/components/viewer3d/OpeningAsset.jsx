@@ -2,11 +2,13 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import { toast } from 'react-hot-toast'
 import { prepareOpeningModel } from '../../utils/openingEditing'
 import { isSelectionClick } from '../../utils/selectionGesture'
 import { setSubtreePickable } from '../../utils/sceneEditing'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
+import { configureGltfLoader } from '../../utils/configureGltfLoader'
 
 class OpeningBoundary extends Component {
   state = { failed: false }
@@ -16,7 +18,8 @@ class OpeningBoundary extends Component {
 }
 
 function LoadedOpening({ asset, modelUrl, opening, originals = [], visible = true, onSelect, selection, onObjectReady, selected }) {
-  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
+  const renderer = useThree(state => state.gl)
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/', true, loader => configureGltfLoader(loader, renderer))
   const yaw = asset.canonical_yaw_offset_deg || 0
   const pitch = asset.canonical_pitch_offset_deg || 0
   const { width, height, depth } = opening

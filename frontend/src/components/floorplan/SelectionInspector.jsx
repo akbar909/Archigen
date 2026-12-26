@@ -54,6 +54,8 @@ function Choice({
 }) {
   return <label className="cad-field"><span>{label}</span><select aria-label={label} value={value || ''} disabled={disabled} onChange={e => onChange(e.target.value)}>{options.map(option => <option key={typeof option === 'string' ? option : option.value} value={typeof option === 'string' ? option : option.value}>{typeof option === 'string' ? option.replaceAll('_', ' ') : option.label}</option>)}</select></label>;
 }
+import FrontageControls from "../FrontageControls.jsx";
+
 export default function SelectionInspector({
   entity,
   type,
@@ -64,6 +66,7 @@ export default function SelectionInspector({
   onUpdate,
   onAction,
   onProject,
+  onFrontage,
   onAiEdit,
   aiFeedback,
   onAiFocus,
@@ -88,6 +91,7 @@ export default function SelectionInspector({
     <Field label="Slab thickness" value={floor.slab_thickness || .2} unit={unit} min={.1} max={.4} onCommit={v => onProject('floor.slab_thickness', v)} />
     <div className="cad-stat"><span>Floor area</span><strong>{(floor.rooms.reduce((sum, r) => sum + r.dimensions.width * r.dimensions.depth, 0) * (unit === 'ft' ? 10.7639 : 1)).toFixed(1)} {unit}²</strong></div>
     <div className="cad-stat"><span>Floor elevation</span><strong>{formatDim(floor.elevation, unit)}</strong></div>
+    {floor.level === 0 && <FrontageControls value={design.exterior?.frontage} exterior={design.exterior} onChange={onFrontage} disabled={busy || !onFrontage}/>}
     <details className="cad-site-settings"><summary>Site & setbacks</summary>
       <div className="cad-field-grid"><Field label="Plot width" value={design.site?.plot?.width || 14} unit={unit} min={5} max={500} onCommit={v => onProject('site.plot.width',v)} /><Field label="Plot depth" value={design.site?.plot?.depth || 18} unit={unit} min={5} max={500} onCommit={v => onProject('site.plot.depth',v)} /></div>
       {['front','back','left','right'].map(side => <Field key={side} label={`${side[0].toUpperCase()+side.slice(1)} setback`} value={design.site?.setbacks?.[side] || 0} unit={unit} min={0} max={50} onCommit={v => onProject(`site.setbacks.${side}`,v)} />)}

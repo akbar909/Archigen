@@ -193,7 +193,7 @@ class GuestWorkspaceTests(unittest.TestCase):
             self.assertEqual({"bathroom_sink", "kitchen_sink"}, {item["asset"] for item in sinks})
             self.assertEqual({"sink_001_kitchen"}, {item["asset_id"] for item in sinks})
             model_path = urlsplit(res.json["design"]["glb_url"]).path
-            self.assertEqual(route + "/showcase-v3.glb", model_path)
+            self.assertEqual(route + "/showcase-v4.glb", model_path)
             model = self.client.get(model_path, headers={"Range": "bytes=0-11"})
             self.assertEqual(206, model.status_code)
             self.assertEqual(b"glTF", model.data[:4])

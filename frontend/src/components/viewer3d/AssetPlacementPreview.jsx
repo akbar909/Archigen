@@ -1,9 +1,11 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Component, Suspense, useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import { prepareAssetModel } from '../../utils/assetModel'
 import { setSubtreePickable } from '../../utils/sceneEditing'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
+import { configureGltfLoader } from '../../utils/configureGltfLoader'
 
 class PreviewBoundary extends Component {
   state = { failed: false }
@@ -14,7 +16,8 @@ class PreviewBoundary extends Component {
 
 function PreviewModel({ item, modelUrl, onStatus, onObjectReady }) {
   const root = useRef(null)
-  const { scene } = useGLTF(modelUrl, '/draco/gltf/')
+  const renderer = useThree(state => state.gl)
+  const { scene } = useGLTF(modelUrl, '/draco/gltf/', true, loader => configureGltfLoader(loader, renderer))
   const prepared = useMemo(() => {
     const result = prepareAssetModel(scene, item)
     result.object.traverse((mesh) => {

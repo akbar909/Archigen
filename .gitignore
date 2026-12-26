@@ -50,3 +50,6 @@ blender/output/*.jpg
 .agent-cache/
 polyhaven-review.html
 approved.json
+
+datasets/raw/
+datasets/processed/

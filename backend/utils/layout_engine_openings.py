@@ -344,8 +344,9 @@ class OpeningsMixin:
         for garage in (room for room in rooms if type_group(room) == "garage"):
             candidates = exterior.get(str(garage["id"]), [])
             if candidates:
-                south = [wall for wall in candidates if side_for(garage, wall) == "south"]
-                host = max(south or candidates, key=wall_length)
+                street = [wall for wall in candidates if side_for(garage, wall) == entrance_side
+                          and wall_length(wall) >= 2.2 and reaches_road(wall, garage, entrance_side)]
+                host = max(street or candidates, key=wall_length)
                 width = min(2.80, max(1.80, wall_length(host) - 0.40))
                 side, position = opening_on_wall(host, garage, width, near_corner=False)
                 doors.append({

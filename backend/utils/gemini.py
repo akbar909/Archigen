@@ -32,7 +32,7 @@ from utils.gemini_layout import (
     infer_layout_constraints,
     validate_architectural_prompt,
 )
-from utils.wizard_constraints import build_prompt_layout_constraints, single_storey_home_brief
+from utils.wizard_constraints import build_prompt_layout_constraints, starter_home_brief
 
 
 # ─── Error Classes ────────────────────────────────────────────────────────────
@@ -196,7 +196,7 @@ def _generate_from_layout_constraints(
 
 def improve_design_prompt(prompt: str) -> str:
     """Expand a bare starter request or copyedit an existing design brief."""
-    starter_brief = single_storey_home_brief(prompt)
+    starter_brief = starter_home_brief(prompt)
     if starter_brief:
         return starter_brief
     area_only = re.fullmatch(
@@ -380,7 +380,7 @@ def generate_home_design(
         and layout_constraints.get("source") in {"home_wizard", "structured_prompt"}
         and not str(layout_constraints.get("special_requirements", "")).strip()
     ):
-        if single_storey_home_brief(authoritative_prompt):
+        if layout_constraints.get("source") == "structured_prompt" and starter_home_brief(authoritative_prompt):
             layout_constraints = {**layout_constraints, "style": style}
         return _generate_from_layout_constraints(authoritative_prompt, layout_constraints)
 

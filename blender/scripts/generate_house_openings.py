@@ -24,6 +24,7 @@ from generate_house_opening_models import (
     _is_opening_vertical,
     _safe_opening_coords,
     _try_import_door_model,
+    _try_import_gate_model,
     _try_import_window_model,
     _wall_half_extents,
     _wall_is_vertical,
@@ -122,7 +123,15 @@ def apply_openings(
             # window asset flow. Keep procedural geometry as a safe fallback
             # for missing/invalid assets and for special garage doors.
             door_type = str(d_item.get("type", "")).lower()
-            if door_type == "garage_door":
+            if d_item.get("integrated_gate"):
+                door_asset = _try_import_gate_model(dx, dy, dz, dw, dh)
+                if door_asset is not None:
+                    door_asset.rotation_euler.z = math.radians(90 if is_vert else 180 if d_item.get("wall_side") == "north" else 0)
+                else:
+                    door_asset = _create_garage_door_model(dx, dy, dz, dw, dh, is_vertical=is_vert)
+                if door_asset is not None:
+                    door_asset["archgen_exterior_feature"] = "main_gate"
+            elif door_type == "garage_door":
                 door_asset = _create_garage_door_model(dx, dy, dz, dw, dh, is_vertical=is_vert)
             elif door_type == "open_passage":
                 door_asset = None

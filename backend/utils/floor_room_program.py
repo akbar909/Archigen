@@ -21,6 +21,11 @@ NUMBER_WORDS = {
     "ten": 10,
 }
 
+STOREY_COUNTS = {"single": 1, "double": 2, "triple": 3, **{
+    word: NUMBER_WORDS[word] for word in ("one", "two", "three", "four")
+}}
+STOREY_UNIT = r"(?:story|stories|storeys?|floors?|levels?)"
+
 ROOM_ALIASES = {
     "master bedroom": "master_bedroom",
     "master bed room": "master_bedroom",

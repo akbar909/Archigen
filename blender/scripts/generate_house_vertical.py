@@ -464,7 +464,7 @@ def build_architectural_envelope(architecture, walls=()):
     trim_walls_at_roof_decks(walls, decks)
     facade = architecture.get("facade", {})
     if facade:
-        trim = create_pbr_material("mat_facade_trim", facade["material"], [.33, .28, .22])
+        trim = create_pbr_material("mat_facade_trim", facade["material"], facade.get("trim", [.33, .28, .22]))
         for index, detail in enumerate(facade.get("details", [])):
             p, d = detail["position"], detail["dimensions"]
             obj = _envelope_box(f"Facade_{detail['kind']}_{index}", (p["x"],p["y"],p["z"]),
@@ -673,7 +673,7 @@ def build_exterior_features(
     sb = site_data.get("setbacks", {})
     sb_f = float(sb.get("front", 3.5))
 
-    wall_mat = create_pbr_material("mat_boundary_wall", "concrete")
+    wall_mat = create_pbr_material("mat_boundary_wall", exterior_data.get("boundary_wall", {}).get("material", "concrete"))
     gate_mat = create_pbr_material("mat_entrance_gate", "metal")
     drive_mat = create_pbr_material("mat_driveway_paving", "concrete")
     created = []
@@ -681,6 +681,8 @@ def build_exterior_features(
     boundary = exterior_data.get("boundary_wall", {})
     gate_cfg = exterior_data.get("gate", {})
     drive_cfg = exterior_data.get("driveway", {})
+    if drive_cfg.get("enabled") is False:
+        drive_cfg = {}
     entrance_path_cfg = exterior_data.get("entrance_path", {})
     bw_h = float(boundary.get("height", 1.8))
     bw_t = float(boundary.get("thickness", 0.15))
@@ -699,7 +701,23 @@ def build_exterior_features(
     gate_y = float(gate_pos.get("y", pd if gate_side == "north" else drive_y0 if vertical_gate else 0.0)) + (gate_w / 2 if vertical_gate else 0)
     gate_enabled = bool(gate_cfg) and gate_cfg.get("enabled") is not False
 
-    if boundary.get("enabled", False):
+    if "segments" in boundary:
+        for kind, boxes in (("Boundary_Wall", boundary["segments"] if boundary.get("enabled") else []),
+                            ("Gate_Post", gate_cfg.get("posts", []) if gate_enabled else [])):
+            for idx, box in enumerate(boxes, 1):
+                w, d = box["width"], box["depth"]
+                h = bw_h if kind == "Boundary_Wall" else max(bw_h, gate_h)+.08
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(box["x"]+w/2, box["y"]+d/2, h/2))
+                obj = bpy.context.active_object
+                obj.name = f"Exterior_{kind}_{idx}"
+                obj.scale = (w, d, h)
+                obj["archgen_wall_id"] = obj.name
+                obj["archgen_exterior_feature"] = kind.lower()
+                if wall_mat:
+                    obj.data.materials.append(wall_mat)
+                apply_box_uv_mapping(obj, tile_meters=1.8)
+                created.append(obj)
+    elif boundary.get("enabled", False):
         # The canonical plot origin is south-west (0, 0); boundary geometry must
         # never be centred around the building or it can cross the entire scene.
         b_segments = []
@@ -729,7 +747,7 @@ def build_exterior_features(
             apply_box_uv_mapping(bw_obj, tile_meters=1.8)
             created.append(bw_obj)
 
-    if gate_enabled:
+    if gate_enabled and not gate_cfg.get("host_door_id"):
         gate_obj = _try_import_gate_model(gate_x, gate_y, 0.0, gate_w, gate_h)
         if gate_obj is None:
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=(gate_x, gate_y, gate_h / 2.0))
@@ -740,9 +758,10 @@ def build_exterior_features(
                 gate_obj.data.materials.append(gate_mat)
             apply_box_uv_mapping(gate_obj, tile_meters=1.2)
         gate_obj.rotation_euler.z = math.radians(90 if vertical_gate else 180 if gate_side == "north" else 0)
+        gate_obj["archgen_exterior_feature"] = "main_gate"
         created.append(gate_obj)
 
-    if drive_cfg and drive_d > 0.05:
+    if drive_cfg and min(drive_d, drive_w) > 0.05:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(drive_x0 + drive_w / 2, drive_y0 + drive_d / 2.0, -0.01))
         drive_obj = bpy.context.active_object
         drive_obj.name = "Exterior_Driveway_Paving"
@@ -752,38 +771,40 @@ def build_exterior_features(
         apply_box_uv_mapping(drive_obj, tile_meters=1.5)
         created.append(drive_obj)
 
-    if entrance_path_cfg:
+    if entrance_path_cfg and entrance_path_cfg.get("enabled", True):
         start = entrance_path_cfg.get("start", {})
         end = entrance_path_cfg.get("end", {})
-        start_x = float(start.get("x", gate_x))
-        start_y = float(start.get("y", gate_y))
-        end_x = float(end.get("x", start_x))
-        end_y = float(end.get("y", sb_f))
-        clipped_start = clip_path_start_after_driveway(
-            start_x, start_y, end_x, end_y, drive_x0, drive_y0, drive_w, drive_d,
-        ) if drive_cfg and drive_d > 0.05 else (start_x, start_y)
-        if clipped_start is None:
-            return created
-        start_x, start_y = clipped_start
-        path_w = max(0.8, float(entrance_path_cfg.get("width", 1.2)))
-        delta_x, delta_y = end_x - start_x, end_y - start_y
-        path_length = math.hypot(delta_x, delta_y)
-        if path_length > 0.05:
-            # Keep the path surface above the exterior foundation (-0.02 m)
-            # but just below the room's finished floor (0.0 m). This prevents
-            # diagonal path corners from painting over the entrance room floor.
-            bpy.ops.mesh.primitive_cube_add(
-                size=1.0,
-                location=((start_x + end_x) / 2.0, (start_y + end_y) / 2.0, -0.012),
-                rotation=(0.0, 0.0, math.atan2(delta_y, delta_x)),
-            )
-            path_obj = bpy.context.active_object
-            path_obj.name = "Exterior_Main_Entrance_Path"
-            path_obj.scale = (path_length, path_w, 0.02)
-            if drive_mat:
-                path_obj.data.materials.append(drive_mat)
-            apply_box_uv_mapping(path_obj, tile_meters=1.0)
-            created.append(path_obj)
+        points = [start, *entrance_path_cfg.get("via", []), end]
+        for index, (start, end) in enumerate(zip(points, points[1:])):
+            start_x = float(start.get("x", gate_x))
+            start_y = float(start.get("y", gate_y))
+            end_x = float(end.get("x", start_x))
+            end_y = float(end.get("y", sb_f))
+            clipped_start = clip_path_start_after_driveway(
+                start_x, start_y, end_x, end_y, drive_x0, drive_y0, drive_w, drive_d,
+            ) if drive_cfg and min(drive_d, drive_w) > 0.05 else (start_x, start_y)
+            if clipped_start is None:
+                continue
+            start_x, start_y = clipped_start
+            path_w = max(0.8, float(entrance_path_cfg.get("width", 1.2)))
+            delta_x, delta_y = end_x - start_x, end_y - start_y
+            path_length = math.hypot(delta_x, delta_y)
+            if path_length > 0.05:
+                # Keep the path surface above the exterior foundation (-0.02 m)
+                # but just below the room's finished floor (0.0 m). This prevents
+                # diagonal path corners from painting over the entrance room floor.
+                bpy.ops.mesh.primitive_cube_add(
+                    size=1.0,
+                    location=((start_x + end_x) / 2.0, (start_y + end_y) / 2.0, -0.012),
+                    rotation=(0.0, 0.0, math.atan2(delta_y, delta_x)),
+                )
+                path_obj = bpy.context.active_object
+                path_obj.name = f"Exterior_Main_Entrance_Path_{index}" if index else "Exterior_Main_Entrance_Path"
+                path_obj.scale = (path_length, path_w, 0.02)
+                if drive_mat:
+                    path_obj.data.materials.append(drive_mat)
+                apply_box_uv_mapping(path_obj, tile_meters=1.0)
+                created.append(path_obj)
 
     return created
 

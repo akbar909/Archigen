@@ -219,7 +219,10 @@ def apply_room_program_refinement(
     site = base_design.get("site", {})
     plot = site.get("plot", {})
     building = base_design.get("building", {})
+    from utils.frontage import existing_frontage
     requirements = {
+        "frontage": existing_frontage(base_design.get("exterior", {})),
+        "parking": base_design.get("exterior", {}).get("driveway", {}).get("enabled"),
         "project_name": base_design.get("project", {}).get("name") or base_design.get("project_name", "ArchiGen Home"),
         "style": base_design.get("style") or base_design.get("project", {}).get("style") or "modern",
         "orientation": site.get("road", {}).get("side", "south"),

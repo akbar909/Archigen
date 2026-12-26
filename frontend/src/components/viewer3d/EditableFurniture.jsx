@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types, react/no-unknown-property */
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
 import { buildFurniture } from '../../utils/furnitureBuilder'
@@ -8,6 +9,7 @@ import { furnitureDimensions } from '../../utils/designEditing'
 import { prepareAssetModel } from '../../utils/assetModel'
 import { isSelectionClick } from '../../utils/selectionGesture'
 import { useCachedModelUrl } from '../../hooks/useCachedModelUrl'
+import { configureGltfLoader } from '../../utils/configureGltfLoader'
 
 const DRACO_DECODER_PATH = '/draco/gltf/'
 
@@ -74,7 +76,8 @@ function WallDecorPreview({ item }) {
 }
 
 function CatalogModel({ item, modelUrl }) {
-  const { scene } = useGLTF(modelUrl, DRACO_DECODER_PATH)
+  const renderer = useThree(state => state.gl)
+  const { scene } = useGLTF(modelUrl, DRACO_DECODER_PATH, true, loader => configureGltfLoader(loader, renderer))
   const normalized = useMemo(() => {
     return prepareAssetModel(scene, item)
   }, [scene, item])

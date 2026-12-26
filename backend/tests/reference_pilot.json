@@ -1,0 +1,50 @@
+[
+  {
+    "source": "archigen",
+    "id": "guest_single_storey",
+    "family": "guest_single_storey",
+    "license": "project fixtures, local evaluation only",
+    "split": "train",
+    "path": "../../images/projects/guest_single_storey/design.json"
+  },
+  {
+    "source": "archigen",
+    "id": "guest_double_storey",
+    "family": "guest_double_storey",
+    "license": "project fixtures, local evaluation only",
+    "split": "train",
+    "path": "../../images/projects/guest_double_storey/design.json"
+  },
+  {
+    "source": "archigen",
+    "id": "test_1_single_storey",
+    "family": "test_1_single_storey",
+    "license": "project fixtures, local evaluation only",
+    "split": "test",
+    "path": "../../images/projects/test_1_single_storey/design.json"
+  },
+  {
+    "source": "archigen",
+    "id": "test_2_two_storey",
+    "family": "test_2_two_storey",
+    "license": "project fixtures, local evaluation only",
+    "split": "test",
+    "path": "../../images/projects/test_2_two_storey/design.json"
+  },
+  {
+    "source": "archigen",
+    "id": "test_3_compact_north",
+    "family": "test_3_compact_north",
+    "license": "project fixtures, local evaluation only",
+    "split": "test",
+    "path": "../../images/projects/test_3_compact_north/design.json"
+  },
+  {
+    "source": "archigen",
+    "id": "test_4_bedroom_window_edit",
+    "family": "test_1_single_storey",
+    "license": "project fixtures, local evaluation only",
+    "split": "test",
+    "path": "../../images/projects/test_4_bedroom_window_edit/design.json"
+  }
+]

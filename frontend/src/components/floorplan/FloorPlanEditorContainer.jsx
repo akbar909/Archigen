@@ -102,11 +102,15 @@ export default function FloorPlanEditorContainer({
   const width = svgW / camera.zoom,
     height = svgH / camera.zoom;
   const viewBox = `${(svgW - width) / 2 + camera.x} ${(svgH - height) / 2 + camera.y} ${width} ${height}`;
-  drawingRef.current={floor,plotD,svgW,svgH};
+  const fitSite = floorIndex === 0 && layers.site.visible && Boolean(
+    rendered?.exterior?.boundary_wall?.enabled || rendered?.exterior?.gate?.enabled
+  );
+  drawingRef.current={floor,plotD,plotW,svgW,svgH,fitSite};
   const fitPlan=useCallback(()=>{
     const svg=svgRef.current,d=drawingRef.current;
     if(!svg||!d?.floor?.rooms?.length)return;
-    const boxes=d.floor.rooms.map(roomBox),left=Math.min(...boxes.map(b=>b.x))-.9,right=Math.max(...boxes.map(b=>b.right))+.9,bottom=Math.min(...boxes.map(b=>b.y))-.9,top=Math.max(...boxes.map(b=>b.top))+.9;
+    const boxes=d.fitSite ? [{x:0,y:0,right:d.plotW,top:d.plotD}] : d.floor.rooms.map(roomBox);
+    const left=Math.min(...boxes.map(b=>b.x))-.9,right=Math.max(...boxes.map(b=>b.right))+.9,bottom=Math.min(...boxes.map(b=>b.y))-.9,top=Math.max(...boxes.map(b=>b.top))+.9;
     const rect=svg.getBoundingClientRect(),base=Math.min(rect.width/d.svgW,rect.height/d.svgH);
     if(!base)return;
     const tools=rect.width>760?112:58,desired=Math.min(Math.max(80,rect.width-tools-20)/((right-left)*SCALE),Math.max(80,rect.height-72)/((top-bottom)*SCALE));
@@ -119,7 +123,7 @@ export default function FloorPlanEditorContainer({
     if(!svg)return;
     const observer=new ResizeObserver(()=>{if(!manualView.current&&!gesture.current)fitPlan()});
     observer.observe(svg);fitPlan();return()=>observer.disconnect();
-  },[floor?.id,contextKey,fitPlan]);
+  },[floor?.id,contextKey,fitPlan,fitSite]);
   const key = contextKey || `${project.activeProjectId || 'local'}:${project.activeVersionId || 'draft'}`;
   const editable = !readOnly && Boolean(onDesignChange || project.design === design),
     blocked = interactionBlocked || saving || project.loading || project.isSavingVersion || aiBusy || isApproving;
@@ -431,6 +435,25 @@ export default function FloorPlanEditorContainer({
     if (ok) {
       clearGesture();
       editor.setFloor(nextIndex);
+    }
+  };
+  const applyFrontage = async frontage => {
+    if (!editable || blocked || layers.site.locked) {
+      toast.error('Unlock the site layer to edit the entrance.');
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const {data} = await apiClient.post('/layout/frontage', {design, frontage});
+      if (lastDesign.current !== design) throw new Error('The plan changed. Apply this edit again.');
+      if (commit(data.design, 'Edit entrance and boundary walls')) {
+        manualView.current = false;
+        requestAnimationFrame(fitPlan);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.error || error.message);
+    } finally {
+      setAiBusy(false);
     }
   };
   const projectUpdate = (path, value) => run(`Edit ${path}`, (f, d) => {
@@ -1068,7 +1091,11 @@ export default function FloorPlanEditorContainer({
               dy = Math.sin(angle) * (o.width || 1) / 2;
             return <g key={o.id} data-entity-id={o.id} data-entity-type={type} onPointerDown={e => startEntity(e, type, o)} style={{
               cursor: canSelect ? 'move' : undefined
-            }}>{type === 'door' ? <CadDoorItem door={o} scale={SCALE} mapX={mapX} mapY={mapY} rooms={floor.rooms} /> : <CadWindowItem windowItem={o} scale={SCALE} mapX={mapX} mapY={mapY} rooms={floor.rooms} />}<line x1={mapX(o.position.x - dx)} y1={mapY(o.position.y - dy)} x2={mapX(o.position.x + dx)} y2={mapY(o.position.y + dy)} stroke={selected(type, o.id) ? '#60a5fa' : 'transparent'} strokeWidth="13" opacity={selected(type, o.id) ? .35 : 1} /></g>;
+            }}>{o.integrated_gate ? <>
+              <line x1={mapX(o.position.x-dx)} y1={mapY(o.position.y-dy)} x2={mapX(o.position.x+dx)} y2={mapY(o.position.y+dy)} stroke="#22d3ee" strokeWidth="7" />
+              <text transform={`translate(${mapX(o.position.x)} ${mapY(o.position.y)}) rotate(${-angle*180/Math.PI})`}
+                y="-10" fill="#67e8f9" stroke="#111c2e" strokeWidth="3" paintOrder="stroke" fontSize="8" textAnchor="middle">INTEGRATED GATE</text>
+            </> : type === 'door' ? <CadDoorItem door={o} scale={SCALE} mapX={mapX} mapY={mapY} rooms={floor.rooms} /> : <CadWindowItem windowItem={o} scale={SCALE} mapX={mapX} mapY={mapY} rooms={floor.rooms} />}<line x1={mapX(o.position.x - dx)} y1={mapY(o.position.y - dy)} x2={mapX(o.position.x + dx)} y2={mapY(o.position.y + dy)} stroke={selected(type, o.id) ? '#60a5fa' : 'transparent'} strokeWidth="13" opacity={selected(type, o.id) ? .35 : 1} /></g>;
           }))}
         {layers.rooms.visible && floor.rooms.map(room => {
           const b = roomBox(room), name = String(room.name || room.type).replaceAll('_', ' ').slice(0, 28);
@@ -1104,7 +1131,7 @@ export default function FloorPlanEditorContainer({
           setAsset(a);
           editor.setTool('furniture');
           editor.setOption('panel', null);
-        }} /> : panel === 'layers' ? <LayerVisibilityPanel layers={layers} onChange={editor.setLayer} /> : panel==='stairs'?<StairPlacementPanel floor={floor} upper={rendered.floors[floorIndex+1]} type={stairType} onType={setStairType} onAddFloor={()=>floorAction('stair-floor')} busy={blocked}/>:<SelectionInspector key={`${primary?.type}:${primary?.id}:${floor.id}`} entity={entity} type={primary?.type} selection={selection} design={rendered} floor={floor} unit={unit} onUpdate={update} onAction={action} onProject={projectUpdate} onAiEdit={applyAi} aiFeedback={aiFeedback} onAiFocus={()=>{if(rootRef.current?.clientWidth<=540)editor.setOption('panelExpanded',true)}} busy={aiBusy || blocked} />}</aside>}</div>
+        }} /> : panel === 'layers' ? <LayerVisibilityPanel layers={layers} onChange={editor.setLayer} /> : panel==='stairs'?<StairPlacementPanel floor={floor} upper={rendered.floors[floorIndex+1]} type={stairType} onType={setStairType} onAddFloor={()=>floorAction('stair-floor')} busy={blocked}/>:<SelectionInspector key={`${primary?.type}:${primary?.id}:${floor.id}`} entity={entity} type={primary?.type} selection={selection} design={rendered} floor={floor} unit={unit} onUpdate={update} onAction={action} onProject={projectUpdate} onFrontage={editable ? applyFrontage : undefined} onAiEdit={applyAi} aiFeedback={aiFeedback} onAiFocus={()=>{if(rootRef.current?.clientWidth<=540)editor.setOption('panelExpanded',true)}} busy={aiBusy || blocked} />}</aside>}</div>
     {(project.isGenerating3D || project.generation3D?.error) && <div className="cad-build-status" data-status={project.isGenerating3D ? 'running' : 'failed'} role="status">
       {project.isGenerating3D ? 'Building 3D. You can return to this version to check progress.' : project.generation3D.error}
     </div>}

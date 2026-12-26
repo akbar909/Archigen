@@ -190,7 +190,11 @@ def repair_exterior_access(
         None,
     )
     exterior = design.get("exterior")
-    if not main_door or not isinstance(exterior, dict):
+    if not isinstance(exterior, dict):
+        return
+    if not main_door:
+        if "frontage" in exterior:
+            report["critical_errors"].append("Place a ground-floor main entrance before building the frontage.")
         return
     door_position = _position(main_door)
     canonical_entrance = {
@@ -202,6 +206,15 @@ def repair_exterior_access(
     if exterior.get("main_entrance") != canonical_entrance:
         exterior["main_entrance"] = canonical_entrance
         report["repairs"].append("Aligned the exterior entrance marker with the main entrance door.")
+    if "frontage" in exterior:
+        from utils.frontage import resolve_frontage
+        try:
+            resolve_frontage(design)
+            if any(d.get("type") == "garage_door" and d.get("wall_side") != design["site"]["road"]["side"] for d in doors):
+                report["warnings"].append("Garage access is off the main road. Review the turning space and side access.")
+        except (TypeError, KeyError, ValueError, OverflowError) as exc:
+            report["critical_errors"].append(f"Frontage: {exc}")
+        return
     gate = exterior.get("gate")
     if not isinstance(gate, dict):
         return

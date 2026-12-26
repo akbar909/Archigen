@@ -82,8 +82,8 @@ class StairGeometryTests(unittest.TestCase):
         )
         self.assertEqual({"bedroom": 2, "kitchen": 1, "living_room": 1}, constraints["room_counts"])
         self.assertTrue(constraints["replace_room_program"])
-        self.assertNotIn("infer_integrated_home_program", constraints)
-        self.assertNotIn("infer_integrated_home_program", infer_layout_constraints(
+        self.assertNotIn("infer_home_program", constraints)
+        self.assertNotIn("infer_home_program", infer_layout_constraints(
             self.COMPACT_INTEGRATED_PROMPT + " Include a laundry."
         ))
 

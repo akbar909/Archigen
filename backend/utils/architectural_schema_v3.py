@@ -270,7 +270,7 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
                     "details": {"type": "array", "items": {"allOf": [
                         {"$ref": "#/definitions/envelope_box"},
                         {"required": ["kind", "wall_id", "level"], "properties": {
-                            "kind": {"enum": ["canopy", "fin"]}, "wall_id": {"type": "string"},
+                            "kind": {"enum": ["canopy", "fin", "sunshade", "sill", "lintel"]}, "wall_id": {"type": "string"},
                             "level": {"type": "integer", "minimum": 0},
                         }},
                     ]}},
@@ -282,6 +282,17 @@ ARCHITECTURAL_SCHEMA_V3: Dict[str, Any] = {
             "properties": {
                 "facade_style": {"type": "string"},
                 "main_entrance": {"type": "object"},
+                "frontage": {
+                    "type": "object",
+                    "properties": {
+                        "sides": {"type": "array", "uniqueItems": True,
+                                  "items": {"enum": ["front", "right", "back", "left"]}},
+                        "gate": {"enum": ["none", "site", "integrated"]},
+                        "connection": {"enum": ["plot", "house"]},
+                        "height": {"type": "number", "minimum": .5, "maximum": 3},
+                        "material": {"enum": ["concrete", "wall_brick", "wall_painted", "wall_wood"]},
+                    }
+                },
                 "gate": {"type": "object"},
                 "entrance_path": {"type": "object"},
                 "boundary_wall": {"type": "object"},

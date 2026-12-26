@@ -1,3 +1,4 @@
+import FrontageControls from '../FrontageControls.jsx'
 import { EXTRA_FEATURES, SPECIAL_REQUIREMENTS_MAX_LENGTH } from './wizard-constants'
 import { Plus, Minus } from 'lucide-react'
 
@@ -9,7 +10,6 @@ export default function ExtraFeaturesStep({
 }) {
   const toggleFeature = (featureId) => {
     const newFeatures = { ...features, [featureId]: !features[featureId] }
-    if (featureId === 'entrance_gate') delete newFeatures.boundary_wall
     onChange({ features: newFeatures, featureConfigs, specialRequirements })
   }
 
@@ -36,7 +36,7 @@ export default function ExtraFeaturesStep({
         </h3>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {EXTRA_FEATURES.map((feat) => {
+          {EXTRA_FEATURES.filter(feat => feat.id !== "entrance_gate").map((feat) => {
             const isEnabled = !!features[feat.id]
             return (
               <div key={feat.id} className="flex flex-col gap-1">
@@ -95,6 +95,10 @@ export default function ExtraFeaturesStep({
         </div>
       </div>
 
+      <FrontageControls value={featureConfigs.frontage} onChange={frontage => onChange({
+        features: { ...features, entrance_gate: frontage.gate !== 'none', boundary_wall: !!frontage.sides.length },
+        featureConfigs: { ...featureConfigs, frontage }, specialRequirements,
+      })} />
       {/* Special Requirements */}
       <div className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-3.5 sm:p-4 backdrop-blur-sm shadow-sm space-y-2">
         <h3 className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
